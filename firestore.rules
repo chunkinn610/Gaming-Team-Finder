@@ -1,0 +1,311 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+
+      // Any authenticated user can read user profiles
+      allow read: if request.auth != null;
+
+      // A user can only create, update, or delete their own profile
+      allow create, update, delete:
+        if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /playerRequests/{requestId} {
+
+      // Sender or receiver can read the request
+      allow read:
+        if request.auth != null
+        && (
+          request.auth.uid == resource.data.fromUid
+          || request.auth.uid == resource.data.toUid
+        );
+
+      // Only the sender can create a new request
+      allow create:
+        if request.auth != null
+        && request.auth.uid == request.resource.data.fromUid
+        && request.resource.data.fromUid != request.resource.data.toUid
+        && request.resource.data.status == "pending";
+
+      // Update an existing request
+      allow update:
+        if request.auth != null
+        && (
+
+          // Receiver can accept or decline a pending request
+          (
+            request.auth.uid == resource.data.toUid
+            && resource.data.status == "pending"
+            && request.resource.data.fromUid == resource.data.fromUid
+            && request.resource.data.toUid == resource.data.toUid
+            && (
+              request.resource.data.status == "accepted"
+              || request.resource.data.status == "declined"
+            )
+          )
+
+          ||
+
+          // Sender can send the request again after it was declined
+          (
+            request.auth.uid == resource.data.fromUid
+            && resource.data.status == "declined"
+            && request.resource.data.fromUid == resource.data.fromUid
+            && request.resource.data.toUid == resource.data.toUid
+            && request.resource.data.status == "pending"
+          )
+        );
+
+         // Allow sender or receiver to remove an accepted friend request
+      allow delete:
+        if request.auth != null
+        && resource.data.status == "accepted"
+        && (
+          request.auth.uid == resource.data.fromUid
+          || request.auth.uid == resource.data.toUid
+        );
+    }
+
+    match /friends/{friendId} {
+
+    // Create friendship
+    allow create:
+       if request.auth != null
+       && request.resource.data.members is list
+       && request.resource.data.members.size() == 2
+       && request.auth.uid in request.resource.data.members;
+
+    // Read friendship
+    allow read:
+       if request.auth != null
+      && request.auth.uid in resource.data.members;
+
+    // Remove friendship
+    allow delete:
+       if request.auth != null
+       && resource.data.members is list
+       && resource.data.members.size() == 2
+       && request.auth.uid in resource.data.members;
+    }
+    
+    match /conversations/{conversationId} {
+
+  // Only members can read the conversation
+  allow read:
+    if request.auth != null
+    && request.auth.uid in resource.data.members;
+
+  // Create a 2-person conversation
+  allow create:
+    if request.auth != null
+    && request.resource.data.members is list
+    && request.resource.data.members.size() == 2
+    && request.auth.uid in request.resource.data.members;
+
+  // Members can update conversation summary
+  allow update:
+    if request.auth != null
+    && request.auth.uid in resource.data.members
+    && request.resource.data.members == resource.data.members;
+
+
+  // One document for each chat day
+  match /days/{dayId} {
+
+    allow read:
+      if request.auth != null
+      && request.auth.uid in
+         get(
+           /databases/$(database)/documents/conversations/$(conversationId)
+         ).data.members;
+
+    allow create, update:
+      if request.auth != null
+      && request.auth.uid in
+         get(
+           /databases/$(database)/documents/conversations/$(conversationId)
+         ).data.members;
+
+
+    // Messages inside that day
+    match /messages/{messageId} {
+
+      allow read:
+        if request.auth != null
+        && request.auth.uid in
+           get(
+             /databases/$(database)/documents/conversations/$(conversationId)
+           ).data.members;
+
+      allow create:
+        if request.auth != null
+        && (
+          (
+            request.resource.data.sender == "user1"
+            && request.auth.uid ==
+               get(
+                 /databases/$(database)/documents/conversations/$(conversationId)
+               ).data.user1Uid
+          )
+          ||
+          (
+            request.resource.data.sender == "user2"
+            && request.auth.uid ==
+               get(
+                 /databases/$(database)/documents/conversations/$(conversationId)
+               ).data.user2Uid
+          )
+        );
+    }
+  }
+}
+    // ==========================================
+    // TEAMS COLLECTION
+    // ==========================================
+
+    match /teams/{teamId} {
+
+      // Signed-in users can view teams
+      allow read: if request.auth != null;
+
+      // Only the team creator can create a team
+      allow create:
+        if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.teamId == teamId
+        && request.resource.data.maxPlayers == 5
+        && request.resource.data.currentPlayers == 1
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.status == "open"
+        && request.resource.data.teamName is string
+        && request.resource.data.teamName.size() > 0
+        && request.resource.data.teamName.size() <= 40;
+
+      // Allow the team owner to update team information
+allow update:
+  if request.auth != null
+  && request.auth.uid == resource.data.ownerId
+  && request.resource.data.ownerId == resource.data.ownerId
+  && request.resource.data.teamId == resource.data.teamId;
+
+// Only the team owner can delete their team
+allow delete:
+  if request.auth != null
+  && request.auth.uid == resource.data.ownerId;
+
+      // ==========================================
+      // TEAM MEMBERS SUBCOLLECTION
+      // ==========================================
+
+      match /members/{userId} {
+
+        // Signed-in users can view team members
+        allow read: if request.auth != null;
+
+        // Creator is automatically the first member
+        allow create:
+          if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.userId == userId
+          && request.resource.data.role == "owner"
+          && getAfter(
+            /databases/$(database)/documents/teams/$(teamId)
+          ).data.ownerId == request.auth.uid;
+
+          // Team owner can add a player after accepting a join request
+allow create:
+  if request.auth != null
+  && request.auth.uid ==
+     get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+  && request.resource.data.userId == userId
+  && request.resource.data.role == "member";
+
+        // We'll implement joining and leaving later
+        allow update, delete: if false;
+      }
+      // ==========================================
+// TEAM JOIN REQUESTS SUBCOLLECTION
+// ==========================================
+
+
+match /joinRequests/{requesterId} {
+
+  // Players can read their own requests.
+  // Owners can read requests for their teams.
+  allow get:
+    if request.auth != null
+    && (
+      request.auth.uid == requesterId
+      || request.auth.uid ==
+         get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+    );
+
+  // Owners can list requests for their teams.
+  allow list:
+    if request.auth != null
+    && request.auth.uid ==
+       get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId;
+
+  // Players can send join requests.
+  allow create:
+    if request.auth != null
+    && request.auth.uid == requesterId
+    && request.resource.data.requesterId == requesterId
+    && request.resource.data.teamId == teamId
+    && request.resource.data.ownerId ==
+       get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+    && request.resource.data.status == "pending"
+    && request.auth.uid != request.resource.data.ownerId;
+
+  // Team owners can accept or deny pending requests.
+  allow update:
+    if request.auth != null
+    && request.auth.uid == resource.data.ownerId
+    && request.auth.uid ==
+       get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+    && resource.data.status == "pending"
+    && request.resource.data.diff(resource.data)
+         .affectedKeys().hasOnly(["status"])
+    && request.resource.data.status in ["accepted", "denied"];
+
+  // Players can resend previously denied requests.
+  allow update:
+    if request.auth != null
+    && request.auth.uid == requesterId
+    && resource.data.requesterId == requesterId
+    && resource.data.teamId == teamId
+    && resource.data.status == "denied"
+    && request.resource.data.requesterId == requesterId
+    && request.resource.data.teamId == resource.data.teamId
+    && request.resource.data.ownerId == resource.data.ownerId
+    && request.resource.data.status == "pending"
+    && request.resource.data.diff(resource.data)
+         .affectedKeys().hasOnly(["status", "createdAt"]);
+
+  // Requests cannot be deleted.
+  allow delete: if false;
+}
+
+
+    } // End of teams collection
+
+
+    // ==========================================
+    // COLLECTION GROUP - JOIN REQUESTS
+    // ==========================================
+
+    match /{path=**}/joinRequests/{requestId} {
+
+      // Allow team owners to query requests addressed to them
+      allow list:
+        if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+  } // End of Firestore documents
+
+} // End of Firestore service
