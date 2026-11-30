@@ -59,6 +59,8 @@ public class GamingTeamFinderApp extends Application
 
         updates.put("isOnline", isOnline);
         updates.put("lastSeen", FieldValue.serverTimestamp());
+        // Remove the email an older app version stored in the public profile
+        updates.put("email", FieldValue.delete());
 
         db.collection("users")
                 .document(uid)

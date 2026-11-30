@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 
@@ -173,7 +174,9 @@ public class EditProfileActivity extends AppCompatActivity {
         Map<String, Object> profile = new HashMap<>();
 
         profile.put("uid", currentUser.getUid());
-        profile.put("email", currentUser.getEmail());
+        // Profiles are visible to every signed-in user, so never store
+        // the email here (and remove it if an older version saved it).
+        profile.put("email", FieldValue.delete());
         profile.put("displayName", displayName);
         profile.put("region", region);
         profile.put("server", server);
