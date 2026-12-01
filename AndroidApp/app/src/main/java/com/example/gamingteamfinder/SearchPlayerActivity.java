@@ -16,6 +16,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.view.View;
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
+import com.example.gamingteamfinder.utils.TeamScheduleFormatter;
 import com.example.gamingteamfinder.utils.TeamLogoHelper;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
@@ -289,29 +290,9 @@ public class SearchPlayerActivity extends AppCompatActivity {
                 + " - " + (minRank == null ? "?" : minRank)
                 + " to " + (maxRank == null ? "?" : maxRank), false);
         addTeamText(details, "Mic - " + (Boolean.TRUE.equals(team.getBoolean("voiceChat")) ? "Yes" : "No"), false);
-        String dayText = "Days not set";
-
-        if (days != null && !days.isEmpty()) {
-            List<String> shortDays = new ArrayList<>();
-
-            for (Object day : days) {
-                if (day instanceof String) {
-                    String dayName = (String) day;
-
-                    shortDays.add(
-                            dayName.length() >= 3
-                                    ? dayName.substring(0, 3)
-                                    : dayName
-                    );
-                }
-            }
-
-            if (!shortDays.isEmpty()) {
-                dayText = android.text.TextUtils.join(", ", shortDays);
-            }
-        }
-        addTeamText(details, dayText + " · " + (start == null ? "?" : start)
-                + " - " + (end == null ? "?" : end), false);
+        // Play time converted to this phone's time zone.
+        addTeamText(details, TeamScheduleFormatter.formatForViewer(
+                start, end, days, team.getString("ownerTimeZone")), false);
         addTeamText(details, (members == null ? 0 : members) + "/"
                 + (maxMembers == null ? 5 : maxMembers) + " Players", false);
         card.addView(details);

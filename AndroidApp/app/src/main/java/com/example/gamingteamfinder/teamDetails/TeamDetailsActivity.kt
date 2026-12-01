@@ -16,7 +16,6 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.example.gamingteamfinder.utils.TeamLogoHelper
 import com.example.gamingteamfinder.utils.TeamScheduleFormatter
 import android.content.Intent
-import java.time.ZoneId
 import android.view.View
 import com.example.gamingteamfinder.createTeam.EditTeamActivity
 
@@ -95,38 +94,17 @@ class TeamDetailsActivity : AppCompatActivity() {
                     about.ifBlank { "No description provided" }
                 findViewById<TextView>(R.id.textRequirements).text =
                     requirements.ifBlank { "No additional requirements" }
-                val playTimeView = findViewById<TextView>(R.id.textPlayTime)
-                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
-
-                if (currentUserId == null) {
-                    playTimeView.text =
-                        TeamScheduleFormatter.format(
-                            startTime, endTime, days, ownerTimeZone, ZoneId.systemDefault().id
-                        )
-                } else {
-                    db.collection("users")
-                        .document(currentUserId)
-                        .get()
-                        .addOnSuccessListener { userDocument ->
-
-                            val viewerTimeZone = userDocument.getString("timeZone")
-                                ?.takeIf { it.isNotBlank() } ?: ZoneId.systemDefault().id
-
-                            playTimeView.text = TeamScheduleFormatter.format(
-                                startTime,
-                                endTime,
-                                days,
-                                ownerTimeZone,
-                                viewerTimeZone
-                            )
-                        }
-                        .addOnFailureListener {
-                            playTimeView.text =
-                                TeamScheduleFormatter.format(
-                                    startTime, endTime, days, ownerTimeZone, ZoneId.systemDefault().id
-                                )
-                        }
-                }
+                // Play time in the viewer's phone time zone, plus the team's own
+                // time when it is different.
+                val viewerTime = TeamScheduleFormatter.formatForViewer(
+                    startTime, endTime, days, ownerTimeZone
+                )
+                val teamTime = TeamScheduleFormatter.formatTeamTime(
+                    startTime, endTime, days, ownerTimeZone
+                )
+                findViewById<TextView>(R.id.textPlayTime).text =
+                    if (teamTime == null) viewerTime
+                    else "$viewerTime\nTeam's local time: $teamTime"
 
                 // Show Edit Team only to the team owner
                 val currentUid = FirebaseAuth.getInstance().currentUser?.uid
