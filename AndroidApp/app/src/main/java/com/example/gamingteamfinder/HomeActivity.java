@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.UserProfileInitializer;
+
 import android.view.View;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -63,6 +65,9 @@ public class HomeActivity extends AppCompatActivity {
         // Firebase
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
+
+        // New accounts get a basic profile so they show up in Search Players
+        UserProfileInitializer.ensureProfile(db, mAuth.getCurrentUser());
 
         // Notification badge
         textNotificationBadge = findViewById(R.id.textNotificationBadge);

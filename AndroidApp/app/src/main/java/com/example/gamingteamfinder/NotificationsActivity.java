@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.ProfileText;
+
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -188,7 +190,7 @@ public class NotificationsActivity extends AppCompatActivity {
                     }
 
                     String displayName =
-                            getValue(documentSnapshot.getString("displayName"));
+                            ProfileText.displayNameOrDefault(documentSnapshot.getString("displayName"));
 
                     String game =
                             getValue(documentSnapshot.getString("game"));
@@ -506,7 +508,7 @@ public class NotificationsActivity extends AppCompatActivity {
         if (value == null
                 || value.trim().isEmpty()) {
 
-            return "Not set";
+            return ProfileText.NOT_SET;
         }
 
         return value;

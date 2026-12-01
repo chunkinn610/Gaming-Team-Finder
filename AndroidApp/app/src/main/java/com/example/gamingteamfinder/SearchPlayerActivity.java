@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.ProfileText;
+
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -495,7 +497,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
                                     }
 
                                     String displayName =
-                                            getValue(document.getString("displayName"));
+                                            ProfileText.displayNameOrDefault(document.getString("displayName"));
 
                                     String game =
                                             getValue(document.getString("game"));
@@ -873,7 +875,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         if (value == null
                 || value.trim().isEmpty()) {
 
-            return "Not set";
+            return ProfileText.NOT_SET;
         }
 
         return value;
@@ -885,7 +887,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
         if (displayName == null
                 || displayName.trim().isEmpty()
-                || displayName.equals("Not set")) {
+                || ProfileText.isPlaceholder(displayName)) {
 
             return "?";
         }
