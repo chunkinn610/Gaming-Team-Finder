@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, runTransaction, writeBatch, arrayUnion, increment, deleteField, serverTimestamp, collection, addDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, writeBatch, arrayUnion, increment, deleteField, serverTimestamp, collection, addDoc, query, where } from 'firebase/firestore';
 import fs from 'fs';
 const env = await initializeTestEnvironment({ projectId: 'demo-gtf', firestore: { rules: fs.readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const A='aaa', B='bbb', C='ccc';
@@ -66,5 +66,67 @@ await t('conversation update by B (app flow)', setDoc(doc(db(B),'conversations/a
 await t('conversation swap uids', updateDoc(doc(db(B),'conversations/aaa_bbb'),{user1Uid:B,user2Uid:A}), false);
 await t('message as self', addDoc(collection(db(B),'conversations/aaa_bbb/days/d1/messages'),{sender:'user2',text:'hi'}), true);
 await t('message as other', addDoc(collection(db(B),'conversations/aaa_bbb/days/d1/messages'),{sender:'user1',text:'hi'}), false);
+// ---------- chat: friends only, message shape ----------
+const long = n => 'x'.repeat(n);
+await t('message 1000 chars ok', addDoc(collection(db(A),'conversations/aaa_bbb/days/d1/messages'),{sender:'user1',text:long(1000),createdAt:serverTimestamp()}), true);
+await t('message 1001 chars denied', addDoc(collection(db(A),'conversations/aaa_bbb/days/d1/messages'),{sender:'user1',text:long(1001)}), false);
+await t('empty message denied', addDoc(collection(db(A),'conversations/aaa_bbb/days/d1/messages'),{sender:'user1',text:''}), false);
+await t('message extra field denied', addDoc(collection(db(A),'conversations/aaa_bbb/days/d1/messages'),{sender:'user1',text:'hi',imageUrl:'x'}), false);
+await t('day doc write (friends, app flow)', setDoc(doc(db(A),'conversations/aaa_bbb/days/d1'),{date:'d1',lastMessage:'hi',updatedAt:serverTimestamp()},{merge:true}), true);
+await t('day doc lastMessage too long denied', setDoc(doc(db(A),'conversations/aaa_bbb/days/d1'),{lastMessage:long(1001)},{merge:true}), false);
+await t('non-friends create conversation denied', setDoc(doc(db(C),'conversations/bbb_ccc'),{members:[B,C],user1Uid:B,user2Uid:C,lastMessageSenderUid:C},{merge:true}), false);
+await env.withSecurityRulesDisabled(async c=>{ const d=c.firestore();
+  await setDoc(doc(d,'conversations/bbb_ccc'),{members:[B,C],user1Uid:B,user2Uid:C,user2UnreadCount:3});
+});
+await t('non-friends send message denied', addDoc(collection(db(C),'conversations/bbb_ccc/days/d1/messages'),{sender:'user2',text:'spam'}), false);
+await t('non-friends write day doc denied', setDoc(doc(db(C),'conversations/bbb_ccc/days/d1'),{lastMessage:'spam'},{merge:true}), false);
+await t('non-friends bump other unread denied', updateDoc(doc(db(C),'conversations/bbb_ccc'),{user1UnreadCount:increment(1)}), false);
+await t('non-friends mark own chat read ok', updateDoc(doc(db(C),'conversations/bbb_ccc'),{user2UnreadCount:0,user2LastReadAt:serverTimestamp()}), true);
+await t('non-friends set own unread to 5 denied', updateDoc(doc(db(C),'conversations/bbb_ccc'),{user2UnreadCount:5}), false);
+await t('non-friends can still read old chat', getDoc(doc(db(C),'conversations/bbb_ccc')), true);
+
+// ---------- blocks ----------
+const D='ddd', E='eee';
+await env.withSecurityRulesDisabled(async c=>{ const d=c.firestore();
+  await setDoc(doc(d,'users/ddd'),{displayName:'D'}); await setDoc(doc(d,'users/eee'),{displayName:'E'});
+  await setDoc(doc(d,'playerRequests/eee_ddd'),{fromUid:E,toUid:D,status:'pending'});
+});
+await t('block self denied', setDoc(doc(db(D),'blocks/ddd_ddd'),{blockerUid:D,blockedUid:D}), false);
+await t('block as someone else denied', setDoc(doc(db(D),'blocks/eee_aaa'),{blockerUid:E,blockedUid:A}), false);
+await t('block id mismatch denied', setDoc(doc(db(D),'blocks/ddd_aaa'),{blockerUid:D,blockedUid:E}), false);
+await t('block extra field denied', setDoc(doc(db(D),'blocks/ddd_eee'),{blockerUid:D,blockedUid:E,note:'x'}), false);
+await t('block transaction (app flow) ok', runTransaction(db(D), async tx=>{
+  const friendRef=doc(db(D),'friends/ddd_eee'), incomingRef=doc(db(D),'playerRequests/eee_ddd'), blockRef=doc(db(D),'blocks/ddd_eee');
+  await tx.get(friendRef); const inc=await tx.get(incomingRef);
+  if (inc.exists() && inc.data().status==='pending') tx.update(incomingRef,{status:'declined'});
+  tx.set(blockRef,{blockerUid:D,blockedUid:E,blockedName:'E',createdAt:serverTimestamp()});
+}), true);
+await t('blocked player can get the block', getDoc(doc(db(E),'blocks/ddd_eee')), true);
+await t('stranger cannot get the block', getDoc(doc(db(A),'blocks/ddd_eee')), false);
+await t('blocker lists own blocks', getDocs(query(collection(db(D),'blocks'),where('blockerUid','==',D))), true);
+await t('blocked player cannot list blocker list', getDocs(query(collection(db(E),'blocks'),where('blockerUid','==',D))), false);
+await t('blocked player resend request denied', updateDoc(doc(db(E),'playerRequests/eee_ddd'),{status:'pending'}), false);
+await t('blocker new request to blocked denied', setDoc(doc(db(D),'playerRequests/ddd_eee'),{fromUid:D,toUid:E,status:'pending'}), false);
+await env.withSecurityRulesDisabled(async c=>{ await setDoc(doc(c.firestore(),'playerRequests/eee_ddd'),{fromUid:E,toUid:D,status:'pending'}); });
+await t('friendship while blocked denied', setDoc(doc(db(D),'friends/ddd_eee'),{members:[E,D],user1Uid:E,user2Uid:D}), false);
+await t('blocked player cannot unblock', deleteDoc(doc(db(E),'blocks/ddd_eee')), false);
+await t('blocker unblocks', deleteDoc(doc(db(D),'blocks/ddd_eee')), true);
+await t('after unblock friendship allowed again', setDoc(doc(db(D),'friends/ddd_eee'),{members:[E,D],user1Uid:E,user2Uid:D}), true);
+
+// ---------- reports ----------
+const rep = (o={}) => ({reporterUid:C,reportedUid:A,reportedName:'A',reason:'spam',details:'',source:'profile',status:'open',createdAt:serverTimestamp(),...o});
+await t('report bad reason denied', setDoc(doc(db(C),'reports/ccc_aaa'),rep({reason:'ugly'})), false);
+await t('report details too long denied', setDoc(doc(db(C),'reports/ccc_aaa'),rep({details:long(501)})), false);
+await t('report as someone else denied', setDoc(doc(db(C),'reports/bbb_aaa'),rep({reporterUid:B})), false);
+await t('report self denied', setDoc(doc(db(C),'reports/ccc_ccc'),rep({reportedUid:C})), false);
+await t('report missing user denied', setDoc(doc(db(C),'reports/ccc_zzz'),rep({reportedUid:'zzz'})), false);
+await t('report extra field denied', setDoc(doc(db(C),'reports/ccc_aaa'),rep({priority:'high'})), false);
+await t('report ok', setDoc(doc(db(C),'reports/ccc_aaa'),rep({details:'sent spam links'})), true);
+await t('report again (overwrite) denied', setDoc(doc(db(C),'reports/ccc_aaa'),rep({reason:'scam'})), false);
+await t('reporter can check own report', getDoc(doc(db(C),'reports/ccc_aaa')), true);
+await t('reported player cannot read report', getDoc(doc(db(A),'reports/ccc_aaa')), false);
+await t('nobody can list reports', getDocs(collection(db(C),'reports')), false);
+await t('reporter cannot delete report', deleteDoc(doc(db(C),'reports/ccc_aaa')), false);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup(); process.exit(fail?1:0);

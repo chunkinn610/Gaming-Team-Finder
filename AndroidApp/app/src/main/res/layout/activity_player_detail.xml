@@ -206,6 +206,62 @@
 
             </LinearLayout>
 
+            <!-- MESSAGE BUTTON: only shown when the two players are friends -->
+            <Button
+                android:id="@+id/buttonMessagePlayer"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Message"
+                android:textAllCaps="false"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#4F7BB3"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone" />
+
+            <!-- SAFETY ACTIONS: block (and report) this player -->
+            <LinearLayout
+                android:id="@+id/safetyActionsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/buttonBlockPlayer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="Block"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="#C0392B"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground" />
+
+                <TextView
+                    android:id="@+id/buttonReportPlayer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="24dp"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="Report"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="#747887"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground" />
+
+            </LinearLayout>
+
         </LinearLayout>
 
     </ScrollView>

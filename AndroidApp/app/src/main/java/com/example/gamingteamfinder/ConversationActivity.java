@@ -12,6 +12,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.content.Intent;
+import android.widget.PopupMenu;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,6 +24,13 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.ListenerRegistration;
+
+import com.example.gamingteamfinder.messages.ChatErrors;
+import com.example.gamingteamfinder.messages.safety.BlockRepository;
+import com.example.gamingteamfinder.messages.safety.BlockStatus;
+import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
+import com.example.gamingteamfinder.messages.safety.ReportPlayerDialog;
+import com.example.gamingteamfinder.messages.safety.ReportRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -46,6 +54,7 @@ public class ConversationActivity extends AppCompatActivity {
     private TextView textStartConversation;
 
     private EditText editMessage;
+    private Button buttonSend;
     private LinearLayout conversationContainer;
     private ScrollView messagesScrollView;
 
@@ -69,7 +78,7 @@ public class ConversationActivity extends AppCompatActivity {
         Button buttonBack =
                 findViewById(R.id.buttonBack);
 
-        Button buttonSend =
+        buttonSend =
                 findViewById(R.id.buttonSend);
 
         editMessage =
@@ -133,7 +142,11 @@ public class ConversationActivity extends AppCompatActivity {
                 && !friendUid.isEmpty()) {
 
             prepareConversation();
+            checkBlockStatus();
         }
+
+        findViewById(R.id.buttonConversationMenu)
+                .setOnClickListener(this::showConversationMenu);
 
 
         buttonSend.setOnClickListener(v ->
@@ -141,6 +154,98 @@ public class ConversationActivity extends AppCompatActivity {
         );
     }
 
+
+    // Header menu: view the player's profile, block or report them
+    private void showConversationMenu(View anchor) {
+
+        if (friendUid == null || friendUid.isEmpty()) {
+            return;
+        }
+
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(0, 1, 0, "View profile");
+        menu.getMenu().add(0, 2, 1, "Block player");
+        menu.getMenu().add(0, 3, 2, "Report player");
+
+        menu.setOnMenuItemClickListener(item -> {
+
+            if (item.getItemId() == 1) {
+
+                Intent intent = new Intent(this, PlayerDetailActivity.class);
+                intent.putExtra("PLAYER_UID", friendUid);
+                startActivity(intent);
+                return true;
+            }
+
+            if (item.getItemId() == 2) {
+
+                PlayerSafetyDialogs.confirmBlock(
+                        this,
+                        friendUid,
+                        friendName,
+                        this::goBackToMessages
+                );
+                return true;
+            }
+
+            if (item.getItemId() == 3) {
+
+                ReportPlayerDialog.show(
+                        this,
+                        friendUid,
+                        friendName,
+                        ReportRepository.SOURCE_CONVERSATION
+                );
+                return true;
+            }
+
+            return false;
+        });
+
+        menu.show();
+    }
+
+    private void goBackToMessages() {
+
+        Intent intent = new Intent(this, MessagesActivity.class);
+        intent.addFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+        startActivity(intent);
+        finish();
+    }
+
+    // Blocked players cannot message each other: turn off the input box
+    private void checkBlockStatus() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            return;
+        }
+
+        BlockRepository.checkStatus(
+                db,
+                currentUser.getUid(),
+                friendUid,
+                status -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    if (status == BlockStatus.BLOCKED_BY_ME
+                            || status == BlockStatus.BLOCKED_ME) {
+
+                        editMessage.setEnabled(false);
+                        buttonSend.setEnabled(false);
+                        buttonSend.setAlpha(0.5f);
+                        editMessage.setHint("You can't message this player.");
+                    }
+                }
+        );
+    }
 
     private void prepareConversation() {
 
@@ -523,7 +628,7 @@ public class ConversationActivity extends AppCompatActivity {
 
                                             Toast.makeText(
                                                     ConversationActivity.this,
-                                                    "Failed to send message: " + e.getMessage(),
+                                                    ChatErrors.sendFailure(e),
                                                     Toast.LENGTH_LONG
                                             ).show();
 
@@ -534,8 +639,8 @@ public class ConversationActivity extends AppCompatActivity {
 
                                 Toast.makeText(
                                         ConversationActivity.this,
-                                        "Failed to create conversation.",
-                                        Toast.LENGTH_SHORT
+                                        ChatErrors.sendFailure(e),
+                                        Toast.LENGTH_LONG
                                 ).show();
 
                             });

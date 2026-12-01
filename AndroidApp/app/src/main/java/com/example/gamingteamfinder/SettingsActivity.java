@@ -10,6 +10,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.gamingteamfinder.messages.safety.BlockedPlayersActivity;
+
 public class SettingsActivity extends AppCompatActivity {
 
     @Override
@@ -64,5 +66,13 @@ public class SettingsActivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+
+        // Open the list of blocked players
+        findViewById(R.id.settingsBlockedPlayers).setOnClickListener(v ->
+                startActivity(new Intent(
+                        SettingsActivity.this,
+                        BlockedPlayersActivity.class
+                ))
+        );
     }
 }
