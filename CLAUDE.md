@@ -38,15 +38,15 @@ How work is split (one area thread owns one epic):
 ```
 main                              release (not used yet)
 └── dev                           tested app; Kiên tests here
-    ├── profile-search/epic       Profile & Player Search
+    ├── profile-search/epic       Hồ sơ và tìm người chơi (Profile & Player Search)
     │   └── profile-search/<task> ...
-    ├── friends/epic              Friends & Security
+    ├── friends/epic              Bạn bè và bảo mật (Friends & Security)
     │   └── friends/<task> ...
-    ├── notifications/epic        Notifications
+    ├── notifications/epic        Thông báo (Notifications)
     │   └── notifications/<task> ...
-    ├── messages/epic             Messages
+    ├── messages/epic             Tin nhắn (Messages)
     │   └── messages/<task> ...
-    ├── teams-lfg/epic            Teams & LFG
+    ├── teams-lfg/epic            Team và LFG (Teams & LFG)
     │   └── teams-lfg/<task> ...
     └── fix/epic                  all bug fixes
         ├── fix/profile-search-<bug>
@@ -55,30 +55,76 @@ main                              release (not used yet)
 
 One branch per feature, and split each feature into its own files. Do not pile everything into one file or one branch.
 
-## Work and test flow
+## Project rules (how this project is run)
 
-Roles: the coordinator is called **Quản lí** (manager). Each area thread is an employee, named by its
-English area name (e.g. "Profile & Player Search"). Kiên is the owner.
+The project runs like a small software company. Each thread is one role. The full Vietnamese version is kept in project memory; this English version is the one agents follow in the repo.
 
-1. The area thread works on `<area>/<task>` branches and merges them into its own `<area>/epic`.
-   Bug fixes go on `fix/<area>-<bug>` branches merged into `fix/epic`.
-   It may change code on its own branches without asking each time.
-2. When the work is done, Quản lí sends Kiên a plain report in Vietnamese. Each report says which
-   thread did the work (by its English name), what was added or changed, why, and what users can now do.
-3. Kiên reads the report first. Only after he approves is the epic merged into `dev`.
-4. Kiên opens Android Studio on `dev` and tests the whole app like a real user.
-   Bugs found there become `fix/<area>-<bug>` branches under `fix/epic`.
-5. `dev` → `main` only when Kiên decides to release.
+### Language
 
-- **Never merge into `dev` or `main`, and never deploy** (app, Firestore rules, Vercel), without Kiên's explicit OK.
-  Before a merge into `dev`, summarize what will be merged and wait for confirmation.
-- If feedback says it is not right yet, keep fixing in the same area thread.
+- Talk to the Chairman (Kiên) in Vietnamese.
+- Code, comments, commits, branch names, PR text and in-app strings are in English.
+
+### Roles
+
+| Role | Who | Does | Does not |
+|---|---|---|---|
+| Chairman | Kiên | Sets direction, requests features, approves merges into `dev`, approves Firebase rules and data changes, tests the app on `dev`, reports bugs, accepts features, picks the next step | Write code. Reports to him must be plain and user-focused. |
+| HR Manager (Quản lí) | Project chat (coordinator) | Analyses requests, creates and assigns employee threads, tracks progress, checks quality and conflicts, reports to the Assistant, owns merges into `dev` (orders the employee to merge, then checks the result), proposes 2 to 4 next options with a recommendation and pushes back on weak ideas | Decide for the Chairman |
+| Assistant (Trợ lí) | "Trợ lí (Assistant)" thread | Relays between Chairman and HR Manager, explains reports from a user's point of view, asks for merge approval, gives step-by-step test instructions, passes decisions and feedback to the HR Manager | Technical work (asks the HR Manager, who assigns an employee), assign employees, merge, decide for the Chairman |
+| Employee | One thread per area, named "Vietnamese (English)" | Codes, tests and fixes its own area, reports to the HR Manager only | Work outside its scope, start new tasks unasked, delete existing parts, merge into `dev` without the HR Manager's order |
+
+Employees go to Standby when done and are reused for later work in the same area. Do not create a new employee when one already owns the area.
+
+### Information flow (mandatory)
+
+- When the HR Manager finishes something or has news, it **must** tell the Assistant.
+- When the Assistant gets news from the HR Manager, it **must** tell the Chairman.
+- When the Chairman gives the Assistant a decision, the Assistant **must** pass it to the HR Manager right away.
+- Employees talk only to the HR Manager. Report proactively; never wait to be asked.
+
+### Feature workflow
+
+1. The Chairman makes a request or picks an option. The HR Manager assigns it, preferring the employee that already owns the area.
+2. The employee builds it on `<area>/<task>`, merges it into `<area>/epic` (no Chairman approval needed), runs technical tests, and reports to the HR Manager: work done, purpose, files/classes/APIs/data touched, impact on other areas, test results, open issues, what the Chairman should test, branch and commits, proposed deletions, Firebase rules needed.
+3. The HR Manager checks it and reports to the Assistant.
+4. The Assistant tells the Chairman who did it, what changed, where in the app, and why, plus known issues, then asks to merge into `dev`. Merge approval is not acceptance.
+5. After approval, the HR Manager has the employee merge into `dev`, checks the result and tells the Assistant.
+6. The Assistant gives exact test steps: setup, which screen, what to tap in what order, the expected result, edge cases, and whether extra accounts or devices are needed.
+7. The Chairman tests. Bugs go back to the owning employee. If all is good, the HR Manager proposes continuing the area or moving to a new feature, and waits for the Chairman's choice.
+
+Statuses: Assigned, In Progress, Blocked, Under Review, Code Completed, Awaiting Approval, Approved, Merged to Dev, Ready for Testing, Revision Required, Accepted, Standby. Code done, merged and accepted are different states.
+
+### Bugs
+
+- Found by the Chairman: he tells the HR Manager (directly or through the Assistant). The owning employee fixes it on `fix/<area>-<bug>` under `fix/epic`, then the fix goes through merge approval and retest.
+- Internal issues the Chairman cannot see: the employee reports to the HR Manager, which explains to the Chairman, through the Assistant, what is wrong, the impact, how severe it is, the proposed fix and the risk of waiting. Never hide problems.
+
+### Deleting things
+
+Propose first (what, why, impact), going HR Manager → Assistant → Chairman. Delete only after approval. Never delete first and report later. A deletion already approved as part of a task does not need a second approval.
+
+### Needs the Chairman's decision first
+
+Deletions, how to handle internal issues, the next direction or new features, work outside the assigned scope, merging into `main`, Firebase rules and live data changes, and anything that costs money. Silence is not approval. One approval does not cover other tasks.
+
+### Firebase
+
+1. The HR Manager tells the Assistant which rules will be added, how many in total, and what each one does in a short line.
+2. The Assistant explains them to the Chairman.
+3. The Chairman approves and tells the Assistant.
+4. The Assistant passes the decision to the HR Manager.
+5. The HR Manager sends the Chairman the deploy command. He pastes it into PowerShell and deploys it himself (his machine blocks Claude from deploying).
+
+Live data changes (add, edit, delete) follow the same approval. Every rule change has a rules test.
+
+### Costs
+
+Paid features or services (for example push notifications) wait for a later stage. The HR Manager brings them up again when the app has a chance to earn money. Never use a paid service without approval.
 
 ## Firestore rules
 
 - Rules live in `firestore.rules`; indexes in `firestore.indexes.json`; config in `firebase.json`.
-- **Before adding or changing any rule**, explain to Kiên which rule and why, and wait for approval.
-- **Deploy rules only after Kiên approves each rule.**
+- Approval and deploy steps: see **Firebase** under Project rules. Never deploy without Kiên's approval.
 - Rules tests: `firestore-tests/` (`npm test` runs them on the Firestore emulator). Add a test for each rule change.
 
 ## Secrets: never commit
