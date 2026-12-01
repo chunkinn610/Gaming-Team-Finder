@@ -1,6 +1,8 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.profile.ProfileText;
+import com.example.gamingteamfinder.search.PlayerFilter;
+import com.example.gamingteamfinder.search.PlayerFilterDialog;
 import com.example.gamingteamfinder.search.SearchStateViews;
 
 import android.content.Intent;
@@ -48,6 +50,12 @@ public class SearchPlayerActivity extends AppCompatActivity {
     private View teamsScroll;
     private TextView tabPlayersView;
     private TextView tabTeamsView;
+    private Button buttonFilterView;
+
+    // Players loaded from Firestore (without yourself and your friends).
+    // The filter is applied to this list without loading again.
+    private final List<DocumentSnapshot> loadedPlayers = new ArrayList<>();
+    private PlayerFilter playerFilter = PlayerFilter.NONE;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,13 +107,19 @@ public class SearchPlayerActivity extends AppCompatActivity {
         tabTeams.setOnClickListener(v -> showTab(true));
         showTab(false);
 
-        // Filter
+        // Filter (players only for now)
+        buttonFilterView = buttonFilter;
         buttonFilter.setOnClickListener(v -> {
-            Toast.makeText(
-                    SearchPlayerActivity.this,
-                    "Filter coming soon",
-                    Toast.LENGTH_SHORT
-            ).show();
+            if (showingTeams) {
+                Toast.makeText(
+                        SearchPlayerActivity.this,
+                        "Filter works on the Players tab for now",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            PlayerFilterDialog.show(this, playerFilter, this::applyPlayerFilter);
         });
 
         // Bottom Navigation
@@ -460,7 +474,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
                             android.os.SystemClock.elapsedRealtime();
 
                     db.collection("users")
-                            .limit(30)
+                            .limit(100)
                             .get()
                             .addOnSuccessListener(queryDocumentSnapshots -> {
 
@@ -474,55 +488,23 @@ public class SearchPlayerActivity extends AppCompatActivity {
                                                 + " documents in " + elapsed + " ms"
                                 );
 
-                                playersContainer.removeAllViews();
-
-                                int playerCount = 0;
+                                loadedPlayers.clear();
 
                                 for (QueryDocumentSnapshot document
                                         : queryDocumentSnapshots) {
 
                                     String playerUid = document.getId();
 
-                                    // Do not show yourself
-                                    if (playerUid.equals(currentUid)) {
+                                    // Do not show yourself or existing friends
+                                    if (playerUid.equals(currentUid)
+                                            || friendUids.contains(playerUid)) {
                                         continue;
                                     }
 
-                                    // Do not show existing friends
-                                    if (friendUids.contains(playerUid)) {
-                                        continue;
-                                    }
-
-                                    String displayName =
-                                            ProfileText.displayNameOrDefault(document.getString("displayName"));
-
-                                    String game =
-                                            getValue(document.getString("game"));
-
-                                    String rank =
-                                            getValue(document.getString("rank"));
-
-                                    String role =
-                                            getValue(document.getString("role"));
-
-                                    String availability =
-                                            getValue(document.getString("availability"));
-
-                                    addPlayerCard(
-                                            playerUid,
-                                            displayName,
-                                            game,
-                                            rank,
-                                            role,
-                                            availability
-                                    );
-
-                                    playerCount++;
+                                    loadedPlayers.add(document);
                                 }
 
-                                if (playerCount == 0) {
-                                    showNoPlayers();
-                                }
+                                renderPlayers();
 
                                 isLoadingPlayers = false;
                             })
@@ -849,6 +831,52 @@ public class SearchPlayerActivity extends AppCompatActivity {
         // Add player card to screen
         playersContainer.addView(card);
     }
+    private void applyPlayerFilter(PlayerFilter filter) {
+        playerFilter = filter;
+
+        int count = filter.activeCount();
+        buttonFilterView.setText(count == 0 ? "Filter" : "Filter (" + count + ")");
+
+        renderPlayers();
+    }
+
+    /** Shows the loaded players that match the current filter. */
+    private void renderPlayers() {
+        playersContainer.removeAllViews();
+
+        if (loadedPlayers.isEmpty()) {
+            showNoPlayers();
+            return;
+        }
+
+        int shown = 0;
+
+        for (DocumentSnapshot document : loadedPlayers) {
+            if (!playerFilter.matches(document)) {
+                continue;
+            }
+
+            addPlayerCard(
+                    document.getId(),
+                    ProfileText.displayNameOrDefault(document.getString("displayName")),
+                    getValue(document.getString("game")),
+                    getValue(document.getString("rank")),
+                    getValue(document.getString("role")),
+                    getValue(document.getString("availability"))
+            );
+            shown++;
+        }
+
+        if (shown == 0) {
+            SearchStateViews.showMessageWithButton(
+                    playersContainer,
+                    "No players match your filter.",
+                    "Clear filter",
+                    () -> applyPlayerFilter(PlayerFilter.NONE)
+            );
+        }
+    }
+
     private void showNoPlayers() {
         SearchStateViews.showEmpty(playersContainer, "No players found.");
     }

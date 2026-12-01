@@ -38,6 +38,16 @@ public final class SearchStateViews {
             String message,
             Runnable onRetry
     ) {
+        showMessageWithButton(container, message, "Retry", onRetry);
+    }
+
+    /** Shows a message with one button under it, e.g. "Clear filter". */
+    public static void showMessageWithButton(
+            LinearLayout container,
+            String message,
+            String buttonText,
+            Runnable onClick
+    ) {
         Context context = container.getContext();
         container.removeAllViews();
 
@@ -52,7 +62,7 @@ public final class SearchStateViews {
         box.addView(createMessage(context, message));
 
         Button retry = new Button(context);
-        retry.setText("Retry");
+        retry.setText(buttonText);
         retry.setAllCaps(false);
         retry.setTextColor(Color.WHITE);
         retry.setBackgroundTintList(ColorStateList.valueOf(PURPLE));
@@ -62,7 +72,7 @@ public final class SearchStateViews {
         );
         retryParams.topMargin = dp(context, 12);
         retry.setLayoutParams(retryParams);
-        retry.setOnClickListener(v -> onRetry.run());
+        retry.setOnClickListener(v -> onClick.run());
         box.addView(retry);
 
         container.addView(box);
