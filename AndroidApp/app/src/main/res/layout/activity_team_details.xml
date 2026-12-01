@@ -83,5 +83,13 @@
             android:layout_height="wrap_content" android:layout_marginTop="16dp"
             android:text="Request Join Team" android:backgroundTint="#6C4FB3"
             android:textColor="#FFFFFF" />
+        <Button android:id="@+id/buttonLeaveTeam" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Leave Team" android:backgroundTint="#C62828"
+            android:textColor="#FFFFFF" android:visibility="gone" />
+        <Button android:id="@+id/buttonDeleteTeam" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Delete Team" android:backgroundTint="#C62828"
+            android:textColor="#FFFFFF" android:visibility="gone" />
     </LinearLayout>
 </ScrollView>
