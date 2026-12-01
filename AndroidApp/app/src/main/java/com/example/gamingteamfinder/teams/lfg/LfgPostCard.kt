@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.Timestamp
 
-/** Builds the card shown for one LFG post. */
+/** Builds the card shown for one LFG post. Ended posts are greyed out. */
 object LfgPostCard {
 
     fun create(
@@ -19,18 +19,28 @@ object LfgPostCard {
         post: LfgPost,
         isMine: Boolean,
         onViewProfile: () -> Unit,
-        onDelete: () -> Unit
+        onEndPost: () -> Unit
     ): View {
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val ended = !post.isActive()
 
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
             background = GradientDrawable().apply {
-                setColor(Color.parseColor(if (isMine) "#EDE7F6" else "#F2F2F2"))
+                setColor(
+                    Color.parseColor(
+                        when {
+                            ended -> "#E0E0E0"
+                            isMine -> "#EDE7F6"
+                            else -> "#F2F2F2"
+                        }
+                    )
+                )
                 cornerRadius = dp(12).toFloat()
             }
+            if (ended) alpha = 0.6f
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -57,30 +67,33 @@ object LfgPostCard {
         val needed = post.playersNeeded
         addText("Needs $needed more player${if (needed == 1L) "" else "s"}", 14f, color = "#6C4FB3")
         if (post.note.isNotBlank()) addText("\"${post.note}\"", 14f, color = "#444444")
-        addText(expiresText(post.expiresAt), 12f, color = "#777777")
+        addText(if (ended) "Ended" else endsText(post.expiresAt), 12f, bold = ended, color = "#777777")
 
-        val button = Button(context).apply {
-            text = if (isMine) "Delete Post" else "View Profile"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            backgroundTintList = ColorStateList.valueOf(
-                Color.parseColor(if (isMine) "#C62828" else "#6C4FB3")
-            )
-            setOnClickListener { if (isMine) onDelete() else onViewProfile() }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(8) }
+        // Ended posts have no buttons; they disappear after a few minutes.
+        if (!ended) {
+            val button = Button(context).apply {
+                text = if (isMine) "End Post" else "View Profile"
+                isAllCaps = false
+                setTextColor(Color.WHITE)
+                backgroundTintList = ColorStateList.valueOf(
+                    Color.parseColor(if (isMine) "#8E8E93" else "#6C4FB3")
+                )
+                setOnClickListener { if (isMine) onEndPost() else onViewProfile() }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(8) }
+            }
+            card.addView(button)
         }
-        card.addView(button)
         return card
     }
 
-    private fun expiresText(expiresAt: Timestamp?): String {
+    private fun endsText(expiresAt: Timestamp?): String {
         if (expiresAt == null) return ""
         val minutes = (expiresAt.toDate().time - System.currentTimeMillis()) / 60000
         return when {
-            minutes <= 0 -> "Expired"
+            minutes < 1 -> "Ends in less than 1 min"
             minutes < 60 -> "Ends in $minutes min"
             else -> "Ends in ${minutes / 60} h ${minutes % 60} min"
         }

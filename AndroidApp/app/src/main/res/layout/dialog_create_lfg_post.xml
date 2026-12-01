@@ -72,18 +72,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Post stays up for"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spinnerLfgDuration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
         <EditText
             android:id="@+id/editLfgNote"
             android:layout_width="match_parent"
@@ -98,7 +86,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Your name, rank and role come from your profile. A new post replaces your old one."
+            android:text="Your post stays up for 2 hours. Your name, rank and role come from your profile. After a post ends, you can post again 15 minutes later."
             android:textColor="#777777"
             android:textSize="12sp" />
     </LinearLayout>

@@ -14,13 +14,19 @@ object LfgPostRepository {
     private val db: FirebaseFirestore
         get() = FirebaseFirestore.getInstance()
 
-    /** Listens to posts that have not expired yet, soonest to expire first. */
-    fun listenToActivePosts(
+    /**
+     * Listens to active posts and posts that ended in the last few minutes,
+     * soonest to expire first.
+     */
+    fun listenToRecentPosts(
         onPosts: (List<LfgPost>) -> Unit,
         onError: (Exception) -> Unit
-    ): ListenerRegistration =
-        db.collection(LfgPost.COLLECTION)
-            .whereGreaterThan("expiresAt", Timestamp.now())
+    ): ListenerRegistration {
+        val since = Timestamp(
+            Date(System.currentTimeMillis() - LfgPost.ENDED_VISIBLE_MINUTES * 60_000)
+        )
+        return db.collection(LfgPost.COLLECTION)
+            .whereGreaterThan("expiresAt", since)
             .orderBy("expiresAt", Query.Direction.ASCENDING)
             .limit(50)
             .addSnapshotListener { snapshot, error ->
@@ -28,12 +34,15 @@ object LfgPostRepository {
                     onError(error)
                     return@addSnapshotListener
                 }
-                val now = Timestamp.now()
-                onPosts(
-                    snapshot?.documents.orEmpty()
-                        .map { LfgPost.from(it) }
-                        .filter { it.isActive(now) }
-                )
+                onPosts(snapshot?.documents.orEmpty().map { LfgPost.from(it) })
+            }
+    }
+
+    /** Listens to the player's own post (null when they never posted). */
+    fun listenToOwnPost(ownerId: String, onPost: (LfgPost?) -> Unit): ListenerRegistration =
+        db.collection(LfgPost.COLLECTION).document(ownerId)
+            .addSnapshotListener { doc, _ ->
+                onPost(if (doc != null && doc.exists()) LfgPost.from(doc) else null)
             }
 
     /**
@@ -45,7 +54,6 @@ object LfgPostRepository {
         game: String,
         gameMode: String,
         playersNeeded: Long,
-        durationHours: Long,
         note: String
     ): Task<Void?> =
         db.collection("users").document(ownerId).get()
@@ -55,7 +63,7 @@ object LfgPostRepository {
                 // Only show rank and role when the profile is for the same game.
                 val sameGame = profileGame.equals(game, ignoreCase = true)
                 val expiresAt = Timestamp(
-                    Date(System.currentTimeMillis() + durationHours * 60 * 60 * 1000)
+                    Date(System.currentTimeMillis() + LfgPost.POST_DURATION_HOURS * 60 * 60 * 1000)
                 )
                 val data = hashMapOf<String, Any>(
                     "ownerId" to ownerId,
@@ -72,6 +80,8 @@ object LfgPostRepository {
                 db.collection(LfgPost.COLLECTION).document(ownerId).set(data)
             }
 
-    fun delete(ownerId: String): Task<Void?> =
-        db.collection(LfgPost.COLLECTION).document(ownerId).delete()
+    /** Ends the player's active post now. Firestore rules require server time. */
+    fun endPost(ownerId: String): Task<Void?> =
+        db.collection(LfgPost.COLLECTION).document(ownerId)
+            .update("expiresAt", FieldValue.serverTimestamp())
 }
