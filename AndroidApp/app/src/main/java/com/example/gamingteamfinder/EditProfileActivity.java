@@ -1,5 +1,8 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.GameOptions;
+import com.example.gamingteamfinder.profile.OptionSpinner;
+
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,16 +21,22 @@ import java.util.Map;
 import java.util.TimeZone;
 import android.widget.Spinner;
 import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
+import android.view.View;
 
 public class EditProfileActivity extends AppCompatActivity {
 
     private EditText editDisplayName;
     private Spinner spinnerRegion;
     private EditText editAbout;
-    private EditText editGame;
+    private OptionSpinner gameSpinner;
     private EditText editRiotId;
-    private EditText editRank;
-    private EditText editRole;
+    private OptionSpinner rankSpinner;
+    private OptionSpinner roleSpinner;
+
+    // Last saved rank/role, kept while the player switches games
+    private String pendingRank = "";
+    private String pendingRole = "";
     private EditText editAvailability;
 
     private FirebaseAuth mAuth;
@@ -59,10 +68,35 @@ public class EditProfileActivity extends AppCompatActivity {
 
         spinnerRegion.setAdapter(regionAdapter);
         editAbout = findViewById(R.id.editAbout);
-        editGame = findViewById(R.id.editGame);
+        gameSpinner = new OptionSpinner(findViewById(R.id.spinnerGame));
         editRiotId = findViewById(R.id.editRiotId);
-        editRank = findViewById(R.id.editRank);
-        editRole = findViewById(R.id.editRole);
+        rankSpinner = new OptionSpinner(findViewById(R.id.spinnerRank));
+        roleSpinner = new OptionSpinner(findViewById(R.id.spinnerRole));
+
+        // Empty choices until the saved profile loads
+        gameSpinner.setOptions("Select game", GameOptions.GAMES, "");
+        updateRankAndRoleOptions();
+
+        // Ranks and roles depend on the chosen game
+        gameSpinner.getSpinner().setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent, View view, int position, long id
+                    ) {
+                        // Keep the current choices if they exist in the new game
+                        String rank = rankSpinner.getValue();
+                        String role = roleSpinner.getValue();
+                        if (!rank.isEmpty()) pendingRank = rank;
+                        if (!role.isEmpty()) pendingRole = role;
+                        updateRankAndRoleOptions();
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                }
+        );
         editAvailability = findViewById(R.id.editAvailability);
 
         Button buttonBack = findViewById(R.id.buttonBack);
@@ -105,21 +139,20 @@ public class EditProfileActivity extends AppCompatActivity {
                                 documentSnapshot.getString("about")
                         );
 
-                        editGame.setText(
+                        pendingRank = valueOrEmpty(documentSnapshot.getString("rank"));
+                        pendingRole = valueOrEmpty(documentSnapshot.getString("role"));
+
+                        gameSpinner.setOptions(
+                                "Select game",
+                                GameOptions.GAMES,
                                 documentSnapshot.getString("game")
                         );
+                        updateRankAndRoleOptions();
 
                         editRiotId.setText(
                                 documentSnapshot.getString("riotId")
                         );
 
-                        editRank.setText(
-                                documentSnapshot.getString("rank")
-                        );
-
-                        editRole.setText(
-                                documentSnapshot.getString("role")
-                        );
 
                         editAvailability.setText(
                                 documentSnapshot.getString("availability")
@@ -157,10 +190,10 @@ public class EditProfileActivity extends AppCompatActivity {
         String timeZone = LeagueRegions.getTimeZone(selectedRegion);
         String server = LeagueRegions.getServer(selectedRegion);
         String about = editAbout.getText().toString().trim();
-        String game = editGame.getText().toString().trim();
+        String game = gameSpinner.getValue();
         String riotId = editRiotId.getText().toString().trim();
-        String rank = editRank.getText().toString().trim();
-        String role = editRole.getText().toString().trim();
+        String rank = rankSpinner.getValue();
+        String role = roleSpinner.getValue();
         String availability = editAvailability.getText().toString().trim();
 
         if (displayName.isEmpty()) {
@@ -210,5 +243,49 @@ public class EditProfileActivity extends AppCompatActivity {
                             Toast.LENGTH_LONG
                     ).show();
                 });
+    }
+
+    /**
+     * Fills the Rank and Role lists for the chosen game and selects the
+     * saved values when they still fit.
+     */
+    private void updateRankAndRoleOptions() {
+        String game = gameSpinner.getValue();
+        boolean hasGame = !game.isEmpty() && GameOptions.GAMES.contains(game);
+
+        rankSpinner.setOptions(
+                hasGame ? "Select rank" : "Select a game first",
+                GameOptions.ranksFor(game),
+                hasGame ? matchOrEmpty(pendingRank, GameOptions.ranksFor(game))
+                        // A game typed in an older version: keep its saved value
+                        : (game.isEmpty() ? "" : pendingRank)
+        );
+        roleSpinner.setOptions(
+                hasGame ? "Select role" : "Select a game first",
+                GameOptions.rolesFor(game),
+                hasGame ? matchOrEmpty(pendingRole, GameOptions.rolesFor(game))
+                        // A game typed in an older version: keep its saved value
+                        : (game.isEmpty() ? "" : pendingRole)
+        );
+        rankSpinner.getSpinner().setEnabled(hasGame);
+        roleSpinner.getSpinner().setEnabled(hasGame);
+    }
+
+    /**
+     * Returns the value when it matches one of the options, or when it is
+     * an older free-text value (so it is not lost). Returns "" when it
+     * belongs to the other game, e.g. "Radiant" after switching to League.
+     */
+    private String matchOrEmpty(String value, java.util.List<String> options) {
+        if (value == null || value.trim().isEmpty()) return "";
+        if (GameOptions.match(value, options) != null) return value;
+        boolean otherGameValue =
+                GameOptions.match(value, GameOptions.allRanks()) != null
+                        || GameOptions.match(value, GameOptions.allRoles()) != null;
+        return otherGameValue ? "" : value;
+    }
+
+    private String valueOrEmpty(String value) {
+        return value == null ? "" : value.trim();
     }
 }

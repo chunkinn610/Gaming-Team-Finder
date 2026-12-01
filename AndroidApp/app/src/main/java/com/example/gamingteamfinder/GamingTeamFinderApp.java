@@ -1,6 +1,8 @@
 
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.UserProfileInitializer;
+
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
@@ -73,6 +75,8 @@ public class GamingTeamFinderApp extends Application
         startedActivities++;
 
         if (startedActivities == 1) {
+            // Older accounts may still have no profile document
+            UserProfileInitializer.ensureProfile(db, mAuth.getCurrentUser());
             setOnlineStatus(true);
         }
     }

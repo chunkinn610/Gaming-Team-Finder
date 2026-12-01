@@ -82,13 +82,13 @@
             android:textStyle="bold"
             android:layout_marginBottom="6dp" />
 
-        <EditText
-            android:id="@+id/editGame"
+        <Spinner
+            android:id="@+id/spinnerGame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Example: League of Legends"
             android:background="#FFFFFF"
             android:padding="14dp"
+            android:minHeight="52dp"
             android:layout_marginBottom="16dp" />
 
 
@@ -116,13 +116,13 @@
             android:textStyle="bold"
             android:layout_marginBottom="6dp" />
 
-        <EditText
-            android:id="@+id/editRank"
+        <Spinner
+            android:id="@+id/spinnerRank"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Example: Silver"
             android:background="#FFFFFF"
             android:padding="14dp"
+            android:minHeight="52dp"
             android:layout_marginBottom="16dp" />
 
 
@@ -133,13 +133,13 @@
             android:textStyle="bold"
             android:layout_marginBottom="6dp" />
 
-        <EditText
-            android:id="@+id/editRole"
+        <Spinner
+            android:id="@+id/spinnerRole"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Example: Mid / Top"
             android:background="#FFFFFF"
             android:padding="14dp"
+            android:minHeight="52dp"
             android:layout_marginBottom="16dp" />
         <TextView
             android:layout_width="wrap_content"
