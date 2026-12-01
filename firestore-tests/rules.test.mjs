@@ -92,17 +92,19 @@ await t('owner cannot delete a join request of a current member', deleteDoc(doc(
 // LFG posts
 const inHours = h => Timestamp.fromMillis(Date.now() + h*3600*1000);
 const inMin = m => Timestamp.fromMillis(Date.now() + m*60*1000);
-const lfg = (o) => ({ownerId:A,displayName:'A',game:'Valorant',gameMode:'Ranked',rank:'Gold',role:'Duelist',playersNeeded:2,note:'need 2',createdAt:serverTimestamp(),expiresAt:inHours(2),...o});
+const lfg = (o) => ({ownerId:A,displayName:'A',game:'Valorant',gameMode:'Ranked',rank:'Gold',role:'Duelist',playersNeeded:2,note:'need 2',status:'active',createdAt:serverTimestamp(),expiresAt:inHours(2),...o});
 const seedLfg = (uid, expiresAt) => env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),`lfgPosts/${uid}`), lfg({ownerId:uid,expiresAt})));
 await t('lfg create own post (app flow)', setDoc(doc(db(A),'lfgPosts/aaa'), lfg({})), true);
 await t('lfg read by signed-in user', getDoc(doc(db(B),'lfgPosts/aaa')), true);
 await t('lfg read signed out', getDoc(doc(env.unauthenticatedContext().firestore(),'lfgPosts/aaa')), false);
 await t('lfg replace while active denied', setDoc(doc(db(A),'lfgPosts/aaa'), lfg({gameMode:'Casual'})), false);
-await t('lfg end post by someone else', updateDoc(doc(db(B),'lfgPosts/aaa'),{expiresAt:serverTimestamp()}), false);
+await t('lfg end post by someone else', updateDoc(doc(db(B),'lfgPosts/aaa'),{expiresAt:serverTimestamp(),status:'ended'}), false);
 await t('lfg end post with other changes', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp(),note:'x'}), false);
 await t('lfg end post with client time', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:inMin(1)}), false);
-await t('lfg end post (app flow)', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp()}), true);
-await t('lfg end already ended post', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp()}), false);
+await t('lfg end post without status denied', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp()}), false);
+await t('lfg end post with wrong status', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp(),status:'active'}), false);
+await t('lfg end post (app flow)', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp(),status:'ended'}), true);
+await t('lfg end already ended post', updateDoc(doc(db(A),'lfgPosts/aaa'),{expiresAt:serverTimestamp(),status:'ended'}), false);
 await t('lfg new post right after ending denied', setDoc(doc(db(A),'lfgPosts/aaa'), lfg({})), false);
 await seedLfg(A, inMin(-14));
 await t('lfg new post 14 min after end denied', setDoc(doc(db(A),'lfgPosts/aaa'), lfg({})), false);
@@ -117,6 +119,7 @@ await t('lfg already expired', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,
 await t('lfg bad game', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,game:'Dota'})), false);
 await t('lfg too many players', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,playersNeeded:5})), false);
 await t('lfg note too long', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,note:'x'.repeat(151)})), false);
+await t('lfg new post as ended denied', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,status:'ended'})), false);
 await t('lfg extra field', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,email:'b@x.com'})), false);
 await t('lfg 2 hour post ok', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B})), true);
 // conversations
