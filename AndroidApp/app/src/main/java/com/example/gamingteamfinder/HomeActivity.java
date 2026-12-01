@@ -148,6 +148,10 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.buttonLfg).setOnClickListener(v ->
                 startActivity(new Intent(HomeActivity.this, LfgActivity.class)));
 
+        // Messages
+        findViewById(R.id.buttonHomeMessages).setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, MessagesActivity.class)));
+
 
         // Home
         buttonHome.setOnClickListener(v -> {

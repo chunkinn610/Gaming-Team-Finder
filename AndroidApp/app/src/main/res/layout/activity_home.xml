@@ -159,16 +159,37 @@
 
             </LinearLayout>
 
-            <Button
-                android:id="@+id/buttonLfg"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Looking for Group"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:backgroundTint="#6C4FB3"
-                android:textColor="#FFFFFF" />
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/buttonHomeMessages"
+                    android:layout_width="0dp"
+                    android:layout_height="78dp"
+                    android:layout_weight="1"
+                    android:text="Messages"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:backgroundTint="#6C4FB3"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginEnd="8dp" />
+
+                <Button
+                    android:id="@+id/buttonLfg"
+                    android:layout_width="0dp"
+                    android:layout_height="78dp"
+                    android:layout_weight="1"
+                    android:text="Looking for Group"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:backgroundTint="#6C4FB3"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="8dp" />
+
+            </LinearLayout>
 
             <!-- ================================= -->
             <!-- MY TEAMS SECTION -->
