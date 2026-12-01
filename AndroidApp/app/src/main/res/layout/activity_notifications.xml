@@ -45,7 +45,6 @@
         android:layout_weight="1">
 
         <LinearLayout
-            android:id="@+id/requestsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -53,9 +52,68 @@
             android:paddingEnd="20dp"
             android:paddingBottom="20dp">
 
+            <TextView
+                android:id="@+id/textLoading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="40dp"
+                android:gravity="center"
+                android:text="Loading..."
+                android:textSize="16sp"
+                android:textColor="#555555" />
+
+            <TextView
+                android:id="@+id/textEmptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="40dp"
+                android:gravity="center"
+                android:text="No new notifications."
+                android:textSize="16sp"
+                android:textColor="#555555"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/friendRequestsHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="12dp"
+                android:text="Friend Requests"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#222222"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/friendRequestsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/teamRequestsHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="8dp"
+                android:paddingBottom="12dp"
+                android:text="Team Join Requests"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#222222"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/teamRequestsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
         </LinearLayout>
 
     </ScrollView>
+
     <!-- Bottom Navigation -->
     <LinearLayout
         android:layout_width="match_parent"

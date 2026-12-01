@@ -26,6 +26,7 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.example.gamingteamfinder.createTeam.CreateTeamActivity;
+import com.example.gamingteamfinder.notifications.NotificationsActivity;
 
 import android.graphics.Typeface;
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
