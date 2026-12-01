@@ -23,7 +23,7 @@ class LfgBadgeCounter(private val context: Context) {
             listener.onCount(0)
             return
         }
-        registration = LfgPostRepository.listenToRecentPosts(
+        registration = LfgPostRepository.listenToActivePosts(
             onPosts = { posts ->
                 val lastSeen = LfgSeenStore.lastSeenMillis(context, uid)
                 val count = posts.count { post ->
