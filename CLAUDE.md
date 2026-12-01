@@ -99,7 +99,7 @@ App code: `AndroidApp/app/src/main/java/com/example/gamingteamfinder/`, layouts 
 | Friends | `FriendsActivity` |
 | Notifications | `NotificationsActivity` |
 | Messages | `MessagesActivity`, `ConversationActivity` |
-| Teams and LFG | `TeamActivity`, `LfgActivity` (placeholder), `createTeam/` (`CreateTeamActivity`, `EditTeamActivity`, `TeamLogos`), `teamDetails/TeamDetailsActivity` |
+| Teams and LFG | `createTeam/` (`CreateTeamActivity`, `EditTeamActivity`, `TeamLogos`), `teamDetails/TeamDetailsActivity`, `teams/` (`TeamJoinButton`, `TeamMembershipRepository`, `TeamMemberRow`, `RankButtons`), `teams/lfg/` (`LfgActivity`, `LfgPost`, `LfgPostRepository`, `LfgPostCard`, `CreateLfgPostDialog`) |
 | Settings and account | `SettingsActivity`, `AccountActivity` |
 | Helpers | `utils/` (`TeamTimeConverter`, `TeamLogoHelper`, `TeamScheduleFormatter`) |
 
@@ -118,6 +118,7 @@ Move old files only as part of a planned change, not as a side effect.
 | `teams/{teamId}` | Teams |
 | `teams/{teamId}/members/{uid}` | Team members |
 | `teams/{teamId}/joinRequests/{uid}` | Requests to join a team |
+| `lfgPosts/{uid}` | One short Looking for Group post per player, ends at `expiresAt` |
 
 Check `firestore.rules` for the exact access rules before reading or writing a new path.
 
