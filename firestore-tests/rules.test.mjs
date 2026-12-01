@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, runTransaction, writeBatch, arrayUnion, increment, deleteField, serverTimestamp, collection, addDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, runTransaction, writeBatch, arrayUnion, arrayRemove, increment, deleteField, serverTimestamp, collection, addDoc, Timestamp } from 'firebase/firestore';
 import fs from 'fs';
 const env = await initializeTestEnvironment({ projectId: 'demo-gtf', firestore: { rules: fs.readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const A='aaa', B='bbb', C='ccc';
@@ -59,6 +59,36 @@ await t('accept into full team', runTransaction(db(A), async tx=>{
 }), false);
 // create team (app flow)
 await t('create team batch', (async()=>{ const d=db(C); const b=writeBatch(d); b.set(doc(d,'teams/t3'),{teamId:'t3',teamName:'C team',ownerId:C,maxPlayers:5,currentPlayers:1,memberIds:[C],status:'open',createdAt:serverTimestamp()}); b.set(doc(d,'teams/t3/members/ccc'),{userId:C,role:'owner'}); await b.commit();})(), true);
+// leave / remove / delete team
+const seedTeam = async (id, members) => env.withSecurityRulesDisabled(async c=>{ const d=c.firestore();
+  await setDoc(doc(d,`teams/${id}`),{teamId:id,ownerId:A,maxPlayers:5,currentPlayers:members.length,memberIds:members,status:'open',teamName:id});
+  for (const m of members) await setDoc(doc(d,`teams/${id}/members/${m}`),{userId:m,role:m===A?'owner':'member'});
+  for (const m of members.filter(x=>x!==A)) await setDoc(doc(d,`teams/${id}/joinRequests/${m}`),{teamId:id,ownerId:A,requesterId:m,status:'accepted'});
+});
+const removeFlow = (who, id, uid) => runTransaction(db(who), async tx=>{
+  const teamRef=doc(db(who),`teams/${id}`), reqRef=doc(db(who),`teams/${id}/joinRequests/${uid}`);
+  await tx.get(teamRef); const r=await tx.get(reqRef);
+  tx.update(teamRef,{memberIds:arrayRemove(uid),currentPlayers:increment(-1)});
+  tx.delete(doc(db(who),`teams/${id}/members/${uid}`));
+  if (r.exists()) tx.delete(reqRef);
+});
+await seedTeam('L1',[A,B,C]);
+await t('member leaves team (app flow)', removeFlow(B,'L1',B), true);
+await t('left member can request again', setDoc(doc(db(B),'teams/L1/joinRequests/bbb'),{teamId:'L1',ownerId:A,requesterId:B,status:'pending'}), true);
+await t('member cannot remove another member', removeFlow(C,'L1',A), false);
+await seedTeam('L2',[A,B,C]);
+await t('member cannot remove someone else', removeFlow(B,'L2',C), false);
+await t('leave without deleting member doc', updateDoc(doc(db(B),'teams/L2'),{memberIds:arrayRemove(B),currentPlayers:increment(-1)}), false);
+await t('leave but keep count', runTransaction(db(B), async tx=>{ const r=doc(db(B),'teams/L2'); await tx.get(r); tx.update(r,{memberIds:arrayRemove(B)}); tx.delete(doc(db(B),'teams/L2/members/bbb')); }), false);
+await t('delete own member doc while still listed', deleteDoc(doc(db(B),'teams/L2/members/bbb')), false);
+await t('owner removes a member (app flow)', removeFlow(A,'L2',C), true);
+await t('owner cannot remove themselves', removeFlow(A,'L2',A), false);
+await t('stranger cannot remove a member', removeFlow('zzz','L2',B), false);
+await seedTeam('L3',[A,B]);
+await t('non-owner cannot delete team', (async()=>{ const d=db(B); const b=writeBatch(d); b.delete(doc(d,'teams/L3/members/aaa')); b.delete(doc(d,'teams/L3/members/bbb')); b.delete(doc(d,'teams/L3/joinRequests/bbb')); b.delete(doc(d,'teams/L3')); await b.commit(); })(), false);
+await t('owner deletes team with members and requests (app flow)', (async()=>{ const d=db(A); const b=writeBatch(d); b.delete(doc(d,'teams/L3/members/aaa')); b.delete(doc(d,'teams/L3/members/bbb')); b.delete(doc(d,'teams/L3/joinRequests/bbb')); b.delete(doc(d,'teams/L3')); await b.commit(); })(), true);
+await seedTeam('L4',[A,B]);
+await t('owner cannot delete a join request of a current member', deleteDoc(doc(db(A),'teams/L4/joinRequests/bbb')), false);
 // conversations
 await t('conversation spoof uids', setDoc(doc(db(C),'conversations/aaa_ccc'),{members:[A,C],user1Uid:C,user2Uid:A}), false);
 await t('conversation create app flow', setDoc(doc(db(A),'conversations/aaa_bbb'),{members:[A,B],user1Uid:A,user1Name:'A',user2Uid:B,user2Name:'B',lastMessageSenderUid:A,updatedAt:serverTimestamp(),user2UnreadCount:increment(1)},{merge:true}), true);

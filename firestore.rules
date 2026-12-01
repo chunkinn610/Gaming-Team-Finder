@@ -82,6 +82,32 @@ service cloud.firestore {
            );
     }
 
+    // Taking exactly one player out of a team (leave or remove):
+    // memberIds loses one uid that is not the owner, currentPlayers goes
+    // down by one, nothing else changes, and that player's member document
+    // is deleted in the same write.
+    function isRemovingOneMember(teamId) {
+      let oldIds = resource.data.memberIds;
+      let newIds = request.resource.data.memberIds;
+      let removed = oldIds.removeAll(newIds);
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["memberIds", "currentPlayers"])
+        && newIds is list
+        && newIds.size() == oldIds.size() - 1
+        && oldIds.hasAll(newIds)
+        && removed.size() == 1
+        && removed[0] != resource.data.ownerId
+        && request.resource.data.currentPlayers == resource.data.currentPlayers - 1
+        && !existsAfter(
+             /databases/$(database)/documents/teams/$(teamId)/members/$(removed[0])
+           );
+    }
+
+    // The player taken out by isRemovingOneMember
+    function removedMemberId() {
+      return resource.data.memberIds.removeAll(request.resource.data.memberIds)[0];
+    }
+
     match /users/{userId} {
 
       // Any authenticated user can read user profiles
@@ -308,6 +334,20 @@ service cloud.firestore {
         && request.resource.data.teamId == resource.data.teamId
         && (isTeamInfoEdit() || isAddingAcceptedMember(teamId));
 
+      // A member (not the owner) can leave: take only themselves out.
+      allow update:
+        if request.auth != null
+        && request.auth.uid != resource.data.ownerId
+        && request.auth.uid in resource.data.memberIds
+        && isRemovingOneMember(teamId)
+        && removedMemberId() == request.auth.uid;
+
+      // The owner can remove one player (never themselves).
+      allow update:
+        if request.auth != null
+        && request.auth.uid == resource.data.ownerId
+        && isRemovingOneMember(teamId);
+
 // Only the team owner can delete their team
 allow delete:
   if request.auth != null
@@ -347,8 +387,35 @@ allow delete:
                /databases/$(database)/documents/teams/$(teamId)
              ).data.memberIds;
 
-        // We'll implement joining and leaving later
-        allow update, delete: if false;
+        // Member documents are never edited.
+        allow update: if false;
+
+        // A member document can be deleted:
+        //  - when the owner deletes the whole team (same batch), or
+        //  - when that player leaves, or the owner removes them, and the
+        //    team no longer lists them in memberIds after the write.
+        allow delete:
+          if request.auth != null
+          && (
+            (
+              !existsAfter(/databases/$(database)/documents/teams/$(teamId))
+              && request.auth.uid ==
+                 get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+            )
+            ||
+            (
+              existsAfter(/databases/$(database)/documents/teams/$(teamId))
+              && resource.data.role != "owner"
+              && (
+                request.auth.uid == userId
+                || request.auth.uid ==
+                   get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+              )
+              && !(userId in getAfter(
+                   /databases/$(database)/documents/teams/$(teamId)
+                 ).data.memberIds)
+            )
+          );
       }
       // ==========================================
 // TEAM JOIN REQUESTS SUBCOLLECTION
@@ -417,8 +484,32 @@ match /joinRequests/{requesterId} {
     && request.resource.data.diff(resource.data)
          .affectedKeys().hasOnly(["status", "createdAt"]);
 
-  // Requests cannot be deleted.
-  allow delete: if false;
+  // A join request can be deleted:
+  //  - when the owner deletes the whole team (same batch), or
+  //  - when that player leaves or is removed (same write), so they can
+  //    send a new request later.
+  allow delete:
+    if request.auth != null
+    && (
+      (
+        !existsAfter(/databases/$(database)/documents/teams/$(teamId))
+        && request.auth.uid ==
+           get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+      )
+      ||
+      (
+        existsAfter(/databases/$(database)/documents/teams/$(teamId))
+        && (
+          request.auth.uid == requesterId
+          || request.auth.uid ==
+             get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+        )
+        && requesterId in get(/databases/$(database)/documents/teams/$(teamId)).data.memberIds
+        && !(requesterId in getAfter(
+             /databases/$(database)/documents/teams/$(teamId)
+           ).data.memberIds)
+      )
+    );
 }
 
 
