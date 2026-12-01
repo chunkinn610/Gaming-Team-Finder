@@ -28,6 +28,8 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.example.gamingteamfinder.createTeam.CreateTeamActivity;
+import com.example.gamingteamfinder.notifications.NotificationBadgeCounter;
+import com.example.gamingteamfinder.notifications.NotificationsActivity;
 
 import android.graphics.Typeface;
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
@@ -40,7 +42,7 @@ public class HomeActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private TextView textNotificationBadge;
     private TextView textMessageBadge;
-    private ListenerRegistration notificationBadgeListener;
+    private NotificationBadgeCounter notificationBadgeCounter;
 
     private LinearLayout friendsContainer;
 
@@ -380,10 +382,9 @@ public class HomeActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
 
-        // Stop notification listener when leaving Home
-        if (notificationBadgeListener != null) {
-            notificationBadgeListener.remove();
-            notificationBadgeListener = null;
+        // Stop notification badge listeners when leaving Home
+        if (notificationBadgeCounter != null) {
+            notificationBadgeCounter.stop();
         }
 
         // Stop listening for friendship changes
@@ -411,61 +412,17 @@ public class HomeActivity extends AppCompatActivity {
 
     private void loadNotificationBadge() {
 
-        // Remove previous listener
-        if (notificationBadgeListener != null) {
-            notificationBadgeListener.remove();
-            notificationBadgeListener = null;
+        if (notificationBadgeCounter == null) {
+            notificationBadgeCounter =
+                    new NotificationBadgeCounter(textNotificationBadge);
         }
 
         FirebaseUser currentUser = mAuth.getCurrentUser();
 
-        // Hide badge until data is loaded
-        textNotificationBadge.setVisibility(View.GONE);
-
-        if (currentUser == null) {
-            return;
-        }
-
-        String currentUid = currentUser.getUid();
-
-        // Listen for pending friend requests in real time
-        notificationBadgeListener = db.collection("playerRequests")
-                .whereEqualTo("toUid", currentUid)
-                .whereEqualTo("status", "pending")
-                .addSnapshotListener((snapshots, error) -> {
-
-                    if (error != null || snapshots == null) {
-
-                        android.util.Log.e(
-                                "HomeActivity",
-                                "Failed to load notification badge",
-                                error
-                        );
-
-                        textNotificationBadge.setVisibility(View.GONE);
-                        return;
-                    }
-
-                    int requestCount = snapshots.size();
-
-                    if (requestCount > 0) {
-
-                        String badgeText;
-
-                        if (requestCount > 99) {
-                            badgeText = "99+";
-                        } else {
-                            badgeText = String.valueOf(requestCount);
-                        }
-
-                        textNotificationBadge.setText(badgeText);
-                        textNotificationBadge.setVisibility(View.VISIBLE);
-
-                    } else {
-
-                        textNotificationBadge.setVisibility(View.GONE);
-                    }
-                });
+        // Counts friend requests and team join requests together
+        notificationBadgeCounter.start(
+                currentUser == null ? null : currentUser.getUid()
+        );
     }
 
     private void startMessageUnreadListener() {
