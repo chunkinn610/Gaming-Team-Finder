@@ -38,11 +38,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".LfgActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".TeamActivity"
+            android:name=".teams.lfg.LfgActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

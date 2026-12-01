@@ -28,6 +28,7 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.example.gamingteamfinder.createTeam.CreateTeamActivity;
+import com.example.gamingteamfinder.teams.lfg.LfgActivity;
 import com.example.gamingteamfinder.notifications.NotificationBadgeCounter;
 import com.example.gamingteamfinder.notifications.NotificationsActivity;
 
@@ -142,6 +143,10 @@ public class HomeActivity extends AppCompatActivity {
             Intent intent = new Intent(HomeActivity.this, CreateTeamActivity.class);
             startActivity(intent);
         });
+
+        // Looking for Group posts
+        findViewById(R.id.buttonLfg).setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, LfgActivity.class)));
 
 
         // Home

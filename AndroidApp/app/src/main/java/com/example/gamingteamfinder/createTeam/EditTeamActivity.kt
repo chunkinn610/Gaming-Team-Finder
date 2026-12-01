@@ -11,6 +11,7 @@ import com.example.gamingteamfinder.R
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.time.ZoneId
+import com.example.gamingteamfinder.teams.RankButtons
 import java.util.Calendar
 import java.util.Locale
 
@@ -43,11 +44,8 @@ class EditTeamActivity : AppCompatActivity() {
         radioLeague.setOnClickListener { changeGame(true) }
         radioValorant.setOnClickListener { changeGame(false) }
         for (grid in listOf(leagueRanksLayout, valorantRanksLayout)) {
-            for (i in 0 until grid.childCount) {
-                val view = grid.getChildAt(i)
-                if (view is Button || view is ImageButton) {
-                    view.setOnClickListener { selectRank(view) }
-                }
+            for (view in RankButtons.findIn(grid)) {
+                view.setOnClickListener { selectRank(view) }
             }
         }
         findViewById<Button>(R.id.buttonStartTime).setOnClickListener { showTimePicker(it as Button) }
@@ -91,8 +89,7 @@ class EditTeamActivity : AppCompatActivity() {
     }
 
     private fun selectSavedRank(grid: GridLayout, rank: String) {
-        for (i in 0 until grid.childCount) {
-            val view = grid.getChildAt(i)
+        for (view in RankButtons.findIn(grid)) {
             if (view.tag?.toString() == rank && !selectedRanks.contains(view)) {
                 selectRank(view)
                 return
@@ -263,7 +260,9 @@ class EditTeamActivity : AppCompatActivity() {
                 "game" to game, "minRank" to ranks[0], "maxRank" to ranks[1],
                 "gameMode" to mode, "startTime" to startTime, "endTime" to endTime,
                 "days" to days, "voiceChat" to voiceChat,
-                "about" to about, "requirements" to requirements
+                "about" to about, "requirements" to requirements,
+                // Times are entered in the owner's current phone time zone.
+                "ownerTimeZone" to ZoneId.systemDefault().id
             )
             teamRef.update(fields).addOnSuccessListener {
                 Toast.makeText(this, "Team updated", Toast.LENGTH_SHORT).show()

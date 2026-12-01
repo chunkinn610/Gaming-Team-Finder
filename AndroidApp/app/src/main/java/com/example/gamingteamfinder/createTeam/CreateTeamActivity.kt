@@ -23,6 +23,8 @@ import android.widget.ImageView
 import android.content.Intent
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity
 import android.app.AlertDialog
+import java.time.ZoneId
+import com.example.gamingteamfinder.teams.RankButtons
 
 class CreateTeamActivity : AppCompatActivity() {
 
@@ -224,15 +226,9 @@ class CreateTeamActivity : AppCompatActivity() {
 
     private fun setupButtonsInsideLayout(layout: GridLayout) {
 
-        for (i in 0 until layout.childCount) {
-
-            val view = layout.getChildAt(i)
-
-            if (view is Button || view is ImageButton) {
-
-                view.setOnClickListener {
-                    selectRank(view)
-                }
+        for (view in RankButtons.findIn(layout)) {
+            view.setOnClickListener {
+                selectRank(view)
             }
         }
     }
@@ -424,99 +420,78 @@ class CreateTeamActivity : AppCompatActivity() {
         // 10. Prepare Firestore
         val db = FirebaseFirestore.getInstance()
 
-        // Read the time zone selected in the user's profile
-        db.collection("users")
+        // Times are entered in the owner's phone time zone; viewers see them
+        // converted to their own phone time zone (TeamScheduleFormatter).
+        val ownerTimeZone = ZoneId.systemDefault().id
+
+        val teamRef = db.collection("teams").document()
+
+        val teamData = hashMapOf<String, Any>(
+            "teamId" to teamRef.id,
+            "teamName" to teamName,
+            "logoId" to selectedLogoId,
+            "ownerId" to user.uid,
+            "ownerTimeZone" to ownerTimeZone,
+            "game" to game,
+            "minRank" to ranks[0],
+            "maxRank" to ranks[1],
+            "gameMode" to gameMode,
+            "maxPlayers" to maxTeamSize,
+            "currentPlayers" to 1,
+            "memberIds" to listOf(user.uid),
+            "startTime" to startTime,
+            "endTime" to endTime,
+            "days" to selectedDays,
+            "voiceChat" to voiceChat,
+            "about" to about,
+            "requirements" to requirements,
+            "status" to "open",
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+
+        val memberRef = teamRef.collection("members")
             .document(user.uid)
-            .get()
-            .addOnSuccessListener { userDocument ->
 
-                val ownerTimeZone = userDocument.getString("timeZone")
+        val memberData = hashMapOf<String, Any>(
+            "userId" to user.uid,
+            "role" to "owner",
+            "joinedAt" to FieldValue.serverTimestamp()
+        )
 
-                if (ownerTimeZone.isNullOrBlank()) {
-                    Toast.makeText(
-                        this,
-                        "Please select a server/time zone in Edit Profile first",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@addOnSuccessListener
-                }
+        val createButton = findViewById<Button>(
+            R.id.buttonCreateTeam
+        )
 
-                val teamRef = db.collection("teams").document()
+        createButton.isEnabled = false
 
-                val teamData = hashMapOf<String, Any>(
-                    "teamId" to teamRef.id,
-                    "teamName" to teamName,
-                    "logoId" to selectedLogoId,
-                    "ownerId" to user.uid,
-                    "ownerTimeZone" to ownerTimeZone,
-                    "game" to game,
-                    "minRank" to ranks[0],
-                    "maxRank" to ranks[1],
-                    "gameMode" to gameMode,
-                    "maxPlayers" to maxTeamSize,
-                    "currentPlayers" to 1,
-                    "memberIds" to listOf(user.uid),
-                    "startTime" to startTime,
-                    "endTime" to endTime,
-                    "days" to selectedDays,
-                    "voiceChat" to voiceChat,
-                    "about" to about,
-                    "requirements" to requirements,
-                    "status" to "open",
-                    "createdAt" to FieldValue.serverTimestamp()
-                )
+        val batch = db.batch()
+        batch.set(teamRef, teamData)
+        batch.set(memberRef, memberData)
 
-                val memberRef = teamRef.collection("members")
-                    .document(user.uid)
-
-                val memberData = hashMapOf<String, Any>(
-                    "userId" to user.uid,
-                    "role" to "owner",
-                    "joinedAt" to FieldValue.serverTimestamp()
-                )
-
-                val createButton = findViewById<Button>(
-                    R.id.buttonCreateTeam
-                )
-
-                createButton.isEnabled = false
-
-                val batch = db.batch()
-                batch.set(teamRef, teamData)
-                batch.set(memberRef, memberData)
-
-                batch.commit()
-                    .addOnSuccessListener {
-                        Toast.makeText(
-                            this,
-                            "Team created successfully!",
-                            Toast.LENGTH_LONG
-                        ).show()
-
-                        val intent = Intent(
-                            this,
-                            TeamDetailsActivity::class.java
-                        )
-
-                        intent.putExtra("TEAM_ID", teamRef.id)
-
-                        startActivity(intent)
-                        finish()
-                    }
-                    .addOnFailureListener { exception ->
-                        createButton.isEnabled = true
-
-                        Toast.makeText(
-                            this,
-                            "Failed to save team: ${exception.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-            }
-            .addOnFailureListener { exception ->
+        batch.commit()
+            .addOnSuccessListener {
                 Toast.makeText(
                     this,
-                    "Failed to load profile time zone: ${exception.message}",
+                    "Team created successfully!",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                val intent = Intent(
+                    this,
+                    TeamDetailsActivity::class.java
+                )
+
+                intent.putExtra("TEAM_ID", teamRef.id)
+
+                startActivity(intent)
+                finish()
+            }
+            .addOnFailureListener { exception ->
+                createButton.isEnabled = true
+
+                Toast.makeText(
+                    this,
+                    "Failed to save team: ${exception.message}",
                     Toast.LENGTH_LONG
                 ).show()
             }
