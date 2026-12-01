@@ -206,6 +206,19 @@
 
             </LinearLayout>
 
+            <!-- MESSAGE BUTTON: only shown when the two players are friends -->
+            <Button
+                android:id="@+id/buttonMessagePlayer"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Message"
+                android:textAllCaps="false"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#4F7BB3"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone" />
+
         </LinearLayout>
 
     </ScrollView>
