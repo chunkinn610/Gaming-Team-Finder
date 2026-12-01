@@ -159,16 +159,64 @@
 
             </LinearLayout>
 
-            <Button
-                android:id="@+id/buttonLfg"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Looking for Group"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:backgroundTint="#6C4FB3"
-                android:textColor="#FFFFFF" />
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/buttonHomeMessages"
+                    android:layout_width="0dp"
+                    android:layout_height="78dp"
+                    android:layout_weight="1"
+                    android:text="Messages"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:backgroundTint="#6C4FB3"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginEnd="8dp" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="78dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp">
+
+                    <Button
+                        android:id="@+id/buttonLfg"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:text="Looking for Group"
+                        android:textStyle="bold"
+                        android:textSize="15sp"
+                        android:backgroundTint="#6C4FB3"
+                        android:textColor="#FFFFFF" />
+
+                    <!-- New LFG posts since the last visit -->
+                    <TextView
+                        android:id="@+id/textLfgBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="22dp"
+                        android:minWidth="22dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="2dp"
+                        android:elevation="12dp"
+                        android:gravity="center"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:text=""
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:textSize="11sp"
+                        android:background="@drawable/notification_badge_background"
+                        android:visibility="gone"
+                        android:clickable="false"
+                        android:focusable="false" />
+
+                </FrameLayout>
+
+            </LinearLayout>
 
             <!-- ================================= -->
             <!-- MY TEAMS SECTION -->

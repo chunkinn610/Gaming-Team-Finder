@@ -29,6 +29,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.example.gamingteamfinder.createTeam.CreateTeamActivity;
 import com.example.gamingteamfinder.teams.lfg.LfgActivity;
+import com.example.gamingteamfinder.teams.lfg.LfgBadgeCounter;
 import com.example.gamingteamfinder.notifications.NotificationBadgeCounter;
 import com.example.gamingteamfinder.notifications.NotificationsActivity;
 
@@ -44,6 +45,8 @@ public class HomeActivity extends AppCompatActivity {
     private TextView textNotificationBadge;
     private TextView textMessageBadge;
     private NotificationBadgeCounter notificationBadgeCounter;
+    // Red badge on Looking for Group: new posts since the last visit
+    private LfgBadgeCounter lfgBadgeCounter;
 
     private LinearLayout friendsContainer;
 
@@ -148,6 +151,10 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.buttonLfg).setOnClickListener(v ->
                 startActivity(new Intent(HomeActivity.this, LfgActivity.class)));
 
+        // Messages
+        findViewById(R.id.buttonHomeMessages).setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, MessagesActivity.class)));
+
 
         // Home
         buttonHome.setOnClickListener(v -> {
@@ -190,6 +197,22 @@ public class HomeActivity extends AppCompatActivity {
         loadFriends();
         startMessageUnreadListener();
         loadMyTeams();
+        startLfgBadge();
+    }
+
+    private void startLfgBadge() {
+        TextView badge = findViewById(R.id.textLfgBadge);
+        if (lfgBadgeCounter == null) {
+            lfgBadgeCounter = new LfgBadgeCounter(this);
+        }
+        lfgBadgeCounter.start(count -> {
+            if (count > 0) {
+                badge.setText(count > 9 ? "9+" : String.valueOf(count));
+                badge.setVisibility(View.VISIBLE);
+            } else {
+                badge.setVisibility(View.GONE);
+            }
+        });
     }
 
 
@@ -390,6 +413,10 @@ public class HomeActivity extends AppCompatActivity {
         // Stop notification badge listeners when leaving Home
         if (notificationBadgeCounter != null) {
             notificationBadgeCounter.stop();
+        }
+
+        if (lfgBadgeCounter != null) {
+            lfgBadgeCounter.stop();
         }
 
         // Stop listening for friendship changes

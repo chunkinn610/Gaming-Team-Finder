@@ -11,7 +11,7 @@ import android.widget.Toast
 import com.example.gamingteamfinder.R
 import com.google.firebase.auth.FirebaseAuth
 
-/** Dialog where a player writes a new LFG post. Replaces their old post. */
+/** Dialog where a player writes a new LFG post (stays up for 2 hours). */
 object CreateLfgPostDialog {
 
     fun show(context: Context, onPublished: () -> Unit) {
@@ -25,18 +25,12 @@ object CreateLfgPostDialog {
         val radioLeague = view.findViewById<RadioButton>(R.id.radioLfgLeague)
         val radioRanked = view.findViewById<RadioButton>(R.id.radioLfgRanked)
         val spinnerPlayers = view.findViewById<Spinner>(R.id.spinnerLfgPlayers)
-        val spinnerDuration = view.findViewById<Spinner>(R.id.spinnerLfgDuration)
         val editNote = view.findViewById<EditText>(R.id.editLfgNote)
 
         spinnerPlayers.adapter = ArrayAdapter(
             context,
             android.R.layout.simple_spinner_dropdown_item,
             LfgPost.PLAYERS_NEEDED.map { "$it player${if (it == 1L) "" else "s"}" }
-        )
-        spinnerDuration.adapter = ArrayAdapter(
-            context,
-            android.R.layout.simple_spinner_dropdown_item,
-            LfgPost.DURATIONS_HOURS.map { "$it hour${if (it == 1L) "" else "s"}" }
         )
 
         val dialog = AlertDialog.Builder(context)
@@ -55,7 +49,6 @@ object CreateLfgPostDialog {
                     game = if (radioLeague.isChecked) LfgPost.GAMES[0] else LfgPost.GAMES[1],
                     gameMode = if (radioRanked.isChecked) LfgPost.MODES[0] else LfgPost.MODES[1],
                     playersNeeded = LfgPost.PLAYERS_NEEDED[spinnerPlayers.selectedItemPosition],
-                    durationHours = LfgPost.DURATIONS_HOURS[spinnerDuration.selectedItemPosition],
                     note = editNote.text.toString()
                 ).addOnSuccessListener {
                     Toast.makeText(context, "Post published", Toast.LENGTH_SHORT).show()
