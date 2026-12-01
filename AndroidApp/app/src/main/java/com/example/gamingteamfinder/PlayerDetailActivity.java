@@ -26,6 +26,8 @@ import com.example.gamingteamfinder.messages.ChatLauncher;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
 import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
+import com.example.gamingteamfinder.messages.safety.ReportPlayerDialog;
+import com.example.gamingteamfinder.messages.safety.ReportRepository;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -81,6 +83,15 @@ public class PlayerDetailActivity extends AppCompatActivity {
         safetyActionsRow = findViewById(R.id.safetyActionsRow);
         buttonBlockPlayer = findViewById(R.id.buttonBlockPlayer);
         buttonBlockPlayer.setOnClickListener(v -> onBlockClicked());
+
+        findViewById(R.id.buttonReportPlayer).setOnClickListener(v ->
+                ReportPlayerDialog.show(
+                        this,
+                        playerUid,
+                        playerDisplayName,
+                        ReportRepository.SOURCE_PROFILE
+                )
+        );
         fromFriends =
                 getIntent().getBooleanExtra(
                         "FROM_FRIENDS",

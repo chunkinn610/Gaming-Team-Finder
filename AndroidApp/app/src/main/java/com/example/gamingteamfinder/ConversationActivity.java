@@ -28,6 +28,8 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
 import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
+import com.example.gamingteamfinder.messages.safety.ReportPlayerDialog;
+import com.example.gamingteamfinder.messages.safety.ReportRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -152,7 +154,7 @@ public class ConversationActivity extends AppCompatActivity {
     }
 
 
-    // Header menu: view the player's profile or block them
+    // Header menu: view the player's profile, block or report them
     private void showConversationMenu(View anchor) {
 
         if (friendUid == null || friendUid.isEmpty()) {
@@ -162,6 +164,7 @@ public class ConversationActivity extends AppCompatActivity {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add(0, 1, 0, "View profile");
         menu.getMenu().add(0, 2, 1, "Block player");
+        menu.getMenu().add(0, 3, 2, "Report player");
 
         menu.setOnMenuItemClickListener(item -> {
 
@@ -180,6 +183,17 @@ public class ConversationActivity extends AppCompatActivity {
                         friendUid,
                         friendName,
                         this::goBackToMessages
+                );
+                return true;
+            }
+
+            if (item.getItemId() == 3) {
+
+                ReportPlayerDialog.show(
+                        this,
+                        friendUid,
+                        friendName,
+                        ReportRepository.SOURCE_CONVERSATION
                 );
                 return true;
             }
