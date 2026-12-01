@@ -18,6 +18,20 @@ service cloud.firestore {
         );
     }
 
+    // Friend document ID: the two UIDs sorted, joined by "_"
+    function friendIdOf(a, b) {
+      return a < b ? a + "_" + b : b + "_" + a;
+    }
+
+    // A friend request from -> to may be sent only when the two players
+    // are not friends yet and the other player has no pending request
+    // to the sender (prevents crossed requests).
+    function canSendFriendRequest(fromUid, toUid) {
+      let reverse = /databases/$(database)/documents/playerRequests/$(toUid + "_" + fromUid);
+      return !exists(/databases/$(database)/documents/friends/$(friendIdOf(fromUid, toUid)))
+        && !(exists(reverse) && get(reverse).data.status == "pending");
+    }
+
     function isValidNewFriendship(friendId) {
       let m = request.resource.data.members;
       return m is list
@@ -108,7 +122,8 @@ service cloud.firestore {
         && request.auth.uid == request.resource.data.fromUid
         && request.resource.data.fromUid != request.resource.data.toUid
         && requestId == request.resource.data.fromUid + "_" + request.resource.data.toUid
-        && request.resource.data.status == "pending";
+        && request.resource.data.status == "pending"
+        && canSendFriendRequest(request.resource.data.fromUid, request.resource.data.toUid);
 
       // Update an existing request
       allow update:
@@ -136,6 +151,7 @@ service cloud.firestore {
             && request.resource.data.fromUid == resource.data.fromUid
             && request.resource.data.toUid == resource.data.toUid
             && request.resource.data.status == "pending"
+            && canSendFriendRequest(resource.data.fromUid, resource.data.toUid)
           )
         );
 

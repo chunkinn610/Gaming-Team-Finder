@@ -24,6 +24,18 @@ await t('stranger fake friendship', setDoc(doc(db(C),'friends/aaa_ccc'),{members
 await t('sender self-creates friendship', setDoc(doc(db(B),'friends/aaa_bbb'),{members:[B,A],user1Uid:B,user2Uid:A}), false);
 await t('receiver accepts -> friendship', setDoc(doc(db(A),'friends/aaa_bbb'),{members:[B,A],user1Uid:B,user1Name:'B',user2Uid:A,user2Name:'A',createdAt:serverTimestamp()}), true);
 await t('then request accepted', updateDoc(doc(db(A),'playerRequests/bbb_aaa'),{status:'accepted'}), true);
+// friend requests
+await t('get missing request (own id)', getDoc(doc(db(C),'playerRequests/ccc_aaa')), true);
+await t('get missing friendship (own id)', getDoc(doc(db(C),'friends/aaa_ccc')), true);
+await t('get someone else request id', getDoc(doc(db(C),'playerRequests/aaa_bbb')), false);
+await t('request to existing friend denied', setDoc(doc(db(A),'playerRequests/aaa_bbb'),{fromUid:A,toUid:B,status:'pending'}), false);
+await t('new request ok', setDoc(doc(db(C),'playerRequests/ccc_aaa'),{fromUid:C,toUid:A,status:'pending'}), true);
+await t('resend while pending denied', setDoc(doc(db(C),'playerRequests/ccc_aaa'),{fromUid:C,toUid:A,status:'pending'}), false);
+await t('crossed request denied', setDoc(doc(db(A),'playerRequests/aaa_ccc'),{fromUid:A,toUid:C,status:'pending'}), false);
+await t('request id must match uids', setDoc(doc(db(C),'playerRequests/ccc_zzz'),{fromUid:C,toUid:'yyy',status:'pending'}), false);
+await t('receiver declines', updateDoc(doc(db(A),'playerRequests/ccc_aaa'),{status:'declined'}), true);
+await t('request after decline (other way) ok', setDoc(doc(db(A),'playerRequests/aaa_ccc'),{fromUid:A,toUid:C,status:'pending'}), true);
+await t('resend after decline while crossed pending denied', updateDoc(doc(db(C),'playerRequests/ccc_aaa'),{status:'pending'}), false);
 // teams
 await t('owner edit team info', updateDoc(doc(db(A),'teams/t1'),{teamName:'New',about:'x',days:['Mon']}), true);
 await t('owner sets memberIds freely', updateDoc(doc(db(A),'teams/t1'),{memberIds:[A,C,'x','y','z','w'],currentPlayers:6}), false);
