@@ -17,7 +17,9 @@ data class LfgPost(
     val role: String,
     val playersNeeded: Long,
     val note: String,
-    val expiresAt: Timestamp?
+    val expiresAt: Timestamp?,
+    /** Null while the server time of a new post is still pending. */
+    val createdAt: Timestamp? = null
 ) {
     fun isActive(now: Timestamp = Timestamp.now()): Boolean =
         expiresAt != null && expiresAt > now
@@ -56,7 +58,8 @@ data class LfgPost(
             role = doc.getString("role").orEmpty(),
             playersNeeded = doc.getLong("playersNeeded") ?: 1L,
             note = doc.getString("note").orEmpty(),
-            expiresAt = doc.getTimestamp("expiresAt")
+            expiresAt = doc.getTimestamp("expiresAt"),
+            createdAt = doc.getTimestamp("createdAt")
         )
     }
 }
