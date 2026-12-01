@@ -89,6 +89,23 @@ await t('non-owner cannot delete team', (async()=>{ const d=db(B); const b=write
 await t('owner deletes team with members and requests (app flow)', (async()=>{ const d=db(A); const b=writeBatch(d); b.delete(doc(d,'teams/L3/members/aaa')); b.delete(doc(d,'teams/L3/members/bbb')); b.delete(doc(d,'teams/L3/joinRequests/bbb')); b.delete(doc(d,'teams/L3')); await b.commit(); })(), true);
 await seedTeam('L4',[A,B]);
 await t('owner cannot delete a join request of a current member', deleteDoc(doc(db(A),'teams/L4/joinRequests/bbb')), false);
+// LFG posts
+const inHours = h => Timestamp.fromMillis(Date.now() + h*3600*1000);
+const lfg = (o) => ({ownerId:A,displayName:'A',game:'Valorant',gameMode:'Ranked',rank:'Gold',role:'Duelist',playersNeeded:2,note:'need 2',createdAt:serverTimestamp(),expiresAt:inHours(3),...o});
+await t('lfg create own post (app flow)', setDoc(doc(db(A),'lfgPosts/aaa'), lfg({})), true);
+await t('lfg replace own post', setDoc(doc(db(A),'lfgPosts/aaa'), lfg({gameMode:'Casual',expiresAt:inHours(6)})), true);
+await t('lfg read by signed-in user', getDoc(doc(db(B),'lfgPosts/aaa')), true);
+await t('lfg read signed out', getDoc(doc(env.unauthenticatedContext().firestore(),'lfgPosts/aaa')), false);
+await t('lfg post for someone else', setDoc(doc(db(B),'lfgPosts/aaa'), lfg({ownerId:B})), false);
+await t('lfg ownerId must match doc id', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:A})), false);
+await t('lfg expires too late', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,expiresAt:inHours(24)})), false);
+await t('lfg already expired', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,expiresAt:inHours(-1)})), false);
+await t('lfg bad game', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,game:'Dota'})), false);
+await t('lfg too many players', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,playersNeeded:5})), false);
+await t('lfg note too long', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,note:'x'.repeat(151)})), false);
+await t('lfg extra field', setDoc(doc(db(B),'lfgPosts/bbb'), lfg({ownerId:B,email:'b@x.com'})), false);
+await t('lfg delete someone else post', deleteDoc(doc(db(B),'lfgPosts/aaa')), false);
+await t('lfg delete own post', deleteDoc(doc(db(A),'lfgPosts/aaa')), true);
 // conversations
 await t('conversation spoof uids', setDoc(doc(db(C),'conversations/aaa_ccc'),{members:[A,C],user1Uid:C,user2Uid:A}), false);
 await t('conversation create app flow', setDoc(doc(db(A),'conversations/aaa_bbb'),{members:[A,B],user1Uid:A,user1Name:'A',user2Uid:B,user2Name:'B',lastMessageSenderUid:A,updatedAt:serverTimestamp(),user2UnreadCount:increment(1)},{merge:true}), true);

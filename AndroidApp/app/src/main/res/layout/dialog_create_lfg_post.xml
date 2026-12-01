@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Game"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/radioLfgLeague"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radioLfgLeague"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="League of Legends" />
+
+            <RadioButton
+                android:id="@+id/radioLfgValorant"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Valorant" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Mode"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/radioLfgRanked"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radioLfgRanked"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ranked" />
+
+            <RadioButton
+                android:id="@+id/radioLfgCasual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Casual" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Players needed"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spinnerLfgPlayers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Post stays up for"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spinnerLfgDuration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <EditText
+            android:id="@+id/editLfgNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Note (optional), e.g. need a jungler, playing at 9 PM"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="150"
+            android:maxLines="3" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Your name, rank and role come from your profile. A new post replaces your old one."
+            android:textColor="#777777"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
