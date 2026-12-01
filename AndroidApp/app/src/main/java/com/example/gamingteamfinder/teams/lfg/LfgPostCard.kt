@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.Timestamp
 
-/** Builds the card shown for one active LFG post. */
+/** Builds the card for one LFG post. Ended posts are greyed out with "Deleted" or "Expired". */
 object LfgPostCard {
 
     fun create(
@@ -67,7 +67,11 @@ object LfgPostCard {
         val needed = post.playersNeeded
         addText("Needs $needed more player${if (needed == 1L) "" else "s"}", 14f, color = "#6C4FB3")
         if (post.note.isNotBlank()) addText("\"${post.note}\"", 14f, color = "#444444")
-        addText(if (ended) "Ended" else endsText(post.expiresAt), 12f, bold = ended, color = "#777777")
+        if (ended) {
+            addText(if (post.endedByOwner) "Deleted" else "Expired", 15f, bold = true, color = "#8E8E93")
+        } else {
+            addText(endsText(post.expiresAt), 12f, color = "#777777")
+        }
 
         // Ended posts have no buttons; they disappear after a few minutes.
         if (!ended) {

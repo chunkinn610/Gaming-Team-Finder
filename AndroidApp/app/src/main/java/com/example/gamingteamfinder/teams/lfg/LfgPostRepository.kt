@@ -68,14 +68,21 @@ object LfgPostRepository {
                     "role" to (if (sameGame) profile?.getString("role").orEmpty() else "").take(40),
                     "playersNeeded" to playersNeeded,
                     "note" to note.trim().take(LfgPost.NOTE_MAX_LENGTH),
+                    "status" to LfgPost.STATUS_ACTIVE,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "expiresAt" to expiresAt
                 )
                 db.collection(LfgPost.COLLECTION).document(ownerId).set(data)
             }
 
-    /** Ends the player's active post now. Firestore rules require server time. */
+    /**
+     * Ends the player's active post now. Firestore rules require the server
+     * time and status "ended", so other phones see it ended right away.
+     */
     fun endPost(ownerId: String): Task<Void?> =
         db.collection(LfgPost.COLLECTION).document(ownerId)
-            .update("expiresAt", FieldValue.serverTimestamp())
+            .update(
+                "expiresAt", FieldValue.serverTimestamp(),
+                "status", LfgPost.STATUS_ENDED
+            )
 }

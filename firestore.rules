@@ -647,7 +647,7 @@ match /joinRequests/{requesterId} {
       let d = request.resource.data;
       return d.keys().hasOnly([
           "ownerId", "displayName", "game", "gameMode", "rank", "role",
-          "playersNeeded", "note", "createdAt", "expiresAt"
+          "playersNeeded", "note", "createdAt", "expiresAt", "status"
         ])
         && d.keys().hasAll(["ownerId", "game", "gameMode", "playersNeeded", "expiresAt"])
         && d.ownerId == ownerId
@@ -660,6 +660,8 @@ match /joinRequests/{requesterId} {
         && (!("rank" in d) || (d.rank is string && d.rank.size() <= 40))
         && (!("role" in d) || (d.role is string && d.role.size() <= 40))
         && (!("note" in d) || (d.note is string && d.note.size() <= 150))
+        // A new post is always active
+        && (!("status" in d) || d.status == "active")
         && d.expiresAt is timestamp
         && d.expiresAt > request.time
         // 2 hours plus 10 minutes for phone clocks that are a little off
@@ -685,14 +687,16 @@ match /joinRequests/{requesterId} {
         && request.time >= resource.data.expiresAt + duration.value(15, 'm')
         && isValidLfgPost(ownerId);
 
-      // End Post: the owner ends an active post now. Only expiresAt changes,
-      // and it becomes the server time of this write.
+      // End Post: the owner ends an active post now. Only expiresAt and
+      // status change: expiresAt becomes the server time of this write and
+      // status becomes "ended", so other players see it ended right away.
       allow update:
         if request.auth != null
         && request.auth.uid == ownerId
         && resource.data.expiresAt > request.time
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["expiresAt"])
-        && request.resource.data.expiresAt == request.time;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["expiresAt", "status"])
+        && request.resource.data.expiresAt == request.time
+        && request.resource.data.status == "ended";
 
       // Posts are never deleted, so the 15 minute wait can't be skipped
       // by deleting a post and creating a new one.
