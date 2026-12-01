@@ -31,23 +31,48 @@ Guide for Claude (and any agent) working in this repo. Keep it short; update it 
 | `fix/<bug>` | Bug in a finished part, from `dev` |
 | `hotfix/<bug>` | Only after release, from `main` |
 
-Flow: `feature` → Kiên tests → `epic` → test → `dev` → `main`.
+How work is split (one area thread owns one epic):
+
+```
+main                                 release (not used yet)
+└── dev                              tested app; Kiên tests here
+    ├── epic/profile-search          thread: Profile & Player Search
+    │   ├── feature/profile-search-<task>
+    │   └── fix/profile-search-<bug>
+    ├── epic/friends                 thread: Friends & Security
+    │   ├── feature/friends-<task>
+    │   └── fix/friends-<bug>
+    ├── epic/notifications           thread: Notifications
+    │   └── feature/notifications-<task> ...
+    ├── epic/messages                thread: Messages
+    │   └── feature/messages-<task> ...
+    ├── epic/teams-lfg               thread: Teams & LFG
+    │   └── feature/teams-lfg-<task> ...
+    └── fix/<bug>                    bug in a part already on dev
+```
 
 One branch per feature, and split each feature into its own files. Do not pile everything into one file or one branch.
 
-## Work rules
+## Work and test flow
 
-- Agents may change code on their own branches without asking each time.
-- When done, give Kiên **exact test steps in Android Studio** (which branch to check out, which screen, what to tap, what to expect).
-- **Never merge or deploy** (app, Firestore rules, Vercel) without Kiên's explicit OK after he has tested.
-  Before a merge, summarize what will be merged and wait for confirmation.
-- If feedback says it is not right yet, keep fixing on the same branch.
+1. The area thread works on `feature/*` and `fix/*` branches and merges them into its own `epic/<area>`
+   (it may change code on its own branches without asking each time).
+2. When the area's work is done, the coordinator sends Kiên a plain summary in Vietnamese:
+   what was added or changed, why, and what users can now do.
+3. After Kiên approves, `epic/<area>` is merged into `dev`.
+4. Kiên tests the whole app on `dev` like a real user. Bugs found there go back to the area thread
+   (`fix/<area>-<bug>` on the epic, or `fix/<bug>` from `dev`).
+5. `dev` → `main` only when Kiên decides to release.
+
+- **Never merge into `dev` or `main`, and never deploy** (app, Firestore rules, Vercel), without Kiên's explicit OK.
+  Before a merge into `dev`, summarize what will be merged and wait for confirmation.
+- If feedback says it is not right yet, keep fixing in the same area thread.
 
 ## Firestore rules
 
 - Rules live in `firestore.rules`; indexes in `firestore.indexes.json`; config in `firebase.json`.
 - **Before adding or changing any rule**, explain to Kiên which rule and why, and wait for approval.
-- **Never deploy rules** without approval.
+- **Deploy rules only after Kiên approves each rule.**
 - Rules tests: `firestore-tests/` (`npm test` runs them on the Firestore emulator). Add a test for each rule change.
 
 ## Secrets: never commit
