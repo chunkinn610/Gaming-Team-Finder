@@ -23,6 +23,9 @@ import com.google.firebase.firestore.FieldValue;
 import com.example.gamingteamfinder.friends.FriendRequestHelper;
 import com.example.gamingteamfinder.friends.FriendRequestStatus;
 import com.example.gamingteamfinder.messages.ChatLauncher;
+import com.example.gamingteamfinder.messages.safety.BlockRepository;
+import com.example.gamingteamfinder.messages.safety.BlockStatus;
+import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,6 +43,11 @@ public class PlayerDetailActivity extends AppCompatActivity {
     private Button buttonRequestAdd;
     private Button buttonMessagePlayer;
     private String playerDisplayName;
+
+    private boolean fromFriends;
+    private LinearLayout safetyActionsRow;
+    private TextView buttonBlockPlayer;
+    private BlockStatus blockStatus = BlockStatus.UNKNOWN;
 
     private TextView textDetailName;
     private TextView textDetailSummary;
@@ -69,7 +77,11 @@ public class PlayerDetailActivity extends AppCompatActivity {
         buttonRequestAdd = findViewById(R.id.buttonRequestAdd);
         buttonMessagePlayer = findViewById(R.id.buttonMessagePlayer);
         buttonMessagePlayer.setOnClickListener(v -> openChat());
-        boolean fromFriends =
+
+        safetyActionsRow = findViewById(R.id.safetyActionsRow);
+        buttonBlockPlayer = findViewById(R.id.buttonBlockPlayer);
+        buttonBlockPlayer.setOnClickListener(v -> onBlockClicked());
+        fromFriends =
                 getIntent().getBooleanExtra(
                         "FROM_FRIENDS",
                         false
@@ -135,8 +147,6 @@ public class PlayerDetailActivity extends AppCompatActivity {
 
             buttonClose.setLayoutParams(closeParams);
 
-            showMessageButton(true);
-
         } else if (fromNotification) {
 
             buttonRequestAdd.setText("Accept");
@@ -166,9 +176,105 @@ public class PlayerDetailActivity extends AppCompatActivity {
 
         loadPlayer(playerUid);
 
-        if (!fromFriends && !fromNotification) {
-            refreshRequestButton();
+        refreshBlockState();
+    }
+
+    // Check blocks first. A block overrides the friend request and
+    // Message buttons; otherwise continue with the normal friend status.
+    private void refreshBlockState() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null || currentUser.getUid().equals(playerUid)) {
+            safetyActionsRow.setVisibility(View.GONE);
+            refreshFriendButtons();
+            return;
         }
+
+        if (!fromFriends && !fromNotification) {
+            showRequestButton("Checking...", false);
+        }
+
+        BlockRepository.checkStatus(
+                db,
+                currentUser.getUid(),
+                playerUid,
+                status -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    applyBlockStatus(status);
+                }
+        );
+    }
+
+    private void applyBlockStatus(BlockStatus status) {
+
+        blockStatus = status;
+
+        safetyActionsRow.setVisibility(View.VISIBLE);
+
+        buttonBlockPlayer.setText(
+                status == BlockStatus.BLOCKED_BY_ME ? "Unblock" : "Block"
+        );
+
+        if (status == BlockStatus.BLOCKED_BY_ME) {
+            showMessageButton(false);
+            showRequestButton("Blocked", false);
+            return;
+        }
+
+        if (status == BlockStatus.BLOCKED_ME) {
+            showMessageButton(false);
+            showRequestButton("Unavailable", false);
+            return;
+        }
+
+        refreshFriendButtons();
+    }
+
+    private void refreshFriendButtons() {
+
+        if (fromFriends) {
+            buttonRequestAdd.setVisibility(View.GONE);
+            showMessageButton(true);
+            return;
+        }
+
+        if (fromNotification) {
+            showRequestButton("Accept", true);
+            buttonRequestAdd.setOnClickListener(v -> acceptPlayerRequest());
+            return;
+        }
+
+        refreshRequestButton();
+    }
+
+    private void onBlockClicked() {
+
+        if (blockStatus == BlockStatus.BLOCKED_BY_ME) {
+            PlayerSafetyDialogs.confirmUnblock(
+                    this,
+                    playerUid,
+                    playerDisplayName,
+                    this::refreshBlockState
+            );
+            return;
+        }
+
+        PlayerSafetyDialogs.confirmBlock(
+                this,
+                playerUid,
+                playerDisplayName,
+                () -> {
+                    // The friendship is removed, so this is no longer a friend profile
+                    fromFriends = false;
+                    fromNotification = false;
+                    refreshBlockState();
+                }
+        );
     }
 
     // Check friend/request status and update the button to match it
