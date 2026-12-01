@@ -1,6 +1,7 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.profile.ProfileText;
+import com.example.gamingteamfinder.search.SearchStateViews;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -168,10 +169,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
     }
 
     private void loadTeams() {
-        teamsContainer.removeAllViews();
-        TextView loading = new TextView(this);
-        loading.setText("Loading teams...");
-        teamsContainer.addView(loading);
+        SearchStateViews.showLoading(teamsContainer, "Loading teams...");
 
         long teamStartTime =
                 android.os.SystemClock.elapsedRealtime();
@@ -198,22 +196,20 @@ public class SearchPlayerActivity extends AppCompatActivity {
                         addTeamCard(team);
                         count++;
                     }
-                    if (count == 0) showTeamMessage("No teams found.");
+                    if (count == 0) {
+                        SearchStateViews.showEmpty(teamsContainer, "No teams found.");
+                    }
                 })
                 .addOnFailureListener(e -> {
+                    android.util.Log.e("SearchPlayerActivity", "Failed to load teams", e);
                     if (showingTeams) {
-                        teamsContainer.removeAllViews();
-                        showTeamMessage("Failed to load teams: " + e.getMessage());
+                        SearchStateViews.showError(
+                                teamsContainer,
+                                "Couldn't load teams. Check your connection and try again.",
+                                this::loadTeams
+                        );
                     }
                 });
-    }
-
-    private void showTeamMessage(String message) {
-        TextView text = new TextView(this);
-        text.setText(message);
-        text.setTextSize(16);
-        text.setPadding(0, dp(24), 0, 0);
-        teamsContainer.addView(text);
     }
 
     private void addTeamCard(DocumentSnapshot team) {
@@ -421,19 +417,18 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
             isLoadingPlayers = false;
 
-            Toast.makeText(
-                    SearchPlayerActivity.this,
-                    "Please log in first.",
-                    Toast.LENGTH_SHORT
-            ).show();
+            SearchStateViews.showEmpty(
+                    playersContainer,
+                    "Please log in to see other players."
+            );
 
             return;
         }
 
         String currentUid = currentUser.getUid();
 
-        // Clear old player cards
-        playersContainer.removeAllViews();
+        // Replace old player cards with a loading message
+        SearchStateViews.showLoading(playersContainer, "Loading players...");
 
         Set<String> friendUids = new HashSet<>();
 
@@ -478,6 +473,8 @@ public class SearchPlayerActivity extends AppCompatActivity {
                                         "Players: " + queryDocumentSnapshots.size()
                                                 + " documents in " + elapsed + " ms"
                                 );
+
+                                playersContainer.removeAllViews();
 
                                 int playerCount = 0;
 
@@ -533,22 +530,26 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
                                 isLoadingPlayers = false;
 
-                                Toast.makeText(
-                                        SearchPlayerActivity.this,
-                                        "Failed to load players.",
-                                        Toast.LENGTH_SHORT
-                                ).show();
+                                android.util.Log.e("SearchPlayerActivity", "Failed to load players", e);
+
+                                SearchStateViews.showError(
+                                        playersContainer,
+                                        "Couldn't load players. Check your connection and try again.",
+                                        this::loadPlayers
+                                );
                             });
                 })
                 .addOnFailureListener(e -> {
 
                     isLoadingPlayers = false;
 
-                    Toast.makeText(
-                            SearchPlayerActivity.this,
-                            "Failed to load friends.",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    android.util.Log.e("SearchPlayerActivity", "Failed to load friends", e);
+
+                    SearchStateViews.showError(
+                            playersContainer,
+                            "Couldn't load players. Check your connection and try again.",
+                            this::loadPlayers
+                    );
                 });
     }
 
@@ -849,25 +850,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         playersContainer.addView(card);
     }
     private void showNoPlayers() {
-
-        TextView noPlayers =
-                new TextView(this);
-
-        noPlayers.setText(
-                "No other players found."
-        );
-
-        noPlayers.setTextSize(16);
-        noPlayers.setGravity(Gravity.CENTER);
-
-        noPlayers.setPadding(
-                0,
-                dp(30),
-                0,
-                0
-        );
-
-        playersContainer.addView(noPlayers);
+        SearchStateViews.showEmpty(playersContainer, "No players found.");
     }
 
     private String getValue(String value) {
