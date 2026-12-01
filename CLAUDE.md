@@ -27,8 +27,8 @@ Guide for Claude (and any agent) working in this repo. Keep it short; update it 
 | `dev` | Tested, shared work |
 | `epic/<area>` | One per area, created from `dev` |
 | `feature/<area>-<task>` | New feature, from the epic |
-| `fix/<area>-<bug>` | Bug in work still in the epic, from the epic |
-| `fix/<bug>` | Bug in a finished part, from `dev` |
+| `epic/fix` | Bug fixes, created from `dev` |
+| `fix/<area>-<bug>` | One bug, from `epic/fix` |
 | `hotfix/<bug>` | Only after release, from `main` |
 
 How work is split (one area thread owns one epic):
@@ -37,31 +37,33 @@ How work is split (one area thread owns one epic):
 main                                 release (not used yet)
 └── dev                              tested app; Kiên tests here
     ├── epic/profile-search          thread: Profile & Player Search
-    │   ├── feature/profile-search-<task>
-    │   └── fix/profile-search-<bug>
+    │   └── feature/profile-search-<task> ...
     ├── epic/friends                 thread: Friends & Security
-    │   ├── feature/friends-<task>
-    │   └── fix/friends-<bug>
+    │   └── feature/friends-<task> ...
     ├── epic/notifications           thread: Notifications
     │   └── feature/notifications-<task> ...
     ├── epic/messages                thread: Messages
     │   └── feature/messages-<task> ...
     ├── epic/teams-lfg               thread: Teams & LFG
     │   └── feature/teams-lfg-<task> ...
-    └── fix/<bug>                    bug in a part already on dev
+    └── epic/fix                     all bug fixes
+        ├── fix/profile-search-<bug>
+        ├── fix/messages-<bug>
+        └── fix/<area>-<bug> ...
 ```
 
 One branch per feature, and split each feature into its own files. Do not pile everything into one file or one branch.
 
 ## Work and test flow
 
-1. The area thread works on `feature/*` and `fix/*` branches and merges them into its own `epic/<area>`
+1. The area thread works on `feature/<area>-<task>` branches and merges them into its own `epic/<area>`.
+   Bug fixes go on `fix/<area>-<bug>` branches merged into `epic/fix`
    (it may change code on its own branches without asking each time).
-2. When the area's work is done, the coordinator sends Kiên a plain summary in Vietnamese:
+2. When the area's work (or a batch of fixes) is done, the coordinator sends Kiên a plain summary in Vietnamese:
    what was added or changed, why, and what users can now do.
-3. After Kiên approves, `epic/<area>` is merged into `dev`.
-4. Kiên tests the whole app on `dev` like a real user. Bugs found there go back to the area thread
-   (`fix/<area>-<bug>` on the epic, or `fix/<bug>` from `dev`).
+3. Kiên reads the summary first. Only after he approves is the epic merged into `dev`.
+4. Kiên opens Android Studio on `dev` and tests the whole app like a real user.
+   Bugs found there become `fix/<area>-<bug>` branches under `epic/fix`.
 5. `dev` → `main` only when Kiên decides to release.
 
 - **Never merge into `dev` or `main`, and never deploy** (app, Firestore rules, Vercel), without Kiên's explicit OK.
