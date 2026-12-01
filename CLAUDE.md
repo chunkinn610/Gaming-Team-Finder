@@ -24,31 +24,32 @@ Guide for Claude (and any agent) working in this repo. Keep it short; update it 
 | Branch | Purpose |
 |---|---|
 | `main` | Release |
-| `dev` | Tested, shared work |
-| `epic/<area>` | One per area, created from `dev` |
-| `feature/<area>-<task>` | New feature, from the epic |
-| `epic/fix` | Bug fixes, created from `dev` |
-| `fix/<area>-<bug>` | One bug, from `epic/fix` |
+| `dev` | Tested, shared work. Kiên tests the app here. |
+| `<area>/epic` | One per area, created from `dev` |
+| `<area>/<task>` | One feature, created from `<area>/epic` |
+| `fix/epic` | All bug fixes, created from `dev` |
+| `fix/<area>-<bug>` | One bug, created from `fix/epic` |
 | `hotfix/<bug>` | Only after release, from `main` |
+
+Areas: `profile-search`, `friends`, `notifications`, `messages`, `teams-lfg`.
 
 How work is split (one area thread owns one epic):
 
 ```
-main                                 release (not used yet)
-└── dev                              tested app; Kiên tests here
-    ├── epic/profile-search          thread: Profile & Player Search
-    │   └── feature/profile-search-<task> ...
-    ├── epic/friends                 thread: Friends & Security
-    │   └── feature/friends-<task> ...
-    ├── epic/notifications           thread: Notifications
-    │   └── feature/notifications-<task> ...
-    ├── epic/messages                thread: Messages
-    │   └── feature/messages-<task> ...
-    ├── epic/teams-lfg               thread: Teams & LFG
-    │   └── feature/teams-lfg-<task> ...
-    └── epic/fix                     all bug fixes
+main                              release (not used yet)
+└── dev                           tested app; Kiên tests here
+    ├── profile-search/epic       Profile & Player Search
+    │   └── profile-search/<task> ...
+    ├── friends/epic              Friends & Security
+    │   └── friends/<task> ...
+    ├── notifications/epic        Notifications
+    │   └── notifications/<task> ...
+    ├── messages/epic             Messages
+    │   └── messages/<task> ...
+    ├── teams-lfg/epic            Teams & LFG
+    │   └── teams-lfg/<task> ...
+    └── fix/epic                  all bug fixes
         ├── fix/profile-search-<bug>
-        ├── fix/messages-<bug>
         └── fix/<area>-<bug> ...
 ```
 
@@ -56,14 +57,17 @@ One branch per feature, and split each feature into its own files. Do not pile e
 
 ## Work and test flow
 
-1. The area thread works on `feature/<area>-<task>` branches and merges them into its own `epic/<area>`.
-   Bug fixes go on `fix/<area>-<bug>` branches merged into `epic/fix`
-   (it may change code on its own branches without asking each time).
-2. When the area's work (or a batch of fixes) is done, the coordinator sends Kiên a plain summary in Vietnamese:
-   what was added or changed, why, and what users can now do.
-3. Kiên reads the summary first. Only after he approves is the epic merged into `dev`.
+Roles: the coordinator is called **Quản lí** (manager). Each area thread is an employee, named by its
+English area name (e.g. "Profile & Player Search"). Kiên is the owner.
+
+1. The area thread works on `<area>/<task>` branches and merges them into its own `<area>/epic`.
+   Bug fixes go on `fix/<area>-<bug>` branches merged into `fix/epic`.
+   It may change code on its own branches without asking each time.
+2. When the work is done, Quản lí sends Kiên a plain report in Vietnamese. Each report says which
+   thread did the work (by its English name), what was added or changed, why, and what users can now do.
+3. Kiên reads the report first. Only after he approves is the epic merged into `dev`.
 4. Kiên opens Android Studio on `dev` and tests the whole app like a real user.
-   Bugs found there become `fix/<area>-<bug>` branches under `epic/fix`.
+   Bugs found there become `fix/<area>-<bug>` branches under `fix/epic`.
 5. `dev` → `main` only when Kiên decides to release.
 
 - **Never merge into `dev` or `main`, and never deploy** (app, Firestore rules, Vercel), without Kiên's explicit OK.
@@ -119,5 +123,6 @@ Check `firestore.rules` for the exact access rules before reading or writing a n
 
 ## In progress
 
-Open area branches (not yet in `dev`): `epic/profile-search`, `epic/friends`, `epic/notifications`,
-plus their `feature/*` branches. Check them before starting work in the same area.
+Some branches still use the old names (`epic/<area>`, `feature/<area>-<task>`, `fix/firestore-rules-missing-docs`):
+`epic/profile-search`, `epic/friends`, `epic/notifications` and their `feature/*` branches.
+Check them before starting work in the same area. New branches use the names above.
