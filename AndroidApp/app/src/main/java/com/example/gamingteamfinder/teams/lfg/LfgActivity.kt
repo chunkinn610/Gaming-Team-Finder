@@ -62,12 +62,14 @@ class LfgActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val uid = FirebaseAuth.getInstance().currentUser?.uid
+        uid?.let { LfgSeenStore.markSeen(this, it) }
 
         emptyText.text = "Loading posts..."
         emptyText.visibility = View.VISIBLE
         postsListener = LfgPostRepository.listenToRecentPosts(
             onPosts = { posts ->
                 allPosts = posts
+                uid?.let { LfgSeenStore.markSeen(this, it) }
                 render()
             },
             onError = { error ->
