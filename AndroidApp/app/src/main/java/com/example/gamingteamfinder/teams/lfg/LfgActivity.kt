@@ -3,6 +3,8 @@ package com.example.gamingteamfinder.teams.lfg
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -17,16 +19,31 @@ import com.google.firebase.firestore.ListenerRegistration
 
 /**
  * Looking For Group: short posts like "Gold Support, need 2 for ranked now".
- * Posts end by themselves after 1 to 6 hours.
+ * A post stays up for 2 hours (or until End Post), is shown greyed out as
+ * "Ended" for 5 minutes, then disappears. A new post is allowed 15 minutes
+ * after the old one ended.
  */
 class LfgActivity : AppCompatActivity() {
 
-    private var listener: ListenerRegistration? = null
+    private var postsListener: ListenerRegistration? = null
+    private var ownPostListener: ListenerRegistration? = null
     private var allPosts: List<LfgPost> = emptyList()
+    private var ownPost: LfgPost? = null
 
     private lateinit var postsContainer: LinearLayout
     private lateinit var emptyText: TextView
     private lateinit var filterGroup: RadioGroup
+    private lateinit var createButton: Button
+
+    // Re-draws every 30 seconds so "Ends in", "Ended" and the wait time stay current.
+    private val handler = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            render()
+            updateCreateButton()
+            handler.postDelayed(this, 30_000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,19 +52,20 @@ class LfgActivity : AppCompatActivity() {
         postsContainer = findViewById(R.id.layoutLfgPosts)
         emptyText = findViewById(R.id.textLfgEmpty)
         filterGroup = findViewById(R.id.radioGroupLfgFilter)
+        createButton = findViewById(R.id.buttonCreateLfg)
 
         findViewById<Button>(R.id.buttonBack).setOnClickListener { finish() }
-        findViewById<Button>(R.id.buttonCreateLfg).setOnClickListener {
-            CreateLfgPostDialog.show(this) { }
-        }
+        createButton.setOnClickListener { onCreateClicked() }
         filterGroup.setOnCheckedChangeListener { _, _ -> render() }
     }
 
     override fun onStart() {
         super.onStart()
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+
         emptyText.text = "Loading posts..."
         emptyText.visibility = View.VISIBLE
-        listener = LfgPostRepository.listenToActivePosts(
+        postsListener = LfgPostRepository.listenToRecentPosts(
             onPosts = { posts ->
                 allPosts = posts
                 render()
@@ -57,12 +75,53 @@ class LfgActivity : AppCompatActivity() {
                 emptyText.visibility = View.VISIBLE
             }
         )
+        if (uid != null) {
+            ownPostListener = LfgPostRepository.listenToOwnPost(uid) { post ->
+                ownPost = post
+                updateCreateButton()
+            }
+        }
+        handler.postDelayed(tick, 30_000)
     }
 
     override fun onStop() {
-        listener?.remove()
-        listener = null
+        handler.removeCallbacks(tick)
+        postsListener?.remove()
+        ownPostListener?.remove()
+        postsListener = null
+        ownPostListener = null
         super.onStop()
+    }
+
+    /** Minutes left before a new post is allowed, or 0 when the player can post now. */
+    private fun minutesUntilCanPost(): Long {
+        val post = ownPost ?: return 0
+        if (post.isActive()) return -1
+        val left = post.nextPostAllowedAtMillis() - System.currentTimeMillis()
+        return if (left <= 0) 0 else (left + 59_999) / 60_000
+    }
+
+    private fun updateCreateButton() {
+        val wait = minutesUntilCanPost()
+        createButton.text = when {
+            wait < 0 -> "You have an active post"
+            wait > 0 -> "You can post again in $wait min"
+            else -> "Create LFG Post"
+        }
+        createButton.alpha = if (wait == 0L) 1f else 0.6f
+    }
+
+    private fun onCreateClicked() {
+        val wait = minutesUntilCanPost()
+        when {
+            wait < 0 -> Toast.makeText(
+                this, "End your current post before making a new one", Toast.LENGTH_SHORT
+            ).show()
+            wait > 0 -> Toast.makeText(
+                this, "You can post again in $wait min", Toast.LENGTH_SHORT
+            ).show()
+            else -> CreateLfgPostDialog.show(this) { }
+        }
     }
 
     private fun render() {
@@ -72,10 +131,12 @@ class LfgActivity : AppCompatActivity() {
             R.id.radioLfgFilterValorant -> LfgPost.GAMES[1]
             else -> null
         }
-        // Your own post first, then the rest.
+        val now = System.currentTimeMillis()
+        // Your own post first, then active posts, then recently ended ones.
         val posts = allPosts
+            .filter { it.isVisible(now) }
             .filter { game == null || it.game == game }
-            .sortedBy { if (it.ownerId == uid) 0 else 1 }
+            .sortedWith(compareBy<LfgPost>({ if (it.ownerId == uid) 0 else 1 }, { if (it.isActive()) 0 else 1 }))
 
         postsContainer.removeAllViews()
         if (posts.isEmpty()) {
@@ -86,14 +147,13 @@ class LfgActivity : AppCompatActivity() {
         emptyText.visibility = View.GONE
 
         posts.forEach { post ->
-            val isMine = post.ownerId == uid
             postsContainer.addView(
                 LfgPostCard.create(
                     this,
                     post,
-                    isMine,
+                    isMine = post.ownerId == uid,
                     onViewProfile = { openProfile(post.ownerId) },
-                    onDelete = { confirmDelete(post.ownerId) }
+                    onEndPost = { confirmEndPost(post.ownerId) }
                 )
             )
         }
@@ -105,17 +165,18 @@ class LfgActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun confirmDelete(ownerId: String) {
+    private fun confirmEndPost(ownerId: String) {
         AlertDialog.Builder(this)
-            .setTitle("Delete your post?")
+            .setTitle("End your post?")
+            .setMessage("You can make a new post 15 minutes after it ends.")
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Delete") { _, _ ->
-                LfgPostRepository.delete(ownerId)
+            .setPositiveButton("End Post") { _, _ ->
+                LfgPostRepository.endPost(ownerId)
                     .addOnSuccessListener {
-                        Toast.makeText(this, "Post deleted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Post ended", Toast.LENGTH_SHORT).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't delete: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Couldn't end post: ${it.message}", Toast.LENGTH_LONG).show()
                     }
             }
             .show()

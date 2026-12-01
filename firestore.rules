@@ -642,7 +642,7 @@ match /joinRequests/{requesterId} {
     // ==========================================
 
     // One post per player, stored under their uid. A new post replaces
-    // the old one. Posts end after at most 6 hours.
+    // the old one. Posts end after at most 2 hours.
     function isValidLfgPost(ownerId) {
       let d = request.resource.data;
       return d.keys().hasOnly([
@@ -662,8 +662,8 @@ match /joinRequests/{requesterId} {
         && (!("note" in d) || (d.note is string && d.note.size() <= 150))
         && d.expiresAt is timestamp
         && d.expiresAt > request.time
-        // 6 hours plus 10 minutes for phone clocks that are a little off
-        && d.expiresAt <= request.time + duration.value(370, 'm');
+        // 2 hours plus 10 minutes for phone clocks that are a little off
+        && d.expiresAt <= request.time + duration.value(130, 'm');
     }
 
     match /lfgPosts/{ownerId} {
@@ -671,16 +671,32 @@ match /joinRequests/{requesterId} {
       // Signed-in users can see posts
       allow read: if request.auth != null;
 
-      // Players can only write their own post
-      allow create, update:
+      // First post: players can only write their own post
+      allow create:
         if request.auth != null
         && request.auth.uid == ownerId
         && isValidLfgPost(ownerId);
 
-      // Players can delete their own post
-      allow delete:
+      // New post replacing the old one: only 15 minutes or more after the
+      // old post ended (expired or ended early). Stops posting again and again.
+      allow update:
         if request.auth != null
-        && request.auth.uid == ownerId;
+        && request.auth.uid == ownerId
+        && request.time >= resource.data.expiresAt + duration.value(15, 'm')
+        && isValidLfgPost(ownerId);
+
+      // End Post: the owner ends an active post now. Only expiresAt changes,
+      // and it becomes the server time of this write.
+      allow update:
+        if request.auth != null
+        && request.auth.uid == ownerId
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["expiresAt"])
+        && request.resource.data.expiresAt == request.time;
+
+      // Posts are never deleted, so the 15 minute wait can't be skipped
+      // by deleting a post and creating a new one.
+      allow delete: if false;
     }
 
     // ==========================================
