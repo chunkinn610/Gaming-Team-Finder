@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.ProfileText;
+
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -356,7 +358,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
                             .addOnSuccessListener(fromUserDoc -> {
 
                                 String fromName =
-                                        getValue(fromUserDoc.getString("displayName"));
+                                        ProfileText.displayNameOrDefault(fromUserDoc.getString("displayName"));
 
                                 db.collection("users")
                                         .document(toUid)
@@ -364,7 +366,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
                                         .addOnSuccessListener(toUserDoc -> {
 
                                             String toName =
-                                                    getValue(toUserDoc.getString("displayName"));
+                                                    ProfileText.displayNameOrDefault(toUserDoc.getString("displayName"));
 
                                             Map<String, Object> friend =
                                                     new HashMap<>();
@@ -519,7 +521,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
                 .addOnSuccessListener(fromUserDoc -> {
 
                     String fromName =
-                            getValue(fromUserDoc.getString("displayName"));
+                            ProfileText.displayNameOrDefault(fromUserDoc.getString("displayName"));
 
                     // Get receiver profile
                     db.collection("users")
@@ -528,7 +530,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
                             .addOnSuccessListener(toUserDoc -> {
 
                                 String toName =
-                                        getValue(toUserDoc.getString("displayName"));
+                                        ProfileText.displayNameOrDefault(toUserDoc.getString("displayName"));
 
                                 Map<String, Object> request =
                                         new HashMap<>();
@@ -566,9 +568,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
 
     private void displayPlayer(DocumentSnapshot document) {
 
-        String displayName = getValue(
-                document.getString("displayName")
-        );
+        String displayName = ProfileText.displayNameOrDefault(document.getString("displayName"));
 
         String game = getValue(
                 document.getString("game")
@@ -624,7 +624,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
     private String getValue(String value) {
 
         if (value == null || value.trim().isEmpty()) {
-            return "Not set";
+            return ProfileText.NOT_SET;
         }
 
         return value;
@@ -634,7 +634,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
 
         if (displayName == null
                 || displayName.trim().isEmpty()
-                || displayName.equals("Not set")) {
+                || ProfileText.isPlaceholder(displayName)) {
 
             return "?";
         }

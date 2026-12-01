@@ -1,5 +1,10 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.ProfileText;
+import com.example.gamingteamfinder.search.PlayerFilter;
+import com.example.gamingteamfinder.search.PlayerFilterDialog;
+import com.example.gamingteamfinder.search.SearchStateViews;
+
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -45,6 +50,12 @@ public class SearchPlayerActivity extends AppCompatActivity {
     private View teamsScroll;
     private TextView tabPlayersView;
     private TextView tabTeamsView;
+    private Button buttonFilterView;
+
+    // Players loaded from Firestore (without yourself and your friends).
+    // The filter is applied to this list without loading again.
+    private final List<DocumentSnapshot> loadedPlayers = new ArrayList<>();
+    private PlayerFilter playerFilter = PlayerFilter.NONE;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,13 +107,19 @@ public class SearchPlayerActivity extends AppCompatActivity {
         tabTeams.setOnClickListener(v -> showTab(true));
         showTab(false);
 
-        // Filter
+        // Filter (players only for now)
+        buttonFilterView = buttonFilter;
         buttonFilter.setOnClickListener(v -> {
-            Toast.makeText(
-                    SearchPlayerActivity.this,
-                    "Filter coming soon",
-                    Toast.LENGTH_SHORT
-            ).show();
+            if (showingTeams) {
+                Toast.makeText(
+                        SearchPlayerActivity.this,
+                        "Filter works on the Players tab for now",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            PlayerFilterDialog.show(this, playerFilter, this::applyPlayerFilter);
         });
 
         // Bottom Navigation
@@ -166,10 +183,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
     }
 
     private void loadTeams() {
-        teamsContainer.removeAllViews();
-        TextView loading = new TextView(this);
-        loading.setText("Loading teams...");
-        teamsContainer.addView(loading);
+        SearchStateViews.showLoading(teamsContainer, "Loading teams...");
 
         long teamStartTime =
                 android.os.SystemClock.elapsedRealtime();
@@ -196,22 +210,20 @@ public class SearchPlayerActivity extends AppCompatActivity {
                         addTeamCard(team);
                         count++;
                     }
-                    if (count == 0) showTeamMessage("No teams found.");
+                    if (count == 0) {
+                        SearchStateViews.showEmpty(teamsContainer, "No teams found.");
+                    }
                 })
                 .addOnFailureListener(e -> {
+                    android.util.Log.e("SearchPlayerActivity", "Failed to load teams", e);
                     if (showingTeams) {
-                        teamsContainer.removeAllViews();
-                        showTeamMessage("Failed to load teams: " + e.getMessage());
+                        SearchStateViews.showError(
+                                teamsContainer,
+                                "Couldn't load teams. Check your connection and try again.",
+                                this::loadTeams
+                        );
                     }
                 });
-    }
-
-    private void showTeamMessage(String message) {
-        TextView text = new TextView(this);
-        text.setText(message);
-        text.setTextSize(16);
-        text.setPadding(0, dp(24), 0, 0);
-        teamsContainer.addView(text);
     }
 
     private void addTeamCard(DocumentSnapshot team) {
@@ -419,19 +431,18 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
             isLoadingPlayers = false;
 
-            Toast.makeText(
-                    SearchPlayerActivity.this,
-                    "Please log in first.",
-                    Toast.LENGTH_SHORT
-            ).show();
+            SearchStateViews.showEmpty(
+                    playersContainer,
+                    "Please log in to see other players."
+            );
 
             return;
         }
 
         String currentUid = currentUser.getUid();
 
-        // Clear old player cards
-        playersContainer.removeAllViews();
+        // Replace old player cards with a loading message
+        SearchStateViews.showLoading(playersContainer, "Loading players...");
 
         Set<String> friendUids = new HashSet<>();
 
@@ -463,7 +474,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
                             android.os.SystemClock.elapsedRealtime();
 
                     db.collection("users")
-                            .limit(30)
+                            .limit(100)
                             .get()
                             .addOnSuccessListener(queryDocumentSnapshots -> {
 
@@ -477,53 +488,23 @@ public class SearchPlayerActivity extends AppCompatActivity {
                                                 + " documents in " + elapsed + " ms"
                                 );
 
-                                int playerCount = 0;
+                                loadedPlayers.clear();
 
                                 for (QueryDocumentSnapshot document
                                         : queryDocumentSnapshots) {
 
                                     String playerUid = document.getId();
 
-                                    // Do not show yourself
-                                    if (playerUid.equals(currentUid)) {
+                                    // Do not show yourself or existing friends
+                                    if (playerUid.equals(currentUid)
+                                            || friendUids.contains(playerUid)) {
                                         continue;
                                     }
 
-                                    // Do not show existing friends
-                                    if (friendUids.contains(playerUid)) {
-                                        continue;
-                                    }
-
-                                    String displayName =
-                                            getValue(document.getString("displayName"));
-
-                                    String game =
-                                            getValue(document.getString("game"));
-
-                                    String rank =
-                                            getValue(document.getString("rank"));
-
-                                    String role =
-                                            getValue(document.getString("role"));
-
-                                    String availability =
-                                            getValue(document.getString("availability"));
-
-                                    addPlayerCard(
-                                            playerUid,
-                                            displayName,
-                                            game,
-                                            rank,
-                                            role,
-                                            availability
-                                    );
-
-                                    playerCount++;
+                                    loadedPlayers.add(document);
                                 }
 
-                                if (playerCount == 0) {
-                                    showNoPlayers();
-                                }
+                                renderPlayers();
 
                                 isLoadingPlayers = false;
                             })
@@ -531,22 +512,26 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
                                 isLoadingPlayers = false;
 
-                                Toast.makeText(
-                                        SearchPlayerActivity.this,
-                                        "Failed to load players.",
-                                        Toast.LENGTH_SHORT
-                                ).show();
+                                android.util.Log.e("SearchPlayerActivity", "Failed to load players", e);
+
+                                SearchStateViews.showError(
+                                        playersContainer,
+                                        "Couldn't load players. Check your connection and try again.",
+                                        this::loadPlayers
+                                );
                             });
                 })
                 .addOnFailureListener(e -> {
 
                     isLoadingPlayers = false;
 
-                    Toast.makeText(
-                            SearchPlayerActivity.this,
-                            "Failed to load friends.",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    android.util.Log.e("SearchPlayerActivity", "Failed to load friends", e);
+
+                    SearchStateViews.showError(
+                            playersContainer,
+                            "Couldn't load players. Check your connection and try again.",
+                            this::loadPlayers
+                    );
                 });
     }
 
@@ -846,26 +831,54 @@ public class SearchPlayerActivity extends AppCompatActivity {
         // Add player card to screen
         playersContainer.addView(card);
     }
+    private void applyPlayerFilter(PlayerFilter filter) {
+        playerFilter = filter;
+
+        int count = filter.activeCount();
+        buttonFilterView.setText(count == 0 ? "Filter" : "Filter (" + count + ")");
+
+        renderPlayers();
+    }
+
+    /** Shows the loaded players that match the current filter. */
+    private void renderPlayers() {
+        playersContainer.removeAllViews();
+
+        if (loadedPlayers.isEmpty()) {
+            showNoPlayers();
+            return;
+        }
+
+        int shown = 0;
+
+        for (DocumentSnapshot document : loadedPlayers) {
+            if (!playerFilter.matches(document)) {
+                continue;
+            }
+
+            addPlayerCard(
+                    document.getId(),
+                    ProfileText.displayNameOrDefault(document.getString("displayName")),
+                    getValue(document.getString("game")),
+                    getValue(document.getString("rank")),
+                    getValue(document.getString("role")),
+                    getValue(document.getString("availability"))
+            );
+            shown++;
+        }
+
+        if (shown == 0) {
+            SearchStateViews.showMessageWithButton(
+                    playersContainer,
+                    "No players match your filter.",
+                    "Clear filter",
+                    () -> applyPlayerFilter(PlayerFilter.NONE)
+            );
+        }
+    }
+
     private void showNoPlayers() {
-
-        TextView noPlayers =
-                new TextView(this);
-
-        noPlayers.setText(
-                "No other players found."
-        );
-
-        noPlayers.setTextSize(16);
-        noPlayers.setGravity(Gravity.CENTER);
-
-        noPlayers.setPadding(
-                0,
-                dp(30),
-                0,
-                0
-        );
-
-        playersContainer.addView(noPlayers);
+        SearchStateViews.showEmpty(playersContainer, "No players found.");
     }
 
     private String getValue(String value) {
@@ -873,7 +886,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         if (value == null
                 || value.trim().isEmpty()) {
 
-            return "Not set";
+            return ProfileText.NOT_SET;
         }
 
         return value;
@@ -885,7 +898,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
         if (displayName == null
                 || displayName.trim().isEmpty()
-                || displayName.equals("Not set")) {
+                || ProfileText.isPlaceholder(displayName)) {
 
             return "?";
         }
