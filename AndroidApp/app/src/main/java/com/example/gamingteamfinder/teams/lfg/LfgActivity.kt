@@ -19,9 +19,8 @@ import com.google.firebase.firestore.ListenerRegistration
 
 /**
  * Looking For Group: short posts like "Gold Support, need 2 for ranked now".
- * A post stays up for 2 hours (or until End Post), is shown greyed out as
- * "Ended" for 5 minutes, then disappears. A new post is allowed 15 minutes
- * after the old one ended.
+ * A post stays up for 2 hours, or until End Post, and then disappears.
+ * A new post is allowed 15 minutes after the old one ended.
  */
 class LfgActivity : AppCompatActivity() {
 
@@ -35,7 +34,7 @@ class LfgActivity : AppCompatActivity() {
     private lateinit var filterGroup: RadioGroup
     private lateinit var createButton: Button
 
-    // Re-draws every 30 seconds so "Ends in", "Ended" and the wait time stay current.
+    // Re-draws every 30 seconds so "Ends in", ended posts and the wait time stay current.
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
@@ -65,7 +64,7 @@ class LfgActivity : AppCompatActivity() {
 
         emptyText.text = "Loading posts..."
         emptyText.visibility = View.VISIBLE
-        postsListener = LfgPostRepository.listenToRecentPosts(
+        postsListener = LfgPostRepository.listenToActivePosts(
             onPosts = { posts ->
                 allPosts = posts
                 render()
@@ -131,12 +130,11 @@ class LfgActivity : AppCompatActivity() {
             R.id.radioLfgFilterValorant -> LfgPost.GAMES[1]
             else -> null
         }
-        val now = System.currentTimeMillis()
-        // Your own post first, then active posts, then recently ended ones.
+        // Only posts that have not ended; your own post first.
         val posts = allPosts
-            .filter { it.isVisible(now) }
+            .filter { it.isActive() }
             .filter { game == null || it.game == game }
-            .sortedWith(compareBy<LfgPost>({ if (it.ownerId == uid) 0 else 1 }, { if (it.isActive()) 0 else 1 }))
+            .sortedBy { if (it.ownerId == uid) 0 else 1 }
 
         postsContainer.removeAllViews()
         if (posts.isEmpty()) {
