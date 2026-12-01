@@ -17,6 +17,7 @@ import android.widget.ImageView;
 import android.view.View;
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
 import com.example.gamingteamfinder.utils.TeamScheduleFormatter;
+import com.example.gamingteamfinder.teams.TeamJoinButton;
 import com.example.gamingteamfinder.utils.TeamLogoHelper;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
@@ -311,24 +312,8 @@ public class SearchPlayerActivity extends AppCompatActivity {
         join.setTextColor(Color.WHITE);
         join.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#6C4FB3")));
         actions.addView(join);
-        FirebaseUser user = mAuth.getCurrentUser();
-        if (user != null && user.getUid().equals(ownerId)) {
-            join.setText("Owner");
-            join.setEnabled(false);
-        } else if (members != null && maxMembers != null && members >= maxMembers) {
-            join.setText("Full");
-            join.setEnabled(false);
-        } else if (user != null) {
-            // Each user can have one request document per team.
-            db.collection("teams").document(teamId).collection("joinRequests")
-                    .document(user.getUid()).get().addOnSuccessListener(request -> {
-                        if (request.exists() && "pending".equals(request.getString("status"))) {
-                            join.setText("Pending");
-                            join.setEnabled(false);
-                        }
-                    });
-        }
-        join.setOnClickListener(v -> sendJoinRequest(teamId, ownerId, join));
+        TeamJoinButton.bind(join, teamId, ownerId, (List<?>) team.get("memberIds"),
+                members, maxMembers, "Join");
 
         Button view = new Button(this);
         view.setText("View");
@@ -363,39 +348,6 @@ public class SearchPlayerActivity extends AppCompatActivity {
                 ? "game_logo_lol" : game.equalsIgnoreCase("Valorant")
                                     ? "game_logo_valorant" : "";
         return name.isEmpty() ? 0 : getResources().getIdentifier(name, "drawable", getPackageName());
-    }
-
-    private void sendJoinRequest(String teamId, String ownerId, Button join) {
-        FirebaseUser user = mAuth.getCurrentUser();
-        if (user == null) {
-            Toast.makeText(this, "Please sign in first", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (ownerId == null || ownerId.equals(user.getUid())) return;
-        join.setEnabled(false);
-        com.google.firebase.firestore.DocumentReference requestRef = db.collection("teams")
-                .document(teamId).collection("joinRequests").document(user.getUid());
-        // A transaction prevents duplicate pending requests from rapid taps.
-        db.runTransaction(transaction -> {
-            DocumentSnapshot previous = transaction.get(requestRef);
-            if (previous.exists() && "pending".equals(previous.getString("status"))) {
-                return false;
-            }
-            java.util.Map<String, Object> data = new java.util.HashMap<>();
-            data.put("teamId", teamId);
-            data.put("ownerId", ownerId);
-            data.put("requesterId", user.getUid());
-            data.put("status", "pending");
-            data.put("createdAt", FieldValue.serverTimestamp());
-            transaction.set(requestRef, data);
-            return true;
-        }).addOnSuccessListener(created -> {
-            join.setText("Pending");
-            Toast.makeText(this, created ? "Join request sent" : "Request already pending", Toast.LENGTH_SHORT).show();
-        }).addOnFailureListener(e -> {
-            join.setEnabled(true);
-            Toast.makeText(this, "Couldn't send request: " + e.getMessage(), Toast.LENGTH_LONG).show();
-        });
     }
 
     private void loadPlayers() {
