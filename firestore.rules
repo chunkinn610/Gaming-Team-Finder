@@ -32,6 +32,24 @@ service cloud.firestore {
         && !(exists(reverse) && get(reverse).data.status == "pending");
     }
 
+    // True when either player has blocked the other
+    // (blocks/{blockerUid}_{blockedUid}).
+    function isBlockedEitherWay(a, b) {
+      return exists(/databases/$(database)/documents/blocks/$(a + "_" + b))
+        || exists(/databases/$(database)/documents/blocks/$(b + "_" + a));
+    }
+
+    // Chat is only allowed between friends. Blocking removes the
+    // friendship, and blocked players cannot become friends again.
+    function areFriends(a, b) {
+      return exists(/databases/$(database)/documents/friends/$(friendIdOf(a, b)));
+    }
+
+    // A chat message text: 1 to 1000 characters
+    function isValidMessageText(text) {
+      return text is string && text.size() > 0 && text.size() <= 1000;
+    }
+
     function isValidNewFriendship(friendId) {
       let m = request.resource.data.members;
       return m is list
@@ -43,7 +61,8 @@ service cloud.firestore {
         && friendId == (m[0] < m[1] ? m[0] + "_" + m[1] : m[1] + "_" + m[0])
         && exists(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1]))
         && get(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1])).data.toUid == request.auth.uid
-        && get(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1])).data.status in ["pending", "accepted"];
+        && get(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1])).data.status in ["pending", "accepted"]
+        && !isBlockedEitherWay(m[0], m[1]);
     }
 
     // Editing team details only (EditTeamActivity)
@@ -123,7 +142,8 @@ service cloud.firestore {
         && request.resource.data.fromUid != request.resource.data.toUid
         && requestId == request.resource.data.fromUid + "_" + request.resource.data.toUid
         && request.resource.data.status == "pending"
-        && canSendFriendRequest(request.resource.data.fromUid, request.resource.data.toUid);
+        && canSendFriendRequest(request.resource.data.fromUid, request.resource.data.toUid)
+        && !isBlockedEitherWay(request.resource.data.fromUid, request.resource.data.toUid);
 
       // Update an existing request
       allow update:
@@ -152,6 +172,7 @@ service cloud.firestore {
             && request.resource.data.toUid == resource.data.toUid
             && request.resource.data.status == "pending"
             && canSendFriendRequest(resource.data.fromUid, resource.data.toUid)
+            && !isBlockedEitherWay(resource.data.fromUid, resource.data.toUid)
           )
         );
 
@@ -219,15 +240,34 @@ service cloud.firestore {
     && request.resource.data.members ==
        [request.resource.data.user1Uid, request.resource.data.user2Uid]
     && conversationId ==
-       request.resource.data.user1Uid + "_" + request.resource.data.user2Uid;
+       request.resource.data.user1Uid + "_" + request.resource.data.user2Uid
+    && areFriends(request.resource.data.user1Uid, request.resource.data.user2Uid);
 
-  // Members can update conversation summary, but not who is in it
+  // Members can update conversation summary, but not who is in it.
+  // Friends can update it freely (sending a message). After the two
+  // players stop being friends, each can still mark the chat as read.
   allow update:
     if request.auth != null
     && request.auth.uid in resource.data.members
     && request.resource.data.members == resource.data.members
     && request.resource.data.user1Uid == resource.data.user1Uid
-    && request.resource.data.user2Uid == resource.data.user2Uid;
+    && request.resource.data.user2Uid == resource.data.user2Uid
+    && (
+      areFriends(resource.data.user1Uid, resource.data.user2Uid)
+      || isMarkingOwnRead()
+    );
+
+  // Only the signed-in member's own unread count (set to 0) and
+  // last-read time change.
+  function isMarkingOwnRead() {
+    let me = request.auth.uid == resource.data.user1Uid ? "user1" : "user2";
+    return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly([me + "UnreadCount", me + "LastReadAt"])
+      && (
+        !((me + "UnreadCount") in request.resource.data)
+        || request.resource.data[me + "UnreadCount"] == 0
+      );
+  }
 
 
   // One document for each chat day
@@ -239,12 +279,19 @@ service cloud.firestore {
       if request.auth != null
       && request.auth.uid in conversationId.split('_');
 
+    // Only friends write day documents, and the saved last message
+    // follows the same length limit as messages.
     allow create, update:
       if request.auth != null
       && request.auth.uid in
          get(
            /databases/$(database)/documents/conversations/$(conversationId)
-         ).data.members;
+         ).data.members
+      && areFriends(conversationId.split('_')[0], conversationId.split('_')[1])
+      && (
+        !("lastMessage" in request.resource.data)
+        || isValidMessageText(request.resource.data.lastMessage)
+      );
 
 
     // Messages inside that day
@@ -254,8 +301,13 @@ service cloud.firestore {
         if request.auth != null
         && request.auth.uid in conversationId.split('_');
 
+      // Only friends can send messages. A message has only sender,
+      // text (1-1000 characters) and createdAt.
       allow create:
         if request.auth != null
+        && areFriends(conversationId.split('_')[0], conversationId.split('_')[1])
+        && request.resource.data.keys().hasOnly(["sender", "text", "createdAt"])
+        && isValidMessageText(request.resource.data.text)
         && (
           (
             request.resource.data.sender == "user1"
@@ -276,6 +328,75 @@ service cloud.firestore {
     }
   }
 }
+    // ==========================================
+    // BLOCKS COLLECTION
+    // blocks/{blockerUid}_{blockedUid}
+    // ==========================================
+
+    match /blocks/{blockId} {
+
+      // Either player can check a block by its ID, so the app can show
+      // "Unavailable" to a blocked player instead of failing.
+      allow get:
+        if request.auth != null
+        && request.auth.uid in blockId.split('_');
+
+      // Only the blocker can list their own block list
+      allow list:
+        if request.auth != null
+        && resource.data.blockerUid == request.auth.uid;
+
+      // A player can only block someone else, as themselves
+      allow create:
+        if request.auth != null
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockedUid is string
+        && request.resource.data.blockedUid != request.auth.uid
+        && blockId == request.auth.uid + "_" + request.resource.data.blockedUid
+        && request.resource.data.keys().hasOnly(
+             ["blockerUid", "blockedUid", "blockedName", "createdAt"]
+           );
+
+      // Only the blocker can unblock
+      allow delete:
+        if request.auth != null
+        && resource.data.blockerUid == request.auth.uid;
+    }
+
+    // ==========================================
+    // REPORTS COLLECTION
+    // reports/{reporterUid}_{reportedUid}
+    // Reviewed by the owner in the Firebase console.
+    // ==========================================
+
+    match /reports/{reportId} {
+
+      // The reporter can check whether they already reported a player
+      allow get:
+        if request.auth != null
+        && reportId.split('_')[0] == request.auth.uid;
+
+      // One report per player pair. Nobody can list, change or delete
+      // reports from the app.
+      allow create:
+        if request.auth != null
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reportedUid is string
+        && request.resource.data.reportedUid != request.auth.uid
+        && reportId == request.auth.uid + "_" + request.resource.data.reportedUid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.reportedUid))
+        && request.resource.data.reason in
+           ["spam", "harassment", "scam", "inappropriate_profile", "cheating", "other"]
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500
+        && request.resource.data.source in ["profile", "conversation"]
+        && request.resource.data.status == "open"
+        && request.resource.data.keys().hasOnly([
+             "reporterUid", "reportedUid", "reportedName", "reason",
+             "details", "source", "status", "createdAt"
+           ]);
+    }
+
     // ==========================================
     // TEAMS COLLECTION
     // ==========================================

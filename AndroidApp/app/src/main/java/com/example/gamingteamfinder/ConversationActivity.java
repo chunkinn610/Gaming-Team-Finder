@@ -25,6 +25,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import com.example.gamingteamfinder.messages.ChatErrors;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
 import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
@@ -627,7 +628,7 @@ public class ConversationActivity extends AppCompatActivity {
 
                                             Toast.makeText(
                                                     ConversationActivity.this,
-                                                    "Failed to send message: " + e.getMessage(),
+                                                    ChatErrors.sendFailure(e),
                                                     Toast.LENGTH_LONG
                                             ).show();
 
@@ -638,8 +639,8 @@ public class ConversationActivity extends AppCompatActivity {
 
                                 Toast.makeText(
                                         ConversationActivity.this,
-                                        "Failed to create conversation.",
-                                        Toast.LENGTH_SHORT
+                                        ChatErrors.sendFailure(e),
+                                        Toast.LENGTH_LONG
                                 ).show();
 
                             });
