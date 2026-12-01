@@ -263,7 +263,9 @@ class EditTeamActivity : AppCompatActivity() {
                 "game" to game, "minRank" to ranks[0], "maxRank" to ranks[1],
                 "gameMode" to mode, "startTime" to startTime, "endTime" to endTime,
                 "days" to days, "voiceChat" to voiceChat,
-                "about" to about, "requirements" to requirements
+                "about" to about, "requirements" to requirements,
+                // Times are entered in the owner's current phone time zone.
+                "ownerTimeZone" to ZoneId.systemDefault().id
             )
             teamRef.update(fields).addOnSuccessListener {
                 Toast.makeText(this, "Team updated", Toast.LENGTH_SHORT).show()
