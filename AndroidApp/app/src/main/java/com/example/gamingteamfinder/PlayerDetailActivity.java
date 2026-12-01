@@ -20,6 +20,9 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 
+import com.example.gamingteamfinder.friends.FriendRequestHelper;
+import com.example.gamingteamfinder.friends.FriendRequestStatus;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Arrays;
@@ -32,6 +35,8 @@ public class PlayerDetailActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
     private String playerUid;
+
+    private Button buttonRequestAdd;
 
     private TextView textDetailName;
     private TextView textDetailSummary;
@@ -58,7 +63,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
         textDetailRiotId = findViewById(R.id.textDetailRiotId);
 
         Button buttonClose = findViewById(R.id.buttonClose);
-        Button buttonRequestAdd = findViewById(R.id.buttonRequestAdd);
+        buttonRequestAdd = findViewById(R.id.buttonRequestAdd);
         boolean fromFriends =
                 getIntent().getBooleanExtra(
                         "FROM_FRIENDS",
@@ -133,13 +138,6 @@ public class PlayerDetailActivity extends AppCompatActivity {
                     acceptPlayerRequest()
             );
 
-        } else {
-
-            buttonRequestAdd.setText("Request to Add");
-
-            buttonRequestAdd.setOnClickListener(v ->
-                    sendPlayerRequest()
-            );
         }
 
         playerUid = getIntent().getStringExtra("PLAYER_UID");
@@ -160,6 +158,127 @@ public class PlayerDetailActivity extends AppCompatActivity {
         }
 
         loadPlayer(playerUid);
+
+        if (!fromFriends && !fromNotification) {
+            refreshRequestButton();
+        }
+    }
+
+    // Check friend/request status and update the button to match it
+    private void refreshRequestButton() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            showRequestButton("Request to Add", true);
+            buttonRequestAdd.setOnClickListener(v -> sendPlayerRequest());
+            return;
+        }
+
+        showRequestButton("Checking...", false);
+
+        FriendRequestHelper.checkStatus(
+                db,
+                currentUser.getUid(),
+                playerUid,
+                (status, incomingRequestId) -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    applyRequestStatus(status, incomingRequestId);
+                }
+        );
+    }
+
+    private void applyRequestStatus(
+            FriendRequestStatus status,
+            String incomingRequestId
+    ) {
+
+        switch (status) {
+
+            case SELF:
+                buttonRequestAdd.setVisibility(View.GONE);
+                break;
+
+            case FRIENDS:
+                showRequestButton("Friends", false);
+                break;
+
+            case REQUEST_SENT:
+                showRequestButton("Request Sent", false);
+                break;
+
+            case REQUEST_RECEIVED:
+                // The other player already asked: accept instead of
+                // sending a second, crossed request
+                showRequestButton("Accept Request", true);
+                buttonRequestAdd.setOnClickListener(v -> {
+                    requestId = incomingRequestId;
+                    acceptPlayerRequest();
+                });
+                break;
+
+            case CAN_SEND:
+            case UNKNOWN:
+            default:
+                showRequestButton("Request to Add", true);
+                buttonRequestAdd.setOnClickListener(v -> sendPlayerRequest());
+                break;
+        }
+    }
+
+    private void showRequestButton(String text, boolean enabled) {
+        buttonRequestAdd.setVisibility(View.VISIBLE);
+        buttonRequestAdd.setText(text);
+        buttonRequestAdd.setEnabled(enabled);
+        buttonRequestAdd.setAlpha(enabled ? 1f : 0.6f);
+    }
+
+    // Explain why a request could not be sent, based on the current status
+    private void showSendFailure() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            toast("Please log in first.");
+            return;
+        }
+
+        FriendRequestHelper.checkStatus(
+                db,
+                currentUser.getUid(),
+                playerUid,
+                (status, incomingRequestId) -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    switch (status) {
+                        case FRIENDS:
+                            toast("You are already friends.");
+                            break;
+                        case REQUEST_SENT:
+                            toast("Request already sent.");
+                            break;
+                        case REQUEST_RECEIVED:
+                            toast("This player already sent you a request. Tap Accept Request.");
+                            break;
+                        default:
+                            toast("Could not send request. Please check your connection and try again.");
+                            break;
+                    }
+
+                    applyRequestStatus(status, incomingRequestId);
+                }
+        );
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     private void acceptPlayerRequest() {
@@ -361,7 +480,39 @@ public class PlayerDetailActivity extends AppCompatActivity {
             return;
         }
 
-        String requestId = fromUid + "_" + playerUid;
+        String outgoingId = FriendRequestHelper.requestId(fromUid, playerUid);
+
+        showRequestButton("Sending...", false);
+
+        FriendRequestHelper.checkStatus(db, fromUid, playerUid, (status, incomingRequestId) -> {
+
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            if (status == FriendRequestStatus.FRIENDS) {
+                toast("You are already friends.");
+                applyRequestStatus(status, null);
+                return;
+            }
+
+            if (status == FriendRequestStatus.REQUEST_SENT) {
+                toast("Request already sent.");
+                applyRequestStatus(status, null);
+                return;
+            }
+
+            if (status == FriendRequestStatus.REQUEST_RECEIVED) {
+                toast("This player already sent you a request. Tap Accept Request.");
+                applyRequestStatus(status, incomingRequestId);
+                return;
+            }
+
+            writePlayerRequest(fromUid, outgoingId);
+        });
+    }
+
+    private void writePlayerRequest(String fromUid, String outgoingId) {
 
         // Get sender profile
         db.collection("users")
@@ -398,26 +549,21 @@ public class PlayerDetailActivity extends AppCompatActivity {
                                 );
 
                                 db.collection("playerRequests")
-                                        .document(requestId)
+                                        .document(outgoingId)
                                         .set(request)
                                         .addOnSuccessListener(unused -> {
 
-                                            Toast.makeText(
-                                                    PlayerDetailActivity.this,
-                                                    "Request sent!",
-                                                    Toast.LENGTH_SHORT
-                                            ).show();
+                                            toast("Request sent!");
+                                            applyRequestStatus(
+                                                    FriendRequestStatus.REQUEST_SENT,
+                                                    null
+                                            );
                                         })
-                                        .addOnFailureListener(e -> {
-
-                                            Toast.makeText(
-                                                    PlayerDetailActivity.this,
-                                                    "Failed to send request.",
-                                                    Toast.LENGTH_SHORT
-                                            ).show();
-                                        });
-                            });
-                });
+                                        .addOnFailureListener(e -> showSendFailure());
+                            })
+                            .addOnFailureListener(e -> showSendFailure());
+                })
+                .addOnFailureListener(e -> showSendFailure());
     }
 
     private void displayPlayer(DocumentSnapshot document) {

@@ -18,6 +18,20 @@ service cloud.firestore {
         );
     }
 
+    // Friend document ID: the two UIDs sorted, joined by "_"
+    function friendIdOf(a, b) {
+      return a < b ? a + "_" + b : b + "_" + a;
+    }
+
+    // A friend request from -> to may be sent only when the two players
+    // are not friends yet and the other player has no pending request
+    // to the sender (prevents crossed requests).
+    function canSendFriendRequest(fromUid, toUid) {
+      let reverse = /databases/$(database)/documents/playerRequests/$(toUid + "_" + fromUid);
+      return !exists(/databases/$(database)/documents/friends/$(friendIdOf(fromUid, toUid)))
+        && !(exists(reverse) && get(reverse).data.status == "pending");
+    }
+
     function isValidNewFriendship(friendId) {
       let m = request.resource.data.members;
       return m is list
@@ -88,8 +102,14 @@ service cloud.firestore {
 
     match /playerRequests/{requestId} {
 
-      // Sender or receiver can read the request
-      allow read:
+      // Sender or receiver can read the request.
+      // get uses the ID ("fromUid_toUid") so checking a request that
+      // does not exist yet is allowed instead of failing.
+      allow get:
+        if request.auth != null
+        && request.auth.uid in requestId.split('_');
+
+      allow list:
         if request.auth != null
         && (
           request.auth.uid == resource.data.fromUid
@@ -101,7 +121,9 @@ service cloud.firestore {
         if request.auth != null
         && request.auth.uid == request.resource.data.fromUid
         && request.resource.data.fromUid != request.resource.data.toUid
-        && request.resource.data.status == "pending";
+        && requestId == request.resource.data.fromUid + "_" + request.resource.data.toUid
+        && request.resource.data.status == "pending"
+        && canSendFriendRequest(request.resource.data.fromUid, request.resource.data.toUid);
 
       // Update an existing request
       allow update:
@@ -129,6 +151,7 @@ service cloud.firestore {
             && request.resource.data.fromUid == resource.data.fromUid
             && request.resource.data.toUid == resource.data.toUid
             && request.resource.data.status == "pending"
+            && canSendFriendRequest(resource.data.fromUid, resource.data.toUid)
           )
         );
 
@@ -151,8 +174,13 @@ service cloud.firestore {
        if request.auth != null
        && isValidNewFriendship(friendId);
 
-    // Read friendship
-    allow read:
+    // Read friendship. get uses the ID (sorted "uidA_uidB") so checking
+    // a friendship that does not exist is allowed instead of failing.
+    allow get:
+       if request.auth != null
+      && request.auth.uid in friendId.split('_');
+
+    allow list:
        if request.auth != null
       && request.auth.uid in resource.data.members;
 
@@ -166,8 +194,15 @@ service cloud.firestore {
     
     match /conversations/{conversationId} {
 
-  // Only members can read the conversation
-  allow read:
+  // Only members can read the conversation.
+  // The ID is always "user1Uid_user2Uid" (enforced on create), so get
+  // checks the ID. This also works before the first message, when the
+  // conversation does not exist yet.
+  allow get:
+    if request.auth != null
+    && request.auth.uid in conversationId.split('_');
+
+  allow list:
     if request.auth != null
     && request.auth.uid in resource.data.members;
 
@@ -198,12 +233,11 @@ service cloud.firestore {
   // One document for each chat day
   match /days/{dayId} {
 
+    // Uses the conversation ID, so listening works before the
+    // conversation document exists.
     allow read:
       if request.auth != null
-      && request.auth.uid in
-         get(
-           /databases/$(database)/documents/conversations/$(conversationId)
-         ).data.members;
+      && request.auth.uid in conversationId.split('_');
 
     allow create, update:
       if request.auth != null
@@ -218,10 +252,7 @@ service cloud.firestore {
 
       allow read:
         if request.auth != null
-        && request.auth.uid in
-           get(
-             /databases/$(database)/documents/conversations/$(conversationId)
-           ).data.members;
+        && request.auth.uid in conversationId.split('_');
 
       allow create:
         if request.auth != null
