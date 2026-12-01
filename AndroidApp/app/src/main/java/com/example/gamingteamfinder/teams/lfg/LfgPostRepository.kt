@@ -14,19 +14,13 @@ object LfgPostRepository {
     private val db: FirebaseFirestore
         get() = FirebaseFirestore.getInstance()
 
-    /**
-     * Listens to active posts and posts that ended in the last few minutes,
-     * soonest to expire first.
-     */
-    fun listenToRecentPosts(
+    /** Listens to posts that have not ended yet, soonest to end first. */
+    fun listenToActivePosts(
         onPosts: (List<LfgPost>) -> Unit,
         onError: (Exception) -> Unit
     ): ListenerRegistration {
-        val since = Timestamp(
-            Date(System.currentTimeMillis() - LfgPost.ENDED_VISIBLE_MINUTES * 60_000)
-        )
         return db.collection(LfgPost.COLLECTION)
-            .whereGreaterThan("expiresAt", since)
+            .whereGreaterThan("expiresAt", Timestamp.now())
             .orderBy("expiresAt", Query.Direction.ASCENDING)
             .limit(50)
             .addSnapshotListener { snapshot, error ->

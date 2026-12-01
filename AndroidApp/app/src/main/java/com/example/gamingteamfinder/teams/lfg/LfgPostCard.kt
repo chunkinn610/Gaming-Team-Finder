@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.Timestamp
 
-/** Builds the card shown for one LFG post. Ended posts are greyed out. */
+/** Builds the card shown for one active LFG post. */
 object LfgPostCard {
 
     fun create(
