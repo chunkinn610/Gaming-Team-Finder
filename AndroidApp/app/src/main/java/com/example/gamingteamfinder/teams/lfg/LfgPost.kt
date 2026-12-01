@@ -5,8 +5,9 @@ import com.google.firebase.firestore.DocumentSnapshot
 
 /**
  * A short "looking for group" post. Each player has at most one post,
- * stored at lfgPosts/{ownerId}. It is shown until expiresAt (2 hours, or
- * earlier with End Post), then hidden. Posts are never deleted.
+ * stored at lfgPosts/{ownerId}. It is active until expiresAt (2 hours) or
+ * until the owner ends it (status "ended"). Other players then see it greyed
+ * out for about a minute before it disappears. Posts are never deleted.
  */
 data class LfgPost(
     val ownerId: String,
@@ -19,10 +20,16 @@ data class LfgPost(
     val note: String,
     val expiresAt: Timestamp?,
     /** Null while the server time of a new post is still pending. */
-    val createdAt: Timestamp? = null
+    val createdAt: Timestamp? = null,
+    /** "active", or "ended" when the owner pressed End Post. */
+    val status: String = STATUS_ACTIVE
 ) {
+    /** True when the owner ended the post with End Post. */
+    val endedByOwner: Boolean
+        get() = status == STATUS_ENDED
+
     fun isActive(now: Timestamp = Timestamp.now()): Boolean =
-        expiresAt != null && expiresAt > now
+        !endedByOwner && expiresAt != null && expiresAt > now
 
     /** When this player may publish a new post (15 minutes after the post ended). */
     fun nextPostAllowedAtMillis(): Long =
@@ -30,6 +37,11 @@ data class LfgPost(
 
     companion object {
         const val COLLECTION = "lfgPosts"
+        const val STATUS_ACTIVE = "active"
+        const val STATUS_ENDED = "ended"
+
+        /** How long other players still see an ended post (greyed out). */
+        const val ENDED_SHOWN_SECONDS = 60L
         const val NOTE_MAX_LENGTH = 150
         val GAMES = listOf("League of Legends", "Valorant")
         val MODES = listOf("Ranked", "Casual")
@@ -50,8 +62,11 @@ data class LfgPost(
             role = doc.getString("role").orEmpty(),
             playersNeeded = doc.getLong("playersNeeded") ?: 1L,
             note = doc.getString("note").orEmpty(),
-            expiresAt = doc.getTimestamp("expiresAt"),
-            createdAt = doc.getTimestamp("createdAt")
+            // ESTIMATE: right after End Post the server time is still pending;
+            // use the phone's estimate so the post shows as ended at once.
+            expiresAt = doc.getTimestamp("expiresAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE),
+            createdAt = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE),
+            status = doc.getString("status") ?: STATUS_ACTIVE
         )
     }
 }

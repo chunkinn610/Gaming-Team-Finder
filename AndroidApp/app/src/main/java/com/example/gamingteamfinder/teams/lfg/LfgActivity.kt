@@ -19,7 +19,8 @@ import com.google.firebase.firestore.ListenerRegistration
 
 /**
  * Looking For Group: short posts like "Gold Support, need 2 for ranked now".
- * A post stays up for 2 hours, or until End Post, and then disappears.
+ * A post stays up for 2 hours, or until End Post. Once it ends, it shows
+ * greyed out ("Deleted" or "Expired") for about a minute, then disappears.
  * A new post is allowed 15 minutes after the old one ended.
  */
 class LfgActivity : AppCompatActivity() {
@@ -29,18 +30,22 @@ class LfgActivity : AppCompatActivity() {
     private var allPosts: List<LfgPost> = emptyList()
     private var ownPost: LfgPost? = null
 
+    // When this phone first saw each post as ended (owner uid -> millis).
+    // Ended posts stay greyed out for ENDED_SHOWN_SECONDS after that.
+    private val endedSeenAt = mutableMapOf<String, Long>()
+
     private lateinit var postsContainer: LinearLayout
     private lateinit var emptyText: TextView
     private lateinit var filterGroup: RadioGroup
     private lateinit var createButton: Button
 
-    // Re-draws every 30 seconds so "Ends in", ended posts and the wait time stay current.
+    // Re-draws every 10 seconds so "Ends in", ended posts and the wait time stay current.
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
             render()
             updateCreateButton()
-            handler.postDelayed(this, 30_000)
+            handler.postDelayed(this, 10_000)
         }
     }
 
@@ -82,7 +87,7 @@ class LfgActivity : AppCompatActivity() {
                 updateCreateButton()
             }
         }
-        handler.postDelayed(tick, 30_000)
+        handler.postDelayed(tick, 10_000)
     }
 
     override fun onStop() {
@@ -132,11 +137,21 @@ class LfgActivity : AppCompatActivity() {
             R.id.radioLfgFilterValorant -> LfgPost.GAMES[1]
             else -> null
         }
-        // Only posts that have not ended; your own post first.
+        val now = System.currentTimeMillis()
+        // Active posts, plus posts that ended less than a minute ago (greyed out).
+        // Your own post first, then active ones.
         val posts = allPosts
-            .filter { it.isActive() }
+            .filter { post ->
+                if (post.isActive()) {
+                    endedSeenAt.remove(post.ownerId)
+                    true
+                } else {
+                    val seenAt = endedSeenAt.getOrPut(post.ownerId) { now }
+                    now - seenAt < LfgPost.ENDED_SHOWN_SECONDS * 1000
+                }
+            }
             .filter { game == null || it.game == game }
-            .sortedBy { if (it.ownerId == uid) 0 else 1 }
+            .sortedWith(compareBy<LfgPost>({ if (it.ownerId == uid) 0 else 1 }, { if (it.isActive()) 0 else 1 }))
 
         postsContainer.removeAllViews()
         if (posts.isEmpty()) {
