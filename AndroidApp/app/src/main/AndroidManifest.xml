@@ -120,6 +120,9 @@
         <activity
             android:name=".createTeam.EditTeamActivity"
             android:exported="false" />
+        <activity
+            android:name=".messages.safety.BlockedPlayersActivity"
+            android:exported="false" />
 
 
     </application>

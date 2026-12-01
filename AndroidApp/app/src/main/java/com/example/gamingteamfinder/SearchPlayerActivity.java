@@ -4,6 +4,7 @@ import com.example.gamingteamfinder.profile.ProfileText;
 import com.example.gamingteamfinder.search.PlayerFilter;
 import com.example.gamingteamfinder.search.PlayerFilterDialog;
 import com.example.gamingteamfinder.search.SearchStateViews;
+import com.example.gamingteamfinder.messages.safety.BlockRepository;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -402,57 +403,63 @@ public class SearchPlayerActivity extends AppCompatActivity {
                         }
                     }
 
-                    // Load a limited batch of users
-                    long playerStartTime =
-                            android.os.SystemClock.elapsedRealtime();
+                    // Also hide players the current user has blocked
+                    BlockRepository.loadBlockedUids(db, currentUid, blockedUids -> {
 
-                    db.collection("users")
-                            .limit(100)
-                            .get()
-                            .addOnSuccessListener(queryDocumentSnapshots -> {
+                        friendUids.addAll(blockedUids);
 
-                                long elapsed =
-                                        android.os.SystemClock.elapsedRealtime()
-                                                - playerStartTime;
+                        // Load a limited batch of users
+                        long playerStartTime =
+                                android.os.SystemClock.elapsedRealtime();
 
-                                android.util.Log.d(
-                                        "SearchPerformance",
-                                        "Players: " + queryDocumentSnapshots.size()
-                                                + " documents in " + elapsed + " ms"
-                                );
+                        db.collection("users")
+                                .limit(100)
+                                .get()
+                                .addOnSuccessListener(queryDocumentSnapshots -> {
 
-                                loadedPlayers.clear();
+                                    long elapsed =
+                                            android.os.SystemClock.elapsedRealtime()
+                                                    - playerStartTime;
 
-                                for (QueryDocumentSnapshot document
-                                        : queryDocumentSnapshots) {
+                                    android.util.Log.d(
+                                            "SearchPerformance",
+                                            "Players: " + queryDocumentSnapshots.size()
+                                                    + " documents in " + elapsed + " ms"
+                                    );
 
-                                    String playerUid = document.getId();
+                                    loadedPlayers.clear();
 
-                                    // Do not show yourself or existing friends
-                                    if (playerUid.equals(currentUid)
-                                            || friendUids.contains(playerUid)) {
-                                        continue;
+                                    for (QueryDocumentSnapshot document
+                                            : queryDocumentSnapshots) {
+
+                                        String playerUid = document.getId();
+
+                                        // Do not show yourself, existing friends or blocked players
+                                        if (playerUid.equals(currentUid)
+                                                || friendUids.contains(playerUid)) {
+                                            continue;
+                                        }
+
+                                        loadedPlayers.add(document);
                                     }
 
-                                    loadedPlayers.add(document);
-                                }
+                                    renderPlayers();
 
-                                renderPlayers();
+                                    isLoadingPlayers = false;
+                                })
+                                .addOnFailureListener(e -> {
 
-                                isLoadingPlayers = false;
-                            })
-                            .addOnFailureListener(e -> {
+                                    isLoadingPlayers = false;
 
-                                isLoadingPlayers = false;
+                                    android.util.Log.e("SearchPlayerActivity", "Failed to load players", e);
 
-                                android.util.Log.e("SearchPlayerActivity", "Failed to load players", e);
-
-                                SearchStateViews.showError(
-                                        playersContainer,
-                                        "Couldn't load players. Check your connection and try again.",
-                                        this::loadPlayers
-                                );
-                            });
+                                    SearchStateViews.showError(
+                                            playersContainer,
+                                            "Couldn't load players. Check your connection and try again.",
+                                            this::loadPlayers
+                                    );
+                                });
+                    });
                 })
                 .addOnFailureListener(e -> {
 
