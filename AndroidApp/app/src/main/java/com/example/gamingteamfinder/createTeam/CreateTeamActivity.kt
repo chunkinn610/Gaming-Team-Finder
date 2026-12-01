@@ -24,6 +24,7 @@ import android.content.Intent
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity
 import android.app.AlertDialog
 import java.time.ZoneId
+import com.example.gamingteamfinder.teams.RankButtons
 
 class CreateTeamActivity : AppCompatActivity() {
 
@@ -225,15 +226,9 @@ class CreateTeamActivity : AppCompatActivity() {
 
     private fun setupButtonsInsideLayout(layout: GridLayout) {
 
-        for (i in 0 until layout.childCount) {
-
-            val view = layout.getChildAt(i)
-
-            if (view is Button || view is ImageButton) {
-
-                view.setOnClickListener {
-                    selectRank(view)
-                }
+        for (view in RankButtons.findIn(layout)) {
+            view.setOnClickListener {
+                selectRank(view)
             }
         }
     }
