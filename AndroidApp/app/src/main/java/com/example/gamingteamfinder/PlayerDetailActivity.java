@@ -121,11 +121,11 @@ public class PlayerDetailActivity extends AppCompatActivity {
         });
 
         buttonMessages.setOnClickListener(v -> {
-            Toast.makeText(
+            Intent intent = new Intent(
                     PlayerDetailActivity.this,
-                    "Messages coming soon",
-                    Toast.LENGTH_SHORT
-            ).show();
+                    MessagesActivity.class
+            );
+            startActivity(intent);
         });
 
         buttonProfile.setOnClickListener(v -> {
