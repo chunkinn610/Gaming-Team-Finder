@@ -110,11 +110,18 @@ class LfgActivity : AppCompatActivity() {
     private fun updateCreateButton() {
         val wait = minutesUntilCanPost()
         createButton.text = when {
-            wait < 0 -> "You have an active post"
-            wait > 0 -> "You can post again in $wait min"
+            wait < 0 -> "Your post is live · ${timeLeftText()} left"
+            wait > 0 -> "Post again in $wait min"
             else -> "Create LFG Post"
         }
         createButton.alpha = if (wait == 0L) 1f else 0.6f
+    }
+
+    /** Time left on the player's own active post, e.g. "1 h 40 min" or "25 min". */
+    private fun timeLeftText(): String {
+        val millis = (ownPost?.expiresAt?.toDate()?.time ?: 0L) - System.currentTimeMillis()
+        val minutes = maxOf(1L, (millis + 59_999) / 60_000)
+        return if (minutes >= 60) "${minutes / 60} h ${minutes % 60} min" else "$minutes min"
     }
 
     private fun onCreateClicked() {
