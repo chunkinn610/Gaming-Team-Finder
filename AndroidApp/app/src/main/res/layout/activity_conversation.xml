@@ -68,6 +68,21 @@
 
         </LinearLayout>
 
+        <!-- Menu: view profile, block, report -->
+        <TextView
+            android:id="@+id/buttonConversationMenu"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="⋮"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="#30364F"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="More options" />
+
     </LinearLayout>
 
 
@@ -125,6 +140,7 @@
             android:paddingEnd="16dp"
             android:textSize="15sp"
             android:singleLine="true"
+            android:maxLength="1000"
             android:background="@android:drawable/edit_text" />
 
         <Button
