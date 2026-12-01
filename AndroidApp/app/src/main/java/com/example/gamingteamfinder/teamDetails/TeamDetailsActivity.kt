@@ -18,6 +18,7 @@ import com.example.gamingteamfinder.utils.TeamScheduleFormatter
 import android.content.Intent
 import android.view.View
 import com.example.gamingteamfinder.createTeam.EditTeamActivity
+import com.example.gamingteamfinder.teams.TeamJoinButton
 
 
 class TeamDetailsActivity : AppCompatActivity() {
@@ -134,8 +135,15 @@ class TeamDetailsActivity : AppCompatActivity() {
                     editButton.visibility = View.GONE
 
                     joinButton.visibility = View.VISIBLE
-                    joinButton.isEnabled = false
-                    joinButton.text = "Join Requests Coming Soon"
+                    TeamJoinButton.bind(
+                        joinButton,
+                        teamId,
+                        ownerId,
+                        document.get("memberIds") as? List<*>,
+                        count,
+                        max,
+                        "Request to Join"
+                    )
                 }
 
                 // Logo loading is added in Step 4
