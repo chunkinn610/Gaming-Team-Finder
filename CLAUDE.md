@@ -155,7 +155,7 @@ App code: `AndroidApp/app/src/main/java/com/example/gamingteamfinder/`, layouts 
 | Messages | `MessagesActivity`, `ConversationActivity` |
 | Teams and LFG | `createTeam/` (`CreateTeamActivity`, `EditTeamActivity`, `TeamLogos`), `teamDetails/TeamDetailsActivity`, `teams/` (`TeamJoinButton`, `TeamMembershipRepository`, `TeamMemberRow`, `RankButtons`), `teams/lfg/` (`LfgActivity`, `LfgPost`, `LfgPostRepository`, `LfgPostCard`, `CreateLfgPostDialog`) |
 | Settings and account | `SettingsActivity`, `AccountActivity` |
-| Helpers | `utils/` (`TeamTimeConverter`, `TeamLogoHelper`, `TeamScheduleFormatter`) |
+| Helpers | `utils/` (`TeamLogoHelper`, `TeamScheduleFormatter`) |
 
 Most screens are still flat in the root package. **New code goes in a package per area**
 (`profile/`, `friends/`, `notifications/`, `messages/`, `teams/`, ...), one class per file.
