@@ -127,6 +127,14 @@ Paid features or services (for example push notifications) wait for a later stag
 - Approval and deploy steps: see **Firebase** under Project rules. Never deploy without Kiên's approval.
 - Rules tests: `firestore-tests/` (`npm test` runs them on the Firestore emulator). Add a test for each rule change.
 
+## App tests
+
+- JVM unit tests: `AndroidApp/app/src/test/` (one test class per helper, same package). Run in Android Studio
+  (right-click the `test` folder > Run Tests) or `gradlew :app:testDebugUnitTest` from `AndroidApp`.
+  They need no phone and no Firebase; Firestore documents are mocked with Mockito.
+- Device tests: `AndroidApp/app/src/androidTest/` (need an emulator or phone).
+- Keep logic that can be tested (parsing, formatting, rules) in small helper classes, not inside activities.
+
 ## Secrets: never commit
 
 `google-services.json`, `local.properties` (holds `RIOT_API_KEY`), service account keys, `.env` files, passwords, API keys. They are in `.gitignore`; keep it that way.
