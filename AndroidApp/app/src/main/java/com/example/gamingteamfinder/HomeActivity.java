@@ -1,6 +1,7 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.navigation.BottomNavBar;
+import com.example.gamingteamfinder.home.HomeCardText;
 
 import androidx.core.content.ContextCompat;
 
@@ -94,8 +95,8 @@ public class HomeActivity extends AppCompatActivity {
         friendsContainer = findViewById(R.id.friendsContainer);
 
         // Quick Actions
-        Button buttonFindPlayers = findViewById(R.id.buttonFindPlayers);
-        Button buttonTeam = findViewById(R.id.buttonTeam);
+        View buttonFindPlayers = findViewById(R.id.buttonFindPlayers);
+        View buttonTeam = findViewById(R.id.buttonTeam);
         ImageView buttonFriends = findViewById(R.id.buttonFriends);
         ImageButton buttonSettings = findViewById(R.id.buttonSettings);
 
@@ -127,6 +128,14 @@ public class HomeActivity extends AppCompatActivity {
         ImageButton buttonMessages = findViewById(R.id.buttonMessages);
         ImageButton buttonProfile = findViewById(R.id.buttonProfile);
 
+
+        // Welcome card opens the player's own profile
+        findViewById(R.id.cardWelcome).setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, ProfileActivity.class)));
+
+        // "See all" next to Friends
+        findViewById(R.id.textFriendsSeeAll).setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, FriendsActivity.class)));
 
         // Notifications
         notificationContainer.setOnClickListener(v -> {
@@ -199,6 +208,7 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
 
         loadNotificationBadge();
+        loadWelcomeCard();
         loadFriends();
         startMessageUnreadListener();
         loadMyTeams();
@@ -220,6 +230,40 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
+
+    /** Fills the welcome card with the signed-in player's name, Riot ID, game and rank. */
+    private void loadWelcomeCard() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser == null) {
+            return;
+        }
+        db.collection("users")
+                .document(currentUser.getUid())
+                .get()
+                .addOnSuccessListener(document -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    String displayName = document.getString("displayName");
+                    ((TextView) findViewById(R.id.textWelcomeName))
+                            .setText(HomeCardText.greeting(displayName));
+                    ((TextView) findViewById(R.id.textWelcomeAvatar))
+                            .setText(HomeCardText.initials(displayName));
+
+                    String riotId = HomeCardText.chipOrNull(document.getString("riotId"));
+                    TextView riotIdText = findViewById(R.id.textWelcomeRiotId);
+                    riotIdText.setText(riotId != null ? riotId : "Add your Riot ID in your profile");
+
+                    showChip(findViewById(R.id.textWelcomeGame), document.getString("game"));
+                    showChip(findViewById(R.id.textWelcomeRank), document.getString("rank"));
+                });
+    }
+
+    private void showChip(TextView chip, String value) {
+        String text = HomeCardText.chipOrNull(value);
+        chip.setText(text != null ? text : "");
+        chip.setVisibility(text != null ? View.VISIBLE : View.GONE);
+    }
 
     private void loadMyTeams() {
 
@@ -587,123 +631,113 @@ public class HomeActivity extends AppCompatActivity {
                         );
     }
 
+    /** Adds one friend row: avatar, name, game and rank, and an online dot. */
     private void addFriend(
             LinearLayout container,
             String friendUid,
             String initials,
             String name,
+            String gameAndRank,
             boolean isOnline
     ) {
-        int size = (int) (72 * getResources().getDisplayMetrics().density);
-        int margin = (int) (16 * getResources().getDisplayMetrics().density);
+        // Thin line between rows
+        if (container.getChildCount() > 0) {
+            View divider = new View(this);
+            divider.setBackgroundColor(
+                    ContextCompat.getColor(HomeActivity.this, R.color.gtf_border));
+            container.addView(divider, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(1)));
+        }
 
-        LinearLayout friendItem = new LinearLayout(this);
-        friendItem.setOrientation(LinearLayout.VERTICAL);
-        friendItem.setGravity(Gravity.CENTER);
-
-        LinearLayout.LayoutParams itemParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        itemParams.setMargins(0, 0, margin, 0);
-        friendItem.setLayoutParams(itemParams);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dpToPx(10), 0, dpToPx(10));
 
         TextView avatar = new TextView(this);
-
-        LinearLayout.LayoutParams avatarParams =
-                new LinearLayout.LayoutParams(size, size);
-
-        avatar.setLayoutParams(avatarParams);
+        avatar.setLayoutParams(new LinearLayout.LayoutParams(dpToPx(40), dpToPx(40)));
         avatar.setGravity(Gravity.CENTER);
         avatar.setText(initials);
-        avatar.setTextSize(20);
+        avatar.setTextSize(16);
+        avatar.setTypeface(null, Typeface.BOLD);
         avatar.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text));
-        avatar.setBackgroundResource(R.drawable.friend_avatar_background);
+        avatar.setBackgroundResource(R.drawable.bg_circle_surface_alt);
+        row.addView(avatar);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams textsParams =
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        textsParams.setMarginStart(dpToPx(12));
+        textsParams.setMarginEnd(dpToPx(12));
+        texts.setLayoutParams(textsParams);
 
         TextView friendName = new TextView(this);
         friendName.setText(name);
         friendName.setTextSize(14);
-        friendName.setGravity(Gravity.CENTER);
-        friendName.setPadding(0, 8, 0, 0);
+        friendName.setTypeface(null, Typeface.BOLD);
+        friendName.setMaxLines(1);
+        friendName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        friendName.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text));
+        texts.addView(friendName);
 
-        TextView onlineStatus = new TextView(this);
+        TextView details = new TextView(this);
+        details.setTextSize(12);
+        details.setMaxLines(1);
+        details.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        details.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted));
+        texts.addView(details);
+        row.addView(texts);
 
-        if (isOnline) {
+        View dot = new View(this);
+        dot.setLayoutParams(new LinearLayout.LayoutParams(dpToPx(10), dpToPx(10)));
+        dot.setBackgroundResource(R.drawable.bg_dot);
+        row.addView(dot);
 
-            onlineStatus.setText("● Online");
-            onlineStatus.setTextColor(
-                    ContextCompat.getColor(HomeActivity.this, R.color.gtf_success)
-            );
+        showFriendStatus(details, dot, gameAndRank, isOnline);
 
-        } else {
+        // Tap a friend to open the Friends screen
+        row.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, FriendsActivity.class)));
 
-            onlineStatus.setText("● Offline");
-            onlineStatus.setTextColor(
-                    ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted)
-            );
-        }
+        container.addView(row);
 
-        onlineStatus.setTextSize(11);
-        onlineStatus.setGravity(Gravity.CENTER);
-        friendItem.addView(avatar);
-        friendItem.addView(friendName);
-        friendItem.addView(onlineStatus);
-
-        container.addView(friendItem);
         ListenerRegistration statusListener =
                 db.collection("users")
                         .document(friendUid)
-                        .addSnapshotListener(
-                                (document, error) -> {
+                        .addSnapshotListener((document, error) -> {
+                            if (error != null
+                                    || document == null
+                                    || !document.exists()) {
+                                return;
+                            }
+                            boolean online = Boolean.TRUE.equals(
+                                    document.getBoolean("isOnline"));
+                            showFriendStatus(details, dot, gameAndRank, online);
+                        });
 
-                                    if (error != null
-                                            || document == null
-                                            || !document.exists()) {
+        homeFriendStatusListeners.add(statusListener);
+    }
 
-                                        return;
-                                    }
-
-
-                                    Boolean onlineValue =
-                                            document.getBoolean(
-                                                    "isOnline"
-                                            );
-
-                                    boolean online =
-                                            Boolean.TRUE.equals(
-                                                    onlineValue
-                                            );
-
-
-                                    if (online) {
-
-                                        onlineStatus.setText(
-                                                "● Online"
-                                        );
-
-                                        onlineStatus.setTextColor(
-                                                ContextCompat.getColor(HomeActivity.this, R.color.gtf_success)
-                                        );
-
-                                    } else {
-
-                                        onlineStatus.setText(
-                                                "● Offline"
-                                        );
-
-                                        onlineStatus.setTextColor(
-                                                ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted)
-                                        );
-                                    }
-                                }
-                        );
-
-
-        homeFriendStatusListeners.add(
-                statusListener
+    /** Green dot when online. The second line shows game and rank, or Online/Offline. */
+    private void showFriendStatus(
+            TextView details,
+            View dot,
+            String gameAndRank,
+            boolean online
+    ) {
+        int dotColor = ContextCompat.getColor(
+                HomeActivity.this,
+                online ? R.color.gtf_success : R.color.gtf_text_muted
         );
+        dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(dotColor));
+        dot.setContentDescription(online ? "Online" : "Offline");
+
+        if (gameAndRank == null || gameAndRank.isEmpty()) {
+            details.setText(online ? "Online" : "Offline");
+        } else {
+            details.setText(gameAndRank);
+        }
     }
 
     private void loadFriends() {
@@ -844,6 +878,10 @@ public class HomeActivity extends AppCompatActivity {
                                             finalFriendUid,
                                             initials,
                                             displayName,
+                                            HomeCardText.gameAndRank(
+                                                    userDocument.getString("game"),
+                                                    userDocument.getString("rank")
+                                            ),
                                             isOnline
                                     );
                                 })

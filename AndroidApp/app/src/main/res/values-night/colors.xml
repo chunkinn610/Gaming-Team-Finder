@@ -12,6 +12,8 @@
     <color name="gtf_primary">#7C5CFF</color>
     <color name="gtf_primary_soft">#2E2858</color>
     <color name="gtf_on_primary">#FFFFFF</color>
+    <!-- White overlay for chips and avatars on primary-colored cards -->
+    <color name="gtf_on_primary_soft">#33FFFFFF</color>
     <color name="gtf_accent">#2DD4BF</color>
     <color name="gtf_text">#F5F3FF</color>
     <color name="gtf_text_muted">#A7A3C9</color>
