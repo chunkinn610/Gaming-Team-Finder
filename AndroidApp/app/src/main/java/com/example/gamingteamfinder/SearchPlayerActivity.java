@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
 import androidx.core.content.ContextCompat;
 
 import com.example.gamingteamfinder.profile.ProfileText;
@@ -66,6 +68,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search_player);
+        BottomNavBar.bindLfgButton(this);
 
         // Firebase
         mAuth = FirebaseAuth.getInstance();

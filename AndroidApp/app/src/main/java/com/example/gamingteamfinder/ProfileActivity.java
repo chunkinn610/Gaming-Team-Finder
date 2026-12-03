@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
 import com.example.gamingteamfinder.profile.ProfileText;
 
 import android.content.Intent;
@@ -36,6 +38,7 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+        BottomNavBar.bindLfgButton(this);
 
         // Firebase
         mAuth = FirebaseAuth.getInstance();

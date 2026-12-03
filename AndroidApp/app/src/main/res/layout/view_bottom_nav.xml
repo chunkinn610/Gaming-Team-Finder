@@ -42,6 +42,17 @@
             app:tint="@color/gtf_text_muted" />
 
         <ImageButton
+            android:id="@+id/navLfg"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="center"
+            android:contentDescription="Looking for Group"
+            app:srcCompat="@drawable/ic_nav_lfg"
+            app:tint="@color/gtf_text_muted" />
+
+        <ImageButton
             android:id="@+id/navMessages"
             android:layout_width="0dp"
             android:layout_height="match_parent"

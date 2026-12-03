@@ -145,6 +145,17 @@
             android:contentDescription="Search" />
 
         <ImageButton
+            android:id="@+id/navLfg"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_nav_lfg"
+            android:background="@android:color/transparent"
+            android:scaleType="center"
+            app:tint="@color/gtf_text_muted"
+            android:contentDescription="Looking for Group" />
+
+        <ImageButton
             android:id="@+id/buttonMessages"
             android:layout_width="0dp"
             android:layout_height="match_parent"
