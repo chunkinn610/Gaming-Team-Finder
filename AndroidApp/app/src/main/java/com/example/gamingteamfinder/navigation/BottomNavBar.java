@@ -2,6 +2,9 @@ package com.example.gamingteamfinder.navigation;
 
 import android.app.Activity;
 import android.content.Intent;
+
+import com.example.gamingteamfinder.home.HomeFeature;
+import com.example.gamingteamfinder.home.QuickActionUsageStore;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -85,6 +88,7 @@ public final class BottomNavBar {
             return;
         }
         button.setOnClickListener(v -> {
+            QuickActionUsageStore.record(activity, HomeFeature.LFG);
             Intent intent = new Intent(activity, LfgActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             activity.startActivity(intent);
@@ -111,10 +115,28 @@ public final class BottomNavBar {
             if (selected) {
                 return;
             }
+            // Count it so Home's Quick Actions can show what the player uses most
+            QuickActionUsageStore.record(activity, featureFor(tab));
             Intent intent = new Intent(activity, target);
             // Reuse the screen if it is already open instead of stacking a copy.
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             activity.startActivity(intent);
         });
+    }
+
+    /** The Quick Actions feature a tab opens, or null for Home. */
+    private static HomeFeature featureFor(Tab tab) {
+        switch (tab) {
+            case PLAYERS:
+                return HomeFeature.FIND_PLAYERS;
+            case LFG:
+                return HomeFeature.LFG;
+            case MESSAGES:
+                return HomeFeature.MESSAGES;
+            case PROFILE:
+                return HomeFeature.PROFILE;
+            default:
+                return null;
+        }
     }
 }
