@@ -255,6 +255,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:id="@+id/textDisplayMode"
                         android:layout_marginTop="4dp"
                         android:text="Appearance and theme"
                         android:textSize="12sp"

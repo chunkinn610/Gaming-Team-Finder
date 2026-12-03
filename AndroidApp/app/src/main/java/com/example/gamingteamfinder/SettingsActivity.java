@@ -6,6 +6,9 @@ import com.example.gamingteamfinder.navigation.BottomNavBar;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
+import android.widget.TextView;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -13,6 +16,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.gamingteamfinder.messages.safety.BlockedPlayersActivity;
+import com.example.gamingteamfinder.settings.ThemeMode;
+import com.example.gamingteamfinder.settings.ThemeModeStore;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -70,6 +75,11 @@ public class SettingsActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Display: light, dark or follow the phone
+        TextView textDisplayMode = findViewById(R.id.textDisplayMode);
+        textDisplayMode.setText(ThemeModeStore.get(this).label);
+        findViewById(R.id.settingsDisplay).setOnClickListener(v -> showDisplayPicker());
+
         // Open the list of blocked players
         findViewById(R.id.settingsBlockedPlayers).setOnClickListener(v ->
                 startActivity(new Intent(
@@ -77,5 +87,21 @@ public class SettingsActivity extends AppCompatActivity {
                         BlockedPlayersActivity.class
                 ))
         );
+    }
+
+    private void showDisplayPicker() {
+        ThemeMode current = ThemeModeStore.get(this);
+        new AlertDialog.Builder(this)
+                .setTitle("Display")
+                .setSingleChoiceItems(ThemeMode.labels(), current.ordinal(), (dialog, which) -> {
+                    dialog.dismiss();
+                    ThemeMode chosen = ThemeMode.values()[which];
+                    if (chosen != current) {
+                        // Saving recreates open screens in the new theme.
+                        ThemeModeStore.set(this, chosen);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }
