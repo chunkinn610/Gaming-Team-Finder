@@ -44,19 +44,34 @@ public final class PlayerFilter {
 
     /** True when the player's profile fits every chosen filter. */
     public boolean matches(DocumentSnapshot player) {
+        return matches(
+                player.getString("game"),
+                player.getString("server"),
+                player.getString("region"),
+                player.getString("rank"),
+                player.getString("role")
+        );
+    }
+
+    /**
+     * Same check on plain profile values, so it can be unit tested
+     * without Firestore. Any value may be null.
+     */
+    public boolean matches(String playerGame, String playerServer, String playerRegion,
+                           String playerRank, String playerRole) {
         if (!game.isEmpty()) {
-            String value = GameOptions.match(player.getString("game"), GameOptions.GAMES);
+            String value = GameOptions.match(playerGame, GameOptions.GAMES);
             if (!game.equals(value)) return false;
         }
-        if (!server.isEmpty() && !server.equals(serverOf(player))) {
+        if (!server.isEmpty() && !server.equals(serverOf(playerServer, playerRegion))) {
             return false;
         }
         if (!rank.isEmpty()) {
-            String value = GameOptions.match(player.getString("rank"), GameOptions.allRanks());
+            String value = GameOptions.match(playerRank, GameOptions.allRanks());
             if (!rank.equals(value)) return false;
         }
         if (!role.isEmpty()) {
-            String value = GameOptions.match(player.getString("role"), GameOptions.allRoles());
+            String value = GameOptions.match(playerRole, GameOptions.allRoles());
             if (!role.equals(value)) return false;
         }
         return true;
@@ -74,13 +89,11 @@ public final class PlayerFilter {
         return servers;
     }
 
-    private static String serverOf(DocumentSnapshot player) {
-        String server = player.getString("server");
+    private static String serverOf(String server, String region) {
         if (server != null && !server.trim().isEmpty()) {
             return server.trim();
         }
         // Older profiles only saved the region label, e.g. "NA (ET)"
-        String region = player.getString("region");
         if (region == null || region.trim().isEmpty()) return "";
         return region.trim().split(" ")[0];
     }

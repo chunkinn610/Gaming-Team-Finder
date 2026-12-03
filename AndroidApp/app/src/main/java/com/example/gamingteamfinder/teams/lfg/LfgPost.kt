@@ -53,20 +53,36 @@ data class LfgPost(
         /** Wait after a post ends before a new one. Also checked by Firestore rules. */
         const val COOLDOWN_MINUTES = 15L
 
-        fun from(doc: DocumentSnapshot): LfgPost = LfgPost(
-            ownerId = doc.getString("ownerId") ?: doc.id,
-            displayName = doc.getString("displayName").orEmpty().ifBlank { "Player" },
-            game = doc.getString("game").orEmpty(),
-            gameMode = doc.getString("gameMode").orEmpty(),
-            rank = doc.getString("rank").orEmpty(),
-            role = doc.getString("role").orEmpty(),
-            playersNeeded = doc.getLong("playersNeeded") ?: 1L,
-            note = doc.getString("note").orEmpty(),
+        fun from(doc: DocumentSnapshot): LfgPost = fromFields(
+            id = doc.id,
+            text = { doc.getString(it) },
+            number = { doc.getLong(it) },
             // ESTIMATE: right after End Post the server time is still pending;
             // use the phone's estimate so the post shows as ended at once.
-            expiresAt = doc.getTimestamp("expiresAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE),
-            createdAt = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE),
-            status = doc.getString("status") ?: STATUS_ACTIVE
+            time = { doc.getTimestamp(it, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
+        )
+
+        /**
+         * Builds a post from field readers, filling in defaults for missing
+         * fields. Used by [from], and by unit tests without Firestore.
+         */
+        fun fromFields(
+            id: String,
+            text: (String) -> String?,
+            number: (String) -> Long?,
+            time: (String) -> Timestamp?
+        ): LfgPost = LfgPost(
+            ownerId = text("ownerId") ?: id,
+            displayName = text("displayName").orEmpty().ifBlank { "Player" },
+            game = text("game").orEmpty(),
+            gameMode = text("gameMode").orEmpty(),
+            rank = text("rank").orEmpty(),
+            role = text("role").orEmpty(),
+            playersNeeded = number("playersNeeded") ?: 1L,
+            note = text("note").orEmpty(),
+            expiresAt = time("expiresAt"),
+            createdAt = time("createdAt"),
+            status = text("status") ?: STATUS_ACTIVE
         )
     }
 }

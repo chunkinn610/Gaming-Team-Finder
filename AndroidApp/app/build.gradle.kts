@@ -96,8 +96,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.play.services.auth)
     testImplementation(libs.junit)
-    // Mocks Firestore documents in JVM unit tests (src/test)
-    testImplementation("org.mockito:mockito-core:5.14.2")
 
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
