@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import androidx.core.content.ContextCompat;
+
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -586,7 +588,7 @@ public class MessagesActivity extends AppCompatActivity {
         );
 
         avatar.setTextColor(
-                Color.parseColor("#30364F")
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text)
         );
 
         avatar.setBackgroundResource(
@@ -625,19 +627,19 @@ public class MessagesActivity extends AppCompatActivity {
         if (isOnline) {
 
             dotBackground.setColor(
-                    Color.parseColor("#3FAE64")
+                    ContextCompat.getColor(MessagesActivity.this, R.color.gtf_success)
             );
 
         } else {
 
             dotBackground.setColor(
-                    Color.parseColor("#9E9E9E")
+                    ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text_muted)
             );
         }
 
         dotBackground.setStroke(
                 dp(2),
-                Color.WHITE
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_surface)
         );
 
         statusDot.setBackground(
@@ -684,24 +686,20 @@ public class MessagesActivity extends AppCompatActivity {
                                     if (online) {
 
                                         liveDotBackground.setColor(
-                                                Color.parseColor(
-                                                        "#3FAE64"
-                                                )
+                                                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_success)
                                         );
 
                                     } else {
 
                                         liveDotBackground.setColor(
-                                                Color.parseColor(
-                                                        "#9E9E9E"
-                                                )
+                                                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text_muted)
                                         );
                                     }
 
 
                                     liveDotBackground.setStroke(
                                             dp(2),
-                                            Color.WHITE
+                                            ContextCompat.getColor(MessagesActivity.this, R.color.gtf_surface)
                                     );
 
 
@@ -746,7 +744,7 @@ public class MessagesActivity extends AppCompatActivity {
         );
 
         nameText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text)
         );
 
 
@@ -758,7 +756,7 @@ public class MessagesActivity extends AppCompatActivity {
         messageText.setTextSize(14);
 
         messageText.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text_muted)
         );
 
         messageText.setPadding(
@@ -776,7 +774,7 @@ public class MessagesActivity extends AppCompatActivity {
             );
 
             messageText.setTextColor(
-                    Color.parseColor("#222222")
+                    ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text)
             );
         }
 
@@ -804,7 +802,7 @@ public class MessagesActivity extends AppCompatActivity {
         timeText.setTextSize(12);
 
         timeText.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text_muted)
         );
 
         timeText.setGravity(
@@ -830,7 +828,7 @@ public class MessagesActivity extends AppCompatActivity {
             seenText.setTextSize(11);
 
             seenText.setTextColor(
-                    Color.parseColor("#6C4FB3")
+                    ContextCompat.getColor(MessagesActivity.this, R.color.gtf_primary)
             );
 
             seenText.setGravity(
@@ -916,7 +914,7 @@ public class MessagesActivity extends AppCompatActivity {
                     new GradientDrawable();
 
             badgeBackground.setColor(
-                    Color.parseColor("#6C4FB3")
+                    ContextCompat.getColor(MessagesActivity.this, R.color.gtf_primary)
             );
 
             badgeBackground.setCornerRadius(
@@ -982,7 +980,7 @@ public class MessagesActivity extends AppCompatActivity {
         emptyText.setTextSize(16);
 
         emptyText.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text_muted)
         );
 
         emptyText.setGravity(

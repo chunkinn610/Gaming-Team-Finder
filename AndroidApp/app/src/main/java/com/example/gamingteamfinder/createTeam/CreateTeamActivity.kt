@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.createTeam
 
+import androidx.core.content.ContextCompat
+
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -243,7 +245,7 @@ class CreateTeamActivity : AppCompatActivity() {
 
             // Return to original gray color
             button.setBackgroundColor(
-                Color.parseColor("#E0E0E0")
+                ContextCompat.getColor(this@CreateTeamActivity, R.color.gtf_surface_alt)
             )
 
             return
@@ -267,7 +269,7 @@ class CreateTeamActivity : AppCompatActivity() {
 
         // Change background to purple
         button.setBackgroundColor(
-            Color.parseColor("#6C4FB3")
+            ContextCompat.getColor(this@CreateTeamActivity, R.color.gtf_primary)
         )
     }
 
@@ -278,7 +280,7 @@ class CreateTeamActivity : AppCompatActivity() {
             button.isSelected = false
 
             button.setBackgroundColor(
-                Color.parseColor("#E0E0E0")
+                ContextCompat.getColor(this@CreateTeamActivity, R.color.gtf_surface_alt)
             )
         }
 

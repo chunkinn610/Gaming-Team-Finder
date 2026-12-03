@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="@color/gtf_surface"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:text="Find players to queue with right now."
-        android:textColor="#666666"
+        android:textColor="@color/gtf_text_muted"
         android:textSize="14sp" />
 
     <LinearLayout
@@ -44,7 +44,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"
             android:text="Lasts 2 hours"
-            android:textColor="#4A3290"
+            android:textColor="@color/gtf_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -57,7 +57,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"
             android:text="15 min wait to post again"
-            android:textColor="#4A3290"
+            android:textColor="@color/gtf_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -67,9 +67,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:backgroundTint="#6C4FB3"
+        android:backgroundTint="@color/gtf_primary"
         android:text="Create LFG Post"
-        android:textColor="#FFFFFF" />
+        android:textColor="@color/gtf_on_primary" />
 
     <RadioGroup
         android:id="@+id/radioGroupLfgFilter"
@@ -104,7 +104,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:gravity="center"
-        android:textColor="#777777"
+        android:textColor="@color/gtf_text_muted"
         android:textSize="15sp"
         android:visibility="gone" />
 

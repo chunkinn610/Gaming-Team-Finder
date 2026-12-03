@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import androidx.core.content.ContextCompat;
+
 import com.example.gamingteamfinder.profile.ProfileText;
 import com.example.gamingteamfinder.search.PlayerFilter;
 import com.example.gamingteamfinder.search.PlayerFilterDialog;
@@ -173,12 +175,12 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
     private void showTab(boolean teams) {
         showingTeams = teams;
-        int selected = Color.parseColor("#6C4FB3");
-        int inactive = Color.parseColor("#D5D5D5");
+        int selected = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary);
+        int inactive = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface_alt);
         tabPlayersView.setBackgroundColor(teams ? inactive : selected);
         tabTeamsView.setBackgroundColor(teams ? selected : inactive);
-        tabPlayersView.setTextColor(teams ? Color.parseColor("#333333") : Color.WHITE);
-        tabTeamsView.setTextColor(teams ? Color.WHITE : Color.parseColor("#333333"));
+        tabPlayersView.setTextColor(teams ? ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text) : Color.WHITE);
+        tabTeamsView.setTextColor(teams ? Color.WHITE : ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
         playersScroll.setVisibility(teams ? View.GONE : View.VISIBLE);
         teamsScroll.setVisibility(teams ? View.VISIBLE : View.GONE);
         if (teams) loadTeams();
@@ -248,7 +250,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(10), dp(12), dp(10), dp(12));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.parseColor("#D9D9D9"));
+        background.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
         background.setCornerRadius(dp(8));
         card.setBackground(background);
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);
@@ -311,7 +313,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         join.setTextSize(12);
         join.setPadding(0, 0, 0, 0);
         join.setTextColor(Color.WHITE);
-        join.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#6C4FB3")));
+        join.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)));
         actions.addView(join);
         TeamJoinButton.bind(join, teamId, ownerId, (List<?>) team.get("memberIds"),
                 members, maxMembers, "Join");
@@ -322,7 +324,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         view.setTextSize(12);
         view.setPadding(0, 0, 0, 0);
         view.setTextColor(Color.WHITE);
-        view.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#6C4FB3")));
+        view.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)));
         view.setOnClickListener(v -> {
             Intent intent = new Intent(this, TeamDetailsActivity.class);
             intent.putExtra("TEAM_ID", teamId);
@@ -336,7 +338,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
     private void addTeamText(LinearLayout parent, String value, boolean heading) {
         TextView text = new TextView(this);
         text.setText(value);
-        text.setTextColor(Color.parseColor("#222222"));
+        text.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
         text.setTextSize(heading ? 16 : 13);
         if (heading) text.setTypeface(null, Typeface.BOLD);
         parent.addView(text);
@@ -498,7 +500,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         );
 
         GradientDrawable cardBackground = new GradientDrawable();
-        cardBackground.setColor(Color.parseColor("#D9D9D9"));
+        cardBackground.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
         cardBackground.setCornerRadius(dp(16));
 
         card.setBackground(cardBackground);
@@ -551,7 +553,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
                 new GradientDrawable();
 
         avatarBackground.setShape(GradientDrawable.OVAL);
-        avatarBackground.setColor(Color.WHITE);
+        avatarBackground.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
 
         avatar.setBackground(avatarBackground);
 
@@ -562,7 +564,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         nameText.setText(displayName);
         nameText.setTextSize(20);
         nameText.setTypeface(null, Typeface.BOLD);
-        nameText.setTextColor(Color.parseColor("#222222"));
+        nameText.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
 
         topRow.addView(nameText);
 
@@ -608,7 +610,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         gameLabel.setText("Currently playing");
         gameLabel.setTextSize(13);
         gameLabel.setTextColor(
-                Color.parseColor("#555555")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
         );
 
         TextView gameText =
@@ -622,7 +624,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         );
 
         gameText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
         );
 
         gameSection.addView(gameLabel);
@@ -655,7 +657,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         rankLabel.setText("Rank / Role");
         rankLabel.setTextSize(13);
         rankLabel.setTextColor(
-                Color.parseColor("#555555")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
         );
 
         TextView rankText =
@@ -672,7 +674,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         );
 
         rankText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
         );
 
         rankSection.addView(rankLabel);
@@ -702,7 +704,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
         playStyleLabel.setTextSize(13);
         playStyleLabel.setTextColor(
-                Color.parseColor("#555555")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
         );
 
         card.addView(playStyleLabel);
@@ -714,7 +716,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         playStyleText.setText(availability);
         playStyleText.setTextSize(15);
         playStyleText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
         );
 
         playStyleText.setPadding(
@@ -746,7 +748,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
         viewPlayerButton.setBackgroundTintList(
                 ColorStateList.valueOf(
-                        Color.parseColor("#6C4FB3")
+                        ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)
                 )
         );
 

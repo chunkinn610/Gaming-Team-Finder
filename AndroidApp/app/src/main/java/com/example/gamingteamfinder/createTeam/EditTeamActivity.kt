@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.createTeam
 
+import androidx.core.content.ContextCompat
+
 import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.graphics.Color
@@ -67,7 +69,7 @@ class EditTeamActivity : AppCompatActivity() {
     private fun clearRanks() {
         selectedRanks.forEach {
             it.isSelected = false
-            it.setBackgroundColor(Color.parseColor("#E0E0E0"))
+            it.setBackgroundColor(ContextCompat.getColor(this@EditTeamActivity, R.color.gtf_surface_alt))
         }
         selectedRanks.clear()
     }
@@ -76,7 +78,7 @@ class EditTeamActivity : AppCompatActivity() {
         if (selectedRanks.contains(view)) {
             selectedRanks.remove(view)
             view.isSelected = false
-            view.setBackgroundColor(Color.parseColor("#E0E0E0"))
+            view.setBackgroundColor(ContextCompat.getColor(this@EditTeamActivity, R.color.gtf_surface_alt))
         } else {
             if (selectedRanks.size >= 2) {
                 Toast.makeText(this, "Select only 2 ranks", Toast.LENGTH_SHORT).show()
@@ -84,7 +86,7 @@ class EditTeamActivity : AppCompatActivity() {
             }
             selectedRanks.add(view)
             view.isSelected = true
-            view.setBackgroundColor(Color.parseColor("#6C4FB3"))
+            view.setBackgroundColor(ContextCompat.getColor(this@EditTeamActivity, R.color.gtf_primary))
         }
     }
 

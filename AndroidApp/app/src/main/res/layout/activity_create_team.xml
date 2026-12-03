@@ -19,8 +19,8 @@
             android:textAllCaps="false"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:backgroundTint="#6C4FB3"
-            android:textColor="#FFFFFF"
+            android:backgroundTint="@color/gtf_primary"
+            android:textColor="@color/gtf_on_primary"
             android:layout_gravity="start"
             android:layout_marginBottom="16dp" />
 
@@ -153,7 +153,7 @@
                     android:tag="Iron"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -161,7 +161,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Iron"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -180,7 +180,7 @@
                     android:tag="Bronze"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -188,7 +188,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Bronze"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -207,7 +207,7 @@
                     android:tag="Silver"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -215,7 +215,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Silver"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -234,7 +234,7 @@
                     android:tag="Gold"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -242,7 +242,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Gold"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -261,7 +261,7 @@
                     android:tag="Platinum"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -269,7 +269,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Platinum"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -288,7 +288,7 @@
                     android:tag="Emerald"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -296,7 +296,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Emerald"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -315,7 +315,7 @@
                     android:tag="Diamond"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -323,7 +323,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Diamond"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -342,7 +342,7 @@
                     android:tag="Master"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -350,7 +350,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Master"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -369,7 +369,7 @@
                     android:tag="Grandmaster"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -377,7 +377,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Grandmaster"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -396,7 +396,7 @@
                     android:tag="Challenger"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -404,7 +404,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Challenger"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -439,7 +439,7 @@
                     android:tag="Iron"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -447,7 +447,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Iron"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -466,7 +466,7 @@
                     android:tag="Bronze"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -474,7 +474,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Bronze"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -493,7 +493,7 @@
                     android:tag="Silver"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -501,7 +501,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Silver"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -520,7 +520,7 @@
                     android:tag="Gold"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -528,7 +528,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Gold"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -547,7 +547,7 @@
                     android:tag="Platinum"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -555,7 +555,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Platinum"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -574,7 +574,7 @@
                     android:tag="Diamond"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -582,7 +582,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Diamond"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -601,7 +601,7 @@
                     android:tag="Ascendant"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -609,7 +609,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Ascendant"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -628,7 +628,7 @@
                     android:tag="Immortal"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -636,7 +636,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Immortal"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -655,7 +655,7 @@
                     android:tag="Radiant"
                     android:scaleType="fitCenter"
                     android:padding="8dp"
-                    android:background="#E0E0E0" />
+                    android:background="@color/gtf_surface_alt" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -663,7 +663,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginBottom="6dp"
                     android:text="Radiant"
-                    android:textColor="#444444"
+                    android:textColor="@color/gtf_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 

@@ -1,5 +1,8 @@
 package com.example.gamingteamfinder.messages.safety;
 
+import androidx.core.content.ContextCompat;
+import com.example.gamingteamfinder.R;
+
 import android.app.Activity;
 import android.graphics.Color;
 import android.text.InputFilter;
@@ -47,7 +50,7 @@ public final class ReportPlayerDialog {
         TextView hint = new TextView(activity);
         hint.setText("Why are you reporting " + name + "?");
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        hint.setTextColor(Color.parseColor("#555555"));
+        hint.setTextColor(ContextCompat.getColor(activity, R.color.gtf_text_muted));
         content.addView(hint);
 
         RadioGroup reasons = new RadioGroup(activity);

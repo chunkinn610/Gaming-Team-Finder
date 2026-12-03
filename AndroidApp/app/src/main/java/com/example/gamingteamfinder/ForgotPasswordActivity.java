@@ -1,6 +1,8 @@
 
 package com.example.gamingteamfinder;
 
+import androidx.core.content.ContextCompat;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
@@ -286,7 +288,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             // Grey button
             buttonSendOtp.setBackgroundTintList(
                     ColorStateList.valueOf(
-                            Color.parseColor("#A7AAB5")
+                            ContextCompat.getColor(ForgotPasswordActivity.this, R.color.gtf_text_muted)
                     )
             );
 
@@ -317,7 +319,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
         buttonSendOtp.setBackgroundTintList(
                 ColorStateList.valueOf(
-                        Color.parseColor("#006B68")
+                        ContextCompat.getColor(ForgotPasswordActivity.this, R.color.gtf_primary)
                 )
         );
     }
