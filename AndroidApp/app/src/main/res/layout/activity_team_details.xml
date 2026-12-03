@@ -1,39 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fillViewport="true" android:background="#F5F3FA">
+    android:fillViewport="true" android:background="@color/gtf_bg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp">
         <Button android:id="@+id/buttonBack" android:layout_width="wrap_content"
             android:layout_height="48dp" android:text="← Back" android:textAllCaps="false"
-            android:backgroundTint="#6C4FB3" android:textColor="#FFFFFF" />
+            android:backgroundTint="@color/gtf_primary" android:textColor="@color/gtf_on_primary" />
         <ImageView android:id="@+id/imageTeamLogo" android:layout_width="110dp"
             android:layout_height="110dp" android:layout_gravity="center_horizontal"
             android:layout_marginTop="18dp" android:scaleType="fitCenter"
             android:contentDescription="Team logo" android:src="@android:drawable/ic_menu_gallery" />
         <TextView android:id="@+id/textTeamName" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="10dp"
-            android:text="Team Name" android:gravity="center" android:textColor="#242033"
+            android:text="Team Name" android:gravity="center" android:textColor="@color/gtf_text"
             android:textStyle="bold" android:textSize="28sp" />
         <TextView android:id="@+id/textMemberCount" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:gravity="center" android:text="1/5 Members" android:textColor="#625875"
+            android:gravity="center" android:text="1/5 Members" android:textColor="@color/gtf_text_muted"
             android:textSize="15sp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:orientation="vertical" android:padding="16dp"
             android:background="@drawable/bg_team_detail_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Game" android:textColor="#6C4FB3" android:textStyle="bold"
+                android:text="Game" android:textColor="@color/gtf_primary" android:textStyle="bold"
                 android:textSize="17sp" android:layout_marginBottom="8dp" />
             <TextView android:id="@+id/textGame" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="Game" android:textColor="#242033"
+                android:layout_height="wrap_content" android:text="Game" android:textColor="@color/gtf_text"
                 android:textSize="16sp" android:layout_marginTop="0dp" android:paddingTop="3dp"
                 android:paddingBottom="6dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Rank range" android:textColor="#6C4FB3" android:textStyle="bold"
+                android:text="Rank range" android:textColor="@color/gtf_primary" android:textStyle="bold"
                 android:textSize="17sp" android:layout_marginBottom="8dp" />
             <TextView android:id="@+id/textRanks" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="Any rank" android:textColor="#242033"
+                android:layout_height="wrap_content" android:text="Any rank" android:textColor="@color/gtf_text"
                 android:textSize="16sp" android:layout_marginTop="0dp" android:paddingTop="3dp"
                 android:paddingBottom="6dp" />
         </LinearLayout>
@@ -41,10 +41,10 @@
             android:layout_marginTop="16dp" android:orientation="vertical" android:padding="16dp"
             android:background="@drawable/bg_team_detail_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Play schedule · Your local time" android:textColor="#6C4FB3" android:textStyle="bold"
+                android:text="Play schedule · Your local time" android:textColor="@color/gtf_primary" android:textStyle="bold"
                 android:textSize="17sp" android:layout_marginBottom="8dp" />
             <TextView android:id="@+id/textPlayTime" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="Loading schedule…" android:textColor="#242033"
+                android:layout_height="wrap_content" android:text="Loading schedule…" android:textColor="@color/gtf_text"
                 android:textSize="16sp" android:layout_marginTop="0dp" android:paddingTop="3dp"
                 android:paddingBottom="6dp" />
         </LinearLayout>
@@ -52,17 +52,17 @@
             android:layout_marginTop="16dp" android:orientation="vertical" android:padding="16dp"
             android:background="@drawable/bg_team_detail_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="About the team" android:textColor="#6C4FB3" android:textStyle="bold"
+                android:text="About the team" android:textColor="@color/gtf_primary" android:textStyle="bold"
                 android:textSize="17sp" android:layout_marginBottom="8dp" />
             <TextView android:id="@+id/textAbout" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="No description provided" android:textColor="#242033"
+                android:layout_height="wrap_content" android:text="No description provided" android:textColor="@color/gtf_text"
                 android:textSize="16sp" android:layout_marginTop="0dp" android:paddingTop="3dp"
                 android:paddingBottom="6dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Requirements" android:textColor="#6C4FB3" android:textStyle="bold"
+                android:text="Requirements" android:textColor="@color/gtf_primary" android:textStyle="bold"
                 android:textSize="17sp" android:layout_marginBottom="8dp" />
             <TextView android:id="@+id/textRequirements" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="No additional requirements" android:textColor="#242033"
+                android:layout_height="wrap_content" android:text="No additional requirements" android:textColor="@color/gtf_text"
                 android:textSize="16sp" android:layout_marginTop="0dp" android:paddingTop="3dp"
                 android:paddingBottom="6dp" />
         </LinearLayout>
@@ -70,18 +70,26 @@
             android:layout_marginTop="16dp" android:orientation="vertical" android:padding="16dp"
             android:background="@drawable/bg_team_detail_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="Current members" android:textColor="#6C4FB3" android:textStyle="bold"
+                android:text="Current members" android:textColor="@color/gtf_primary" android:textStyle="bold"
                 android:textSize="17sp" android:layout_marginBottom="8dp" />
             <LinearLayout android:id="@+id/layoutMembers" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical" />
         </LinearLayout>
         <Button android:id="@+id/buttonEditTeam" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="20dp"
-            android:text="Edit Team" android:backgroundTint="#6C4FB3"
-            android:textColor="#FFFFFF" android:visibility="gone" />
+            android:text="Edit Team" android:backgroundTint="@color/gtf_primary"
+            android:textColor="@color/gtf_on_primary" android:visibility="gone" />
         <Button android:id="@+id/buttonRequestJoin" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="16dp"
-            android:text="Request Join Team" android:backgroundTint="#6C4FB3"
-            android:textColor="#FFFFFF" />
+            android:text="Request Join Team" android:backgroundTint="@color/gtf_primary"
+            android:textColor="@color/gtf_on_primary" />
+        <Button android:id="@+id/buttonLeaveTeam" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Leave Team" android:backgroundTint="@color/gtf_danger"
+            android:textColor="@color/gtf_on_primary" android:visibility="gone" />
+        <Button android:id="@+id/buttonDeleteTeam" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Delete Team" android:backgroundTint="@color/gtf_danger"
+            android:textColor="@color/gtf_on_primary" android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

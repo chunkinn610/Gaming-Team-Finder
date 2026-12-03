@@ -19,8 +19,8 @@
             android:textAllCaps="false"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:backgroundTint="#6C4FB3"
-            android:textColor="#FFFFFF"
+            android:backgroundTint="@color/gtf_primary"
+            android:textColor="@color/gtf_on_primary"
             android:layout_gravity="start"
             android:layout_marginBottom="16dp" />
 
@@ -138,115 +138,275 @@
             android:layout_marginBottom="20dp">
 
 
-            <ImageButton
-                android:id="@+id/rankIron"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_iron"
-                android:contentDescription="Iron Rank"
-                android:tag="Iron"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <ImageButton
-                android:id="@+id/rankBronze"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_bronze"
-                android:contentDescription="Bronze Rank"
-                android:tag="Bronze"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <ImageButton
+                    android:id="@+id/rankIron"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_iron"
+                    android:contentDescription="Iron Rank"
+                    android:tag="Iron"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
 
-            <ImageButton
-                android:id="@+id/rankSilver"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_silver"
-                android:contentDescription="Silver Rank"
-                android:tag="Silver"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Iron"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/rankGold"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_gold"
-                android:contentDescription="Gold Rank"
-                android:tag="Gold"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <ImageButton
-                android:id="@+id/rankPlatinum"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_platinum"
-                android:contentDescription="Platinum Rank"
-                android:tag="Platinum"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <ImageButton
+                    android:id="@+id/rankBronze"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_bronze"
+                    android:contentDescription="Bronze Rank"
+                    android:tag="Bronze"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
 
-            <ImageButton
-                android:id="@+id/rankEmerald"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_emerald"
-                android:contentDescription="Emerald Rank"
-                android:tag="Emerald"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Bronze"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/rankDiamond"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_diamond"
-                android:contentDescription="Diamond Rank"
-                android:tag="Diamond"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <ImageButton
-                android:id="@+id/rankMaster"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_master"
-                android:contentDescription="Master Rank"
-                android:tag="Master"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <ImageButton
+                    android:id="@+id/rankSilver"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_silver"
+                    android:contentDescription="Silver Rank"
+                    android:tag="Silver"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
 
-            <ImageButton
-                android:id="@+id/rankGrandmaster"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_grandmaster"
-                android:contentDescription="Grandmaster Rank"
-                android:tag="Grandmaster"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Silver"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/rankChallenger"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/lol_challenger"
-                android:contentDescription="Challenger Rank"
-                android:tag="Challenger"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankGold"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_gold"
+                    android:contentDescription="Gold Rank"
+                    android:tag="Gold"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Gold"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankPlatinum"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_platinum"
+                    android:contentDescription="Platinum Rank"
+                    android:tag="Platinum"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Platinum"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankEmerald"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_emerald"
+                    android:contentDescription="Emerald Rank"
+                    android:tag="Emerald"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Emerald"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankDiamond"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_diamond"
+                    android:contentDescription="Diamond Rank"
+                    android:tag="Diamond"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Diamond"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankMaster"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_master"
+                    android:contentDescription="Master Rank"
+                    android:tag="Master"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Master"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankGrandmaster"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_grandmaster"
+                    android:contentDescription="Grandmaster Rank"
+                    android:tag="Grandmaster"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Grandmaster"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/rankChallenger"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/lol_challenger"
+                    android:contentDescription="Challenger Rank"
+                    android:tag="Challenger"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Challenger"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
         </GridLayout>
 
@@ -264,104 +424,248 @@
             android:visibility="gone"
             android:layout_marginBottom="20dp">
 
-            <ImageButton
-                android:id="@+id/valIron"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_iron"
-                android:contentDescription="Iron Rank"
-                android:tag="Iron"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <ImageButton
-                android:id="@+id/valBronze"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_bronze"
-                android:contentDescription="Bronze Rank"
-                android:tag="Bronze"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <ImageButton
+                    android:id="@+id/valIron"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_iron"
+                    android:contentDescription="Iron Rank"
+                    android:tag="Iron"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
 
-            <ImageButton
-                android:id="@+id/valSilver"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_silver"
-                android:contentDescription="Silver Rank"
-                android:tag="Silver"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Iron"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/valGold"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_gold"
-                android:contentDescription="Gold Rank"
-                android:tag="Gold"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <ImageButton
-                android:id="@+id/valPlatinum"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_platinum"
-                android:contentDescription="Platinum Rank"
-                android:tag="Platinum"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <ImageButton
+                    android:id="@+id/valBronze"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_bronze"
+                    android:contentDescription="Bronze Rank"
+                    android:tag="Bronze"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
 
-            <ImageButton
-                android:id="@+id/valDiamond"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_diamond"
-                android:contentDescription="Diamond Rank"
-                android:tag="Diamond"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Bronze"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/valAscendant"
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_ascendant"
-                android:contentDescription="Ascendant Rank"
-                android:tag="Ascendant"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-            <ImageButton
-                android:id="@+id/valImmortal"
-                android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_immortal"
-                android:contentDescription="Immortal Rank"
-                android:tag="Immortal"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                <ImageButton
+                    android:id="@+id/valSilver"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_silver"
+                    android:contentDescription="Silver Rank"
+                    android:tag="Silver"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
 
-            <ImageButton
-                android:id="@+id/valRadiant"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Silver"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="100dp"
-                android:layout_height="80dp"
-                android:src="@drawable/val_radiant"
-                android:contentDescription="Radiant Rank"
-                android:tag="Radiant"
-                android:scaleType="fitCenter"
-                android:padding="8dp"
-                android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/valGold"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_gold"
+                    android:contentDescription="Gold Rank"
+                    android:tag="Gold"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Gold"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/valPlatinum"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_platinum"
+                    android:contentDescription="Platinum Rank"
+                    android:tag="Platinum"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Platinum"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/valDiamond"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_diamond"
+                    android:contentDescription="Diamond Rank"
+                    android:tag="Diamond"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Diamond"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/valAscendant"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_ascendant"
+                    android:contentDescription="Ascendant Rank"
+                    android:tag="Ascendant"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Ascendant"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/valImmortal"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_immortal"
+                    android:contentDescription="Immortal Rank"
+                    android:tag="Immortal"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Immortal"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageButton
+                    android:id="@+id/valRadiant"
+                    android:layout_width="100dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/val_radiant"
+                    android:contentDescription="Radiant Rank"
+                    android:tag="Radiant"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"
+                    android:background="@color/gtf_surface_alt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Radiant"
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
         </GridLayout>
 

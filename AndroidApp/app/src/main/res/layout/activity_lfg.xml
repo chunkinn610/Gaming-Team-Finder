@@ -2,42 +2,121 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/gtf_surface"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="20dp">
 
     <Button
         android:id="@+id/buttonBack"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="← Back"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="12dp"
+        android:text="← Back" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Browse LFG"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp" />
+        android:text="Looking for Group"
+        android:textSize="26sp"
+        android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Looking for a group?"
-        android:textSize="18sp"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="8dp"
+        android:text="Find players to queue with right now."
+        android:textColor="@color/gtf_text_muted"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/lfg_chip_background"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:text="Lasts 2 hours"
+            android:textColor="@color/gtf_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/lfg_chip_background"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:text="15 min wait to post again"
+            android:textColor="@color/gtf_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/buttonCreateLfg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:backgroundTint="@color/gtf_primary"
         android:text="Create LFG Post"
-        android:layout_marginBottom="16dp" />
+        android:textColor="@color/gtf_on_primary" />
 
-    <Button
-        android:id="@+id/buttonViewLfgPosts"
+    <RadioGroup
+        android:id="@+id/radioGroupLfgFilter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="View LFG Posts" />
+        android:layout_marginBottom="8dp"
+        android:checkedButton="@+id/radioLfgFilterAll"
+        android:orientation="horizontal">
 
+        <RadioButton
+            android:id="@+id/radioLfgFilterAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="All" />
+
+        <RadioButton
+            android:id="@+id/radioLfgFilterLeague"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="League of Legends" />
+
+        <RadioButton
+            android:id="@+id/radioLfgFilterValorant"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Valorant" />
+    </RadioGroup>
+
+    <TextView
+        android:id="@+id/textLfgEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textColor="@color/gtf_text_muted"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/layoutLfgPosts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
 </LinearLayout>

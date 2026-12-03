@@ -7,13 +7,29 @@ import android.graphics.drawable.GradientDrawable;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
+import androidx.core.content.ContextCompat;
+
+import com.example.gamingteamfinder.R;
+
 /** Shared look for the notification cards. */
 final class NotificationCardStyle {
 
-    static final int CARD_COLOR = Color.parseColor("#D9D9D9");
-    static final int TITLE_COLOR = Color.parseColor("#222222");
-    static final int SUBTITLE_COLOR = Color.parseColor("#555555");
-    static final int ACCENT_COLOR = Color.parseColor("#6C4FB3");
+    // Colors come from the app palette so they follow light and dark mode.
+    static int cardColor(Context context) {
+        return ContextCompat.getColor(context, R.color.gtf_surface);
+    }
+
+    static int titleColor(Context context) {
+        return ContextCompat.getColor(context, R.color.gtf_text);
+    }
+
+    static int subtitleColor(Context context) {
+        return ContextCompat.getColor(context, R.color.gtf_text_muted);
+    }
+
+    static int accentColor(Context context) {
+        return ContextCompat.getColor(context, R.color.gtf_primary);
+    }
 
     private NotificationCardStyle() {
     }
@@ -30,7 +46,7 @@ final class NotificationCardStyle {
         card.setPadding(padding, padding, padding, padding);
 
         GradientDrawable background = new GradientDrawable();
-        background.setColor(CARD_COLOR);
+        background.setColor(cardColor(context));
         background.setCornerRadius(dp(context, 16));
         card.setBackground(background);
 
@@ -64,7 +80,7 @@ final class NotificationCardStyle {
 
         if (primary) {
             button.setTextColor(Color.WHITE);
-            button.setBackgroundTintList(ColorStateList.valueOf(ACCENT_COLOR));
+            button.setBackgroundTintList(ColorStateList.valueOf(accentColor(context)));
         }
 
         LinearLayout.LayoutParams params =

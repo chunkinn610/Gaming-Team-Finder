@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF1FA">
+    android:background="@color/gtf_bg">
 
     <!-- HEADER -->
     <LinearLayout
@@ -16,7 +16,7 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="24dp"
-        android:background="#EEF1FA">
+        android:background="@color/gtf_bg">
 
         <Button
             android:id="@+id/buttonBack"
@@ -26,8 +26,8 @@
             android:textSize="15sp"
             android:textStyle="bold"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#6C4FB3" />
+            android:textColor="@color/gtf_on_primary"
+            android:backgroundTint="@color/gtf_primary" />
 
         <TextView
             android:id="@+id/textFriendAvatar"
@@ -38,7 +38,7 @@
             android:text="G"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#30364F"
+            android:textColor="@color/gtf_text"
             android:background="@drawable/friend_avatar_background" />
 
         <LinearLayout
@@ -55,7 +55,7 @@
                 android:text="Gabriel"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#222222" />
+                android:textColor="@color/gtf_text" />
 
             <TextView
                 android:id="@+id/textFriendStatus"
@@ -64,9 +64,24 @@
                 android:layout_marginTop="2dp"
                 android:text="● Offline"
                 android:textSize="12sp"
-                android:textColor="#9E9E9E" />
+                android:textColor="@color/gtf_text_muted" />
 
         </LinearLayout>
+
+        <!-- Menu: view profile, block, report -->
+        <TextView
+            android:id="@+id/buttonConversationMenu"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="⋮"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="@color/gtf_text"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="More options" />
 
     </LinearLayout>
 
@@ -96,7 +111,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:text="Start a conversation"
-                android:textColor="#888888"
+                android:textColor="@color/gtf_text_muted"
                 android:textSize="14sp"
                 android:layout_marginTop="24dp" />
 
@@ -113,7 +128,7 @@
         android:gravity="center_vertical"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:background="#D9E1F2">
+        android:background="@color/gtf_surface_alt">
 
         <EditText
             android:id="@+id/editMessage"
@@ -125,6 +140,7 @@
             android:paddingEnd="16dp"
             android:textSize="15sp"
             android:singleLine="true"
+            android:maxLength="1000"
             android:background="@android:drawable/edit_text" />
 
         <Button
@@ -135,8 +151,8 @@
             android:text="Send"
             android:textAllCaps="false"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#6C4FB3" />
+            android:textColor="@color/gtf_on_primary"
+            android:backgroundTint="@color/gtf_primary" />
 
     </LinearLayout>
 

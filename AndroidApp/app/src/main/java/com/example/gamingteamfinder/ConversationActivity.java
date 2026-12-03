@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import androidx.core.content.ContextCompat;
+
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -12,6 +14,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.content.Intent;
+import android.widget.PopupMenu;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,6 +26,14 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.ListenerRegistration;
+
+import com.example.gamingteamfinder.messages.ChatDayId;
+import com.example.gamingteamfinder.messages.ChatErrors;
+import com.example.gamingteamfinder.messages.safety.BlockRepository;
+import com.example.gamingteamfinder.messages.safety.BlockStatus;
+import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
+import com.example.gamingteamfinder.messages.safety.ReportPlayerDialog;
+import com.example.gamingteamfinder.messages.safety.ReportRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -46,6 +57,7 @@ public class ConversationActivity extends AppCompatActivity {
     private TextView textStartConversation;
 
     private EditText editMessage;
+    private Button buttonSend;
     private LinearLayout conversationContainer;
     private ScrollView messagesScrollView;
 
@@ -69,7 +81,7 @@ public class ConversationActivity extends AppCompatActivity {
         Button buttonBack =
                 findViewById(R.id.buttonBack);
 
-        Button buttonSend =
+        buttonSend =
                 findViewById(R.id.buttonSend);
 
         editMessage =
@@ -133,7 +145,11 @@ public class ConversationActivity extends AppCompatActivity {
                 && !friendUid.isEmpty()) {
 
             prepareConversation();
+            checkBlockStatus();
         }
+
+        findViewById(R.id.buttonConversationMenu)
+                .setOnClickListener(this::showConversationMenu);
 
 
         buttonSend.setOnClickListener(v ->
@@ -141,6 +157,98 @@ public class ConversationActivity extends AppCompatActivity {
         );
     }
 
+
+    // Header menu: view the player's profile, block or report them
+    private void showConversationMenu(View anchor) {
+
+        if (friendUid == null || friendUid.isEmpty()) {
+            return;
+        }
+
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(0, 1, 0, "View profile");
+        menu.getMenu().add(0, 2, 1, "Block player");
+        menu.getMenu().add(0, 3, 2, "Report player");
+
+        menu.setOnMenuItemClickListener(item -> {
+
+            if (item.getItemId() == 1) {
+
+                Intent intent = new Intent(this, PlayerDetailActivity.class);
+                intent.putExtra("PLAYER_UID", friendUid);
+                startActivity(intent);
+                return true;
+            }
+
+            if (item.getItemId() == 2) {
+
+                PlayerSafetyDialogs.confirmBlock(
+                        this,
+                        friendUid,
+                        friendName,
+                        this::goBackToMessages
+                );
+                return true;
+            }
+
+            if (item.getItemId() == 3) {
+
+                ReportPlayerDialog.show(
+                        this,
+                        friendUid,
+                        friendName,
+                        ReportRepository.SOURCE_CONVERSATION
+                );
+                return true;
+            }
+
+            return false;
+        });
+
+        menu.show();
+    }
+
+    private void goBackToMessages() {
+
+        Intent intent = new Intent(this, MessagesActivity.class);
+        intent.addFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+        startActivity(intent);
+        finish();
+    }
+
+    // Blocked players cannot message each other: turn off the input box
+    private void checkBlockStatus() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            return;
+        }
+
+        BlockRepository.checkStatus(
+                db,
+                currentUser.getUid(),
+                friendUid,
+                status -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    if (status == BlockStatus.BLOCKED_BY_ME
+                            || status == BlockStatus.BLOCKED_ME) {
+
+                        editMessage.setEnabled(false);
+                        buttonSend.setEnabled(false);
+                        buttonSend.setAlpha(0.5f);
+                        editMessage.setHint("You can't message this player.");
+                    }
+                }
+        );
+    }
 
     private void prepareConversation() {
 
@@ -286,13 +394,7 @@ public class ConversationActivity extends AppCompatActivity {
 
 
         // Current day ID
-        String dayId =
-                new SimpleDateFormat(
-                        "yyyy-MM-dd",
-                        Locale.getDefault()
-                ).format(
-                        Calendar.getInstance().getTime()
-                );
+        String dayId = ChatDayId.today();
 
 
         db.collection("users")
@@ -523,7 +625,7 @@ public class ConversationActivity extends AppCompatActivity {
 
                                             Toast.makeText(
                                                     ConversationActivity.this,
-                                                    "Failed to send message: " + e.getMessage(),
+                                                    ChatErrors.sendFailure(e),
                                                     Toast.LENGTH_LONG
                                             ).show();
 
@@ -534,8 +636,8 @@ public class ConversationActivity extends AppCompatActivity {
 
                                 Toast.makeText(
                                         ConversationActivity.this,
-                                        "Failed to create conversation.",
-                                        Toast.LENGTH_SHORT
+                                        ChatErrors.sendFailure(e),
+                                        Toast.LENGTH_LONG
                                 ).show();
 
                             });
@@ -857,7 +959,7 @@ public class ConversationActivity extends AppCompatActivity {
         if (isMine) {
 
             background.setColor(
-                    Color.parseColor("#6C4FB3")
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_primary)
             );
 
             bubble.setTextColor(
@@ -867,11 +969,11 @@ public class ConversationActivity extends AppCompatActivity {
         } else {
 
             background.setColor(
-                    Color.WHITE
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_surface)
             );
 
             bubble.setTextColor(
-                    Color.parseColor("#222222")
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text)
             );
         }
 
@@ -889,7 +991,7 @@ public class ConversationActivity extends AppCompatActivity {
         timeText.setTextSize(11);
 
         timeText.setTextColor(
-                Color.parseColor("#888888")
+                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text_muted)
         );
 
         timeText.setPadding(
@@ -1014,7 +1116,7 @@ public class ConversationActivity extends AppCompatActivity {
         dateText.setTextSize(12);
 
         dateText.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text_muted)
         );
 
         dateText.setGravity(
@@ -1251,7 +1353,7 @@ public class ConversationActivity extends AppCompatActivity {
         seenText.setTextSize(11);
 
         seenText.setTextColor(
-                Color.parseColor("#6C4FB3")
+                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_primary)
         );
 
         seenText.setGravity(
@@ -1319,9 +1421,7 @@ public class ConversationActivity extends AppCompatActivity {
                                         );
 
                                         textFriendStatus.setTextColor(
-                                                Color.parseColor(
-                                                        "#3FAE64"
-                                                )
+                                                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_success)
                                         );
 
                                     } else {
@@ -1331,9 +1431,7 @@ public class ConversationActivity extends AppCompatActivity {
                                         );
 
                                         textFriendStatus.setTextColor(
-                                                Color.parseColor(
-                                                        "#9E9E9E"
-                                                )
+                                                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text_muted)
                                         );
                                     }
                                 }

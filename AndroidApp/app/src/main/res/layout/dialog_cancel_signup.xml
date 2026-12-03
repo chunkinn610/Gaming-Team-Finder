@@ -24,7 +24,7 @@
         android:text="Cancel Sign Up?"
         android:textSize="21sp"
         android:textStyle="bold"
-        android:textColor="#30364F"
+        android:textColor="@color/gtf_text"
         android:gravity="center"
         android:layout_marginBottom="18dp" />
 
@@ -34,7 +34,7 @@
         android:layout_height="wrap_content"
         android:text="Your unverified account will be deleted. Are you sure you want to cancel your registration?"
         android:textSize="14sp"
-        android:textColor="#747887"
+        android:textColor="@color/gtf_text_muted"
         android:gravity="center"
         android:lineSpacingExtra="4dp"
         android:layout_marginBottom="22dp" />
@@ -48,7 +48,7 @@
         android:text="Keep Signing Up"
         android:textSize="15sp"
         android:textStyle="bold"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/gtf_on_primary"
         android:background="@drawable/bg_logout_button"
         android:clickable="true"
         android:focusable="true"
@@ -63,7 +63,7 @@
         android:text="Cancel Sign Up"
         android:textSize="15sp"
         android:textStyle="bold"
-        android:textColor="#6C4FB3"
+        android:textColor="@color/gtf_primary"
         android:background="@drawable/bg_logout_button_outline"
         android:clickable="true"
         android:focusable="true" />

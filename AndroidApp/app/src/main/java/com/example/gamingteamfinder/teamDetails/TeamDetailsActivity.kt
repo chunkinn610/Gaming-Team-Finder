@@ -1,6 +1,8 @@
 
 package com.example.gamingteamfinder.teamDetails
 
+import com.example.gamingteamfinder.navigation.BottomNavBar
+
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
@@ -16,9 +18,12 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.example.gamingteamfinder.utils.TeamLogoHelper
 import com.example.gamingteamfinder.utils.TeamScheduleFormatter
 import android.content.Intent
-import java.time.ZoneId
 import android.view.View
 import com.example.gamingteamfinder.createTeam.EditTeamActivity
+import com.example.gamingteamfinder.teams.TeamJoinButton
+import com.example.gamingteamfinder.teams.TeamMemberRow
+import com.example.gamingteamfinder.teams.TeamMembershipRepository
+import android.app.AlertDialog
 
 
 class TeamDetailsActivity : AppCompatActivity() {
@@ -30,6 +35,7 @@ class TeamDetailsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_team_details)
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
 
         findViewById<Button>(R.id.buttonBack).setOnClickListener {
             finish()
@@ -95,38 +101,17 @@ class TeamDetailsActivity : AppCompatActivity() {
                     about.ifBlank { "No description provided" }
                 findViewById<TextView>(R.id.textRequirements).text =
                     requirements.ifBlank { "No additional requirements" }
-                val playTimeView = findViewById<TextView>(R.id.textPlayTime)
-                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
-
-                if (currentUserId == null) {
-                    playTimeView.text =
-                        TeamScheduleFormatter.format(
-                            startTime, endTime, days, ownerTimeZone, ZoneId.systemDefault().id
-                        )
-                } else {
-                    db.collection("users")
-                        .document(currentUserId)
-                        .get()
-                        .addOnSuccessListener { userDocument ->
-
-                            val viewerTimeZone = userDocument.getString("timeZone")
-                                ?.takeIf { it.isNotBlank() } ?: ZoneId.systemDefault().id
-
-                            playTimeView.text = TeamScheduleFormatter.format(
-                                startTime,
-                                endTime,
-                                days,
-                                ownerTimeZone,
-                                viewerTimeZone
-                            )
-                        }
-                        .addOnFailureListener {
-                            playTimeView.text =
-                                TeamScheduleFormatter.format(
-                                    startTime, endTime, days, ownerTimeZone, ZoneId.systemDefault().id
-                                )
-                        }
-                }
+                // Play time in the viewer's phone time zone, plus the team's own
+                // time when it is different.
+                val viewerTime = TeamScheduleFormatter.formatForViewer(
+                    startTime, endTime, days, ownerTimeZone
+                )
+                val teamTime = TeamScheduleFormatter.formatTeamTime(
+                    startTime, endTime, days, ownerTimeZone
+                )
+                findViewById<TextView>(R.id.textPlayTime).text =
+                    if (teamTime == null) viewerTime
+                    else "$viewerTime\nTeam's local time: $teamTime"
 
                 // Show Edit Team only to the team owner
                 val currentUid = FirebaseAuth.getInstance().currentUser?.uid
@@ -156,9 +141,18 @@ class TeamDetailsActivity : AppCompatActivity() {
                     editButton.visibility = View.GONE
 
                     joinButton.visibility = View.VISIBLE
-                    joinButton.isEnabled = false
-                    joinButton.text = "Join Requests Coming Soon"
+                    TeamJoinButton.bind(
+                        joinButton,
+                        teamId,
+                        ownerId,
+                        document.get("memberIds") as? List<*>,
+                        count,
+                        max,
+                        "Request to Join"
+                    )
                 }
+
+                showLeaveAndDelete(teamId, ownerId, document.get("memberIds") as? List<*>)
 
                 // Logo loading is added in Step 4
                 showTeamLogo(logoId)
@@ -183,32 +177,121 @@ class TeamDetailsActivity : AppCompatActivity() {
                 val container = findViewById<LinearLayout>(R.id.layoutMembers)
                 container.removeAllViews()
 
-                snapshot?.documents?.forEach { member ->
+                val currentUid = FirebaseAuth.getInstance().currentUser?.uid
+                val documents = snapshot?.documents.orEmpty()
+                val viewerIsOwner = documents.any {
+                    it.getString("userId") == currentUid && it.getString("role") == "owner"
+                }
+
+                documents.forEach { member ->
                     val userId = member.getString("userId") ?: return@forEach
                     val role = member.getString("role") ?: "member"
-
-                    val row = TextView(this).apply {
-                        text = "Loading member... ($role)"
-                        textSize = 16f
-                        setTextColor(Color.DKGRAY)
-                        setPadding(8, 12, 8, 12)
+                    val canRemove = viewerIsOwner && role != "owner"
+                    val row = TeamMemberRow.create(this, role, canRemove) { name ->
+                        confirmRemoveMember(teamId, userId, name)
                     }
-                    container.addView(row)
+                    container.addView(row.view)
 
                     // Look up the member's display name
                     db.collection("users").document(userId).get()
                         .addOnSuccessListener { userDoc ->
-                            val displayName =
+                            row.setName(
                                 userDoc.getString("displayName")
                                     ?: userDoc.getString("username")
                                     ?: "Player"
-                            row.text = "$displayName ($role)"
+                            )
                         }
                         .addOnFailureListener {
-                            row.text = "Player ($role)"
+                            row.setName("Player")
                         }
                 }
             }
+    }
+
+    private fun showLeaveAndDelete(teamId: String, ownerId: String?, memberIds: List<*>?) {
+        val currentUid = FirebaseAuth.getInstance().currentUser?.uid
+        val isOwner = currentUid != null && currentUid == ownerId
+        val isMember = currentUid != null && memberIds?.contains(currentUid) == true
+
+        val leaveButton = findViewById<Button>(R.id.buttonLeaveTeam)
+        val deleteButton = findViewById<Button>(R.id.buttonDeleteTeam)
+
+        // Members (not the owner) can leave. They don't need the Join button.
+        if (isMember && !isOwner) {
+            findViewById<Button>(R.id.buttonRequestJoin).visibility = View.GONE
+            leaveButton.visibility = View.VISIBLE
+            leaveButton.setOnClickListener { confirmLeave(teamId, currentUid!!) }
+        } else {
+            leaveButton.visibility = View.GONE
+        }
+
+        // Only the owner can delete the team.
+        if (isOwner) {
+            deleteButton.visibility = View.VISIBLE
+            deleteButton.setOnClickListener { confirmDeleteTeam(teamId) }
+        } else {
+            deleteButton.visibility = View.GONE
+        }
+    }
+
+    private fun confirmLeave(teamId: String, uid: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Leave team?")
+            .setMessage("You will need to send a new join request to come back.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Leave") { _, _ ->
+                TeamMembershipRepository.removeMember(teamId, uid)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "You left the team", Toast.LENGTH_SHORT).show()
+                        finish()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(this, "Couldn't leave: ${it.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
+            .show()
+    }
+
+    private fun confirmRemoveMember(teamId: String, memberUid: String, name: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Remove $name?")
+            .setMessage("$name will be removed from the team.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Remove") { _, _ ->
+                TeamMembershipRepository.removeMember(teamId, memberUid)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "$name was removed", Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(this, "Couldn't remove: ${it.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
+            .show()
+    }
+
+    private fun confirmDeleteTeam(teamId: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete team?")
+            .setMessage("The team, its members list and its join requests will be deleted. This cannot be undone.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete") { _, _ ->
+                // Stop listening first so the screen doesn't report "Team not found".
+                teamListener?.remove()
+                membersListener?.remove()
+                teamListener = null
+                membersListener = null
+                TeamMembershipRepository.deleteTeam(teamId)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Team deleted", Toast.LENGTH_SHORT).show()
+                        finish()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(this, "Couldn't delete team: ${it.message}", Toast.LENGTH_LONG).show()
+                        loadTeam(teamId)
+                        loadMembers(teamId)
+                    }
+            }
+            .show()
     }
 
     private fun showTeamLogo(logoId: String?) {

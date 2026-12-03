@@ -51,7 +51,12 @@ public class LeagueRegions {
             "Asia/Dubai"
     };
 
+    /** Time zone id for a list position, or "" when the position is out of range. */
     public static String getTimeZone(int position) {
+        if (position < 0 || position >= TIME_ZONES.length) {
+            return "";
+        }
+
         return TIME_ZONES[position];
     }
 

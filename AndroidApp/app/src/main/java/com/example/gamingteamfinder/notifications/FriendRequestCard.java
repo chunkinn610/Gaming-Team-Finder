@@ -47,13 +47,13 @@ public class FriendRequestCard {
         nameText.setText("Loading...");
         nameText.setTextSize(20);
         nameText.setTypeface(null, Typeface.BOLD);
-        nameText.setTextColor(NotificationCardStyle.TITLE_COLOR);
+        nameText.setTextColor(NotificationCardStyle.titleColor(context));
         root.addView(nameText);
 
         TextView requestText = new TextView(context);
         requestText.setText("sent you a friend request");
         requestText.setTextSize(14);
-        requestText.setTextColor(NotificationCardStyle.SUBTITLE_COLOR);
+        requestText.setTextColor(NotificationCardStyle.subtitleColor(context));
         requestText.setPadding(0, NotificationCardStyle.dp(context, 4),
                 0, NotificationCardStyle.dp(context, 12));
         root.addView(requestText);

@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.notifications;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -60,6 +62,7 @@ public class NotificationsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
+        BottomNavBar.bindLfgButton(this);
 
         mAuth = FirebaseAuth.getInstance();
         repository = new NotificationsRepository();

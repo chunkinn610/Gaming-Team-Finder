@@ -1,5 +1,9 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
+import androidx.core.content.ContextCompat;
+
 import com.example.gamingteamfinder.profile.ProfileText;
 
 import android.content.Intent;
@@ -55,6 +59,7 @@ public class FriendsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_friends);
+        BottomNavBar.bindLfgButton(this);
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
@@ -204,7 +209,7 @@ public class FriendsActivity extends AppCompatActivity {
                                 "Failed to load friends. Please try again."
                         );
 
-                        errorText.setTextColor(Color.RED);
+                        errorText.setTextColor(ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger));
                         errorText.setTextSize(14);
 
                         offlineFriendsContainer.addView(errorText);
@@ -483,7 +488,7 @@ public class FriendsActivity extends AppCompatActivity {
         );
 
         avatar.setTextColor(
-                Color.parseColor("#30364F")
+                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text)
         );
 
         avatar.setBackgroundResource(
@@ -523,7 +528,7 @@ public class FriendsActivity extends AppCompatActivity {
         );
 
         nameText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text)
         );
 
 
@@ -537,7 +542,7 @@ public class FriendsActivity extends AppCompatActivity {
         gameText.setTextSize(14);
 
         gameText.setTextColor(
-                Color.parseColor("#666666")
+                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text_muted)
         );
 
         gameText.setPadding(
@@ -556,7 +561,7 @@ public class FriendsActivity extends AppCompatActivity {
             statusText.setText("● Online");
 
             statusText.setTextColor(
-                    Color.parseColor("#3FAE64")
+                    ContextCompat.getColor(FriendsActivity.this, R.color.gtf_success)
             );
 
         } else {
@@ -564,7 +569,7 @@ public class FriendsActivity extends AppCompatActivity {
             statusText.setText("● Offline");
 
             statusText.setTextColor(
-                    Color.parseColor("#9E9E9E")
+                    ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text_muted)
             );
         }
 
@@ -711,12 +716,12 @@ public class FriendsActivity extends AppCompatActivity {
         removeFriendButton.setAllCaps(false);
 
         removeFriendButton.setTextColor(
-                Color.parseColor("#C84545")
+                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger)
         );
 
         removeFriendButton.setBackgroundTintList(
                 ColorStateList.valueOf(
-                        Color.parseColor("#FBE9E9")
+                        ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger_soft)
                 )
         );
 
@@ -757,7 +762,7 @@ public class FriendsActivity extends AppCompatActivity {
         warningText.setTextSize(14);
 
         warningText.setTextColor(
-                Color.parseColor("#C84545")
+                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger)
         );
 
         warningText.setPadding(
@@ -782,7 +787,7 @@ public class FriendsActivity extends AppCompatActivity {
         noFriends.setTextSize(16);
 
         noFriends.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text_muted)
         );
 
         noFriends.setPadding(

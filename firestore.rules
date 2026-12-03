@@ -32,6 +32,24 @@ service cloud.firestore {
         && !(exists(reverse) && get(reverse).data.status == "pending");
     }
 
+    // True when either player has blocked the other
+    // (blocks/{blockerUid}_{blockedUid}).
+    function isBlockedEitherWay(a, b) {
+      return exists(/databases/$(database)/documents/blocks/$(a + "_" + b))
+        || exists(/databases/$(database)/documents/blocks/$(b + "_" + a));
+    }
+
+    // Chat is only allowed between friends. Blocking removes the
+    // friendship, and blocked players cannot become friends again.
+    function areFriends(a, b) {
+      return exists(/databases/$(database)/documents/friends/$(friendIdOf(a, b)));
+    }
+
+    // A chat message text: 1 to 1000 characters
+    function isValidMessageText(text) {
+      return text is string && text.size() > 0 && text.size() <= 1000;
+    }
+
     function isValidNewFriendship(friendId) {
       let m = request.resource.data.members;
       return m is list
@@ -43,7 +61,8 @@ service cloud.firestore {
         && friendId == (m[0] < m[1] ? m[0] + "_" + m[1] : m[1] + "_" + m[0])
         && exists(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1]))
         && get(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1])).data.toUid == request.auth.uid
-        && get(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1])).data.status in ["pending", "accepted"];
+        && get(/databases/$(database)/documents/playerRequests/$(m[0] + "_" + m[1])).data.status in ["pending", "accepted"]
+        && !isBlockedEitherWay(m[0], m[1]);
     }
 
     // Editing team details only (EditTeamActivity)
@@ -80,6 +99,32 @@ service cloud.firestore {
         && existsAfter(
              /databases/$(database)/documents/teams/$(teamId)/members/$(newUid)
            );
+    }
+
+    // Taking exactly one player out of a team (leave or remove):
+    // memberIds loses one uid that is not the owner, currentPlayers goes
+    // down by one, nothing else changes, and that player's member document
+    // is deleted in the same write.
+    function isRemovingOneMember(teamId) {
+      let oldIds = resource.data.memberIds;
+      let newIds = request.resource.data.memberIds;
+      let removed = oldIds.removeAll(newIds);
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["memberIds", "currentPlayers"])
+        && newIds is list
+        && newIds.size() == oldIds.size() - 1
+        && oldIds.hasAll(newIds)
+        && removed.size() == 1
+        && removed[0] != resource.data.ownerId
+        && request.resource.data.currentPlayers == resource.data.currentPlayers - 1
+        && !existsAfter(
+             /databases/$(database)/documents/teams/$(teamId)/members/$(removed[0])
+           );
+    }
+
+    // The player taken out by isRemovingOneMember
+    function removedMemberId() {
+      return resource.data.memberIds.removeAll(request.resource.data.memberIds)[0];
     }
 
     match /users/{userId} {
@@ -123,7 +168,8 @@ service cloud.firestore {
         && request.resource.data.fromUid != request.resource.data.toUid
         && requestId == request.resource.data.fromUid + "_" + request.resource.data.toUid
         && request.resource.data.status == "pending"
-        && canSendFriendRequest(request.resource.data.fromUid, request.resource.data.toUid);
+        && canSendFriendRequest(request.resource.data.fromUid, request.resource.data.toUid)
+        && !isBlockedEitherWay(request.resource.data.fromUid, request.resource.data.toUid);
 
       // Update an existing request
       allow update:
@@ -152,6 +198,7 @@ service cloud.firestore {
             && request.resource.data.toUid == resource.data.toUid
             && request.resource.data.status == "pending"
             && canSendFriendRequest(resource.data.fromUid, resource.data.toUid)
+            && !isBlockedEitherWay(resource.data.fromUid, resource.data.toUid)
           )
         );
 
@@ -219,15 +266,34 @@ service cloud.firestore {
     && request.resource.data.members ==
        [request.resource.data.user1Uid, request.resource.data.user2Uid]
     && conversationId ==
-       request.resource.data.user1Uid + "_" + request.resource.data.user2Uid;
+       request.resource.data.user1Uid + "_" + request.resource.data.user2Uid
+    && areFriends(request.resource.data.user1Uid, request.resource.data.user2Uid);
 
-  // Members can update conversation summary, but not who is in it
+  // Members can update conversation summary, but not who is in it.
+  // Friends can update it freely (sending a message). After the two
+  // players stop being friends, each can still mark the chat as read.
   allow update:
     if request.auth != null
     && request.auth.uid in resource.data.members
     && request.resource.data.members == resource.data.members
     && request.resource.data.user1Uid == resource.data.user1Uid
-    && request.resource.data.user2Uid == resource.data.user2Uid;
+    && request.resource.data.user2Uid == resource.data.user2Uid
+    && (
+      areFriends(resource.data.user1Uid, resource.data.user2Uid)
+      || isMarkingOwnRead()
+    );
+
+  // Only the signed-in member's own unread count (set to 0) and
+  // last-read time change.
+  function isMarkingOwnRead() {
+    let me = request.auth.uid == resource.data.user1Uid ? "user1" : "user2";
+    return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly([me + "UnreadCount", me + "LastReadAt"])
+      && (
+        !((me + "UnreadCount") in request.resource.data)
+        || request.resource.data[me + "UnreadCount"] == 0
+      );
+  }
 
 
   // One document for each chat day
@@ -239,12 +305,19 @@ service cloud.firestore {
       if request.auth != null
       && request.auth.uid in conversationId.split('_');
 
+    // Only friends write day documents, and the saved last message
+    // follows the same length limit as messages.
     allow create, update:
       if request.auth != null
       && request.auth.uid in
          get(
            /databases/$(database)/documents/conversations/$(conversationId)
-         ).data.members;
+         ).data.members
+      && areFriends(conversationId.split('_')[0], conversationId.split('_')[1])
+      && (
+        !("lastMessage" in request.resource.data)
+        || isValidMessageText(request.resource.data.lastMessage)
+      );
 
 
     // Messages inside that day
@@ -254,8 +327,13 @@ service cloud.firestore {
         if request.auth != null
         && request.auth.uid in conversationId.split('_');
 
+      // Only friends can send messages. A message has only sender,
+      // text (1-1000 characters) and createdAt.
       allow create:
         if request.auth != null
+        && areFriends(conversationId.split('_')[0], conversationId.split('_')[1])
+        && request.resource.data.keys().hasOnly(["sender", "text", "createdAt"])
+        && isValidMessageText(request.resource.data.text)
         && (
           (
             request.resource.data.sender == "user1"
@@ -276,6 +354,75 @@ service cloud.firestore {
     }
   }
 }
+    // ==========================================
+    // BLOCKS COLLECTION
+    // blocks/{blockerUid}_{blockedUid}
+    // ==========================================
+
+    match /blocks/{blockId} {
+
+      // Either player can check a block by its ID, so the app can show
+      // "Unavailable" to a blocked player instead of failing.
+      allow get:
+        if request.auth != null
+        && request.auth.uid in blockId.split('_');
+
+      // Only the blocker can list their own block list
+      allow list:
+        if request.auth != null
+        && resource.data.blockerUid == request.auth.uid;
+
+      // A player can only block someone else, as themselves
+      allow create:
+        if request.auth != null
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockedUid is string
+        && request.resource.data.blockedUid != request.auth.uid
+        && blockId == request.auth.uid + "_" + request.resource.data.blockedUid
+        && request.resource.data.keys().hasOnly(
+             ["blockerUid", "blockedUid", "blockedName", "createdAt"]
+           );
+
+      // Only the blocker can unblock
+      allow delete:
+        if request.auth != null
+        && resource.data.blockerUid == request.auth.uid;
+    }
+
+    // ==========================================
+    // REPORTS COLLECTION
+    // reports/{reporterUid}_{reportedUid}
+    // Reviewed by the owner in the Firebase console.
+    // ==========================================
+
+    match /reports/{reportId} {
+
+      // The reporter can check whether they already reported a player
+      allow get:
+        if request.auth != null
+        && reportId.split('_')[0] == request.auth.uid;
+
+      // One report per player pair. Nobody can list, change or delete
+      // reports from the app.
+      allow create:
+        if request.auth != null
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reportedUid is string
+        && request.resource.data.reportedUid != request.auth.uid
+        && reportId == request.auth.uid + "_" + request.resource.data.reportedUid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.reportedUid))
+        && request.resource.data.reason in
+           ["spam", "harassment", "scam", "inappropriate_profile", "cheating", "other"]
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500
+        && request.resource.data.source in ["profile", "conversation"]
+        && request.resource.data.status == "open"
+        && request.resource.data.keys().hasOnly([
+             "reporterUid", "reportedUid", "reportedName", "reason",
+             "details", "source", "status", "createdAt"
+           ]);
+    }
+
     // ==========================================
     // TEAMS COLLECTION
     // ==========================================
@@ -307,6 +454,20 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.teamId == resource.data.teamId
         && (isTeamInfoEdit() || isAddingAcceptedMember(teamId));
+
+      // A member (not the owner) can leave: take only themselves out.
+      allow update:
+        if request.auth != null
+        && request.auth.uid != resource.data.ownerId
+        && request.auth.uid in resource.data.memberIds
+        && isRemovingOneMember(teamId)
+        && removedMemberId() == request.auth.uid;
+
+      // The owner can remove one player (never themselves).
+      allow update:
+        if request.auth != null
+        && request.auth.uid == resource.data.ownerId
+        && isRemovingOneMember(teamId);
 
 // Only the team owner can delete their team
 allow delete:
@@ -347,8 +508,35 @@ allow delete:
                /databases/$(database)/documents/teams/$(teamId)
              ).data.memberIds;
 
-        // We'll implement joining and leaving later
-        allow update, delete: if false;
+        // Member documents are never edited.
+        allow update: if false;
+
+        // A member document can be deleted:
+        //  - when the owner deletes the whole team (same batch), or
+        //  - when that player leaves, or the owner removes them, and the
+        //    team no longer lists them in memberIds after the write.
+        allow delete:
+          if request.auth != null
+          && (
+            (
+              !existsAfter(/databases/$(database)/documents/teams/$(teamId))
+              && request.auth.uid ==
+                 get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+            )
+            ||
+            (
+              existsAfter(/databases/$(database)/documents/teams/$(teamId))
+              && resource.data.role != "owner"
+              && (
+                request.auth.uid == userId
+                || request.auth.uid ==
+                   get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+              )
+              && !(userId in getAfter(
+                   /databases/$(database)/documents/teams/$(teamId)
+                 ).data.memberIds)
+            )
+          );
       }
       // ==========================================
 // TEAM JOIN REQUESTS SUBCOLLECTION
@@ -417,13 +605,103 @@ match /joinRequests/{requesterId} {
     && request.resource.data.diff(resource.data)
          .affectedKeys().hasOnly(["status", "createdAt"]);
 
-  // Requests cannot be deleted.
-  allow delete: if false;
+  // A join request can be deleted:
+  //  - when the owner deletes the whole team (same batch), or
+  //  - when that player leaves or is removed (same write), so they can
+  //    send a new request later.
+  allow delete:
+    if request.auth != null
+    && (
+      (
+        !existsAfter(/databases/$(database)/documents/teams/$(teamId))
+        && request.auth.uid ==
+           get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+      )
+      ||
+      (
+        existsAfter(/databases/$(database)/documents/teams/$(teamId))
+        && (
+          request.auth.uid == requesterId
+          || request.auth.uid ==
+             get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId
+        )
+        && requesterId in get(/databases/$(database)/documents/teams/$(teamId)).data.memberIds
+        && !(requesterId in getAfter(
+             /databases/$(database)/documents/teams/$(teamId)
+           ).data.memberIds)
+      )
+    );
 }
 
 
     } // End of teams collection
 
+
+    // ==========================================
+    // LFG POSTS (Looking for Group)
+    // ==========================================
+
+    // One post per player, stored under their uid. A new post replaces
+    // the old one. Posts end after at most 2 hours.
+    function isValidLfgPost(ownerId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          "ownerId", "displayName", "game", "gameMode", "rank", "role",
+          "playersNeeded", "note", "createdAt", "expiresAt", "status"
+        ])
+        && d.keys().hasAll(["ownerId", "game", "gameMode", "playersNeeded", "expiresAt"])
+        && d.ownerId == ownerId
+        && d.game in ["League of Legends", "Valorant"]
+        && d.gameMode in ["Ranked", "Casual"]
+        && d.playersNeeded is int
+        && d.playersNeeded >= 1
+        && d.playersNeeded <= 4
+        && (!("displayName" in d) || (d.displayName is string && d.displayName.size() <= 40))
+        && (!("rank" in d) || (d.rank is string && d.rank.size() <= 40))
+        && (!("role" in d) || (d.role is string && d.role.size() <= 40))
+        && (!("note" in d) || (d.note is string && d.note.size() <= 150))
+        // A new post is always active
+        && (!("status" in d) || d.status == "active")
+        && d.expiresAt is timestamp
+        && d.expiresAt > request.time
+        // 2 hours plus 10 minutes for phone clocks that are a little off
+        && d.expiresAt <= request.time + duration.value(130, 'm');
+    }
+
+    match /lfgPosts/{ownerId} {
+
+      // Signed-in users can see posts
+      allow read: if request.auth != null;
+
+      // First post: players can only write their own post
+      allow create:
+        if request.auth != null
+        && request.auth.uid == ownerId
+        && isValidLfgPost(ownerId);
+
+      // New post replacing the old one: only 15 minutes or more after the
+      // old post ended (expired or ended early). Stops posting again and again.
+      allow update:
+        if request.auth != null
+        && request.auth.uid == ownerId
+        && request.time >= resource.data.expiresAt + duration.value(15, 'm')
+        && isValidLfgPost(ownerId);
+
+      // End Post: the owner ends an active post now. Only expiresAt and
+      // status change: expiresAt becomes the server time of this write and
+      // status becomes "ended", so other players see it ended right away.
+      allow update:
+        if request.auth != null
+        && request.auth.uid == ownerId
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["expiresAt", "status"])
+        && request.resource.data.expiresAt == request.time
+        && request.resource.data.status == "ended";
+
+      // Posts are never deleted, so the 15 minute wait can't be skipped
+      // by deleting a post and creating a new one.
+      allow delete: if false;
+    }
 
     // ==========================================
     // COLLECTION GROUP - JOIN REQUESTS

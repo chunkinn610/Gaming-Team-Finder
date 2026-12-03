@@ -1,9 +1,14 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
+import androidx.core.content.ContextCompat;
+
 import com.example.gamingteamfinder.profile.ProfileText;
 import com.example.gamingteamfinder.search.PlayerFilter;
 import com.example.gamingteamfinder.search.PlayerFilterDialog;
 import com.example.gamingteamfinder.search.SearchStateViews;
+import com.example.gamingteamfinder.messages.safety.BlockRepository;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -16,6 +21,8 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.view.View;
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
+import com.example.gamingteamfinder.utils.TeamScheduleFormatter;
+import com.example.gamingteamfinder.teams.TeamJoinButton;
 import com.example.gamingteamfinder.utils.TeamLogoHelper;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
@@ -61,6 +68,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search_player);
+        BottomNavBar.bindLfgButton(this);
 
         // Firebase
         mAuth = FirebaseAuth.getInstance();
@@ -170,12 +178,12 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
     private void showTab(boolean teams) {
         showingTeams = teams;
-        int selected = Color.parseColor("#6C4FB3");
-        int inactive = Color.parseColor("#D5D5D5");
+        int selected = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary);
+        int inactive = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface_alt);
         tabPlayersView.setBackgroundColor(teams ? inactive : selected);
         tabTeamsView.setBackgroundColor(teams ? selected : inactive);
-        tabPlayersView.setTextColor(teams ? Color.parseColor("#333333") : Color.WHITE);
-        tabTeamsView.setTextColor(teams ? Color.WHITE : Color.parseColor("#333333"));
+        tabPlayersView.setTextColor(teams ? ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text) : Color.WHITE);
+        tabTeamsView.setTextColor(teams ? Color.WHITE : ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
         playersScroll.setVisibility(teams ? View.GONE : View.VISIBLE);
         teamsScroll.setVisibility(teams ? View.VISIBLE : View.GONE);
         if (teams) loadTeams();
@@ -245,7 +253,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(10), dp(12), dp(10), dp(12));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.parseColor("#D9D9D9"));
+        background.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
         background.setCornerRadius(dp(8));
         card.setBackground(background);
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);
@@ -289,29 +297,9 @@ public class SearchPlayerActivity extends AppCompatActivity {
                 + " - " + (minRank == null ? "?" : minRank)
                 + " to " + (maxRank == null ? "?" : maxRank), false);
         addTeamText(details, "Mic - " + (Boolean.TRUE.equals(team.getBoolean("voiceChat")) ? "Yes" : "No"), false);
-        String dayText = "Days not set";
-
-        if (days != null && !days.isEmpty()) {
-            List<String> shortDays = new ArrayList<>();
-
-            for (Object day : days) {
-                if (day instanceof String) {
-                    String dayName = (String) day;
-
-                    shortDays.add(
-                            dayName.length() >= 3
-                                    ? dayName.substring(0, 3)
-                                    : dayName
-                    );
-                }
-            }
-
-            if (!shortDays.isEmpty()) {
-                dayText = android.text.TextUtils.join(", ", shortDays);
-            }
-        }
-        addTeamText(details, dayText + " · " + (start == null ? "?" : start)
-                + " - " + (end == null ? "?" : end), false);
+        // Play time converted to this phone's time zone.
+        addTeamText(details, TeamScheduleFormatter.formatForViewer(
+                start, end, days, team.getString("ownerTimeZone")), false);
         addTeamText(details, (members == null ? 0 : members) + "/"
                 + (maxMembers == null ? 5 : maxMembers) + " Players", false);
         card.addView(details);
@@ -328,26 +316,10 @@ public class SearchPlayerActivity extends AppCompatActivity {
         join.setTextSize(12);
         join.setPadding(0, 0, 0, 0);
         join.setTextColor(Color.WHITE);
-        join.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#6C4FB3")));
+        join.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)));
         actions.addView(join);
-        FirebaseUser user = mAuth.getCurrentUser();
-        if (user != null && user.getUid().equals(ownerId)) {
-            join.setText("Owner");
-            join.setEnabled(false);
-        } else if (members != null && maxMembers != null && members >= maxMembers) {
-            join.setText("Full");
-            join.setEnabled(false);
-        } else if (user != null) {
-            // Each user can have one request document per team.
-            db.collection("teams").document(teamId).collection("joinRequests")
-                    .document(user.getUid()).get().addOnSuccessListener(request -> {
-                        if (request.exists() && "pending".equals(request.getString("status"))) {
-                            join.setText("Pending");
-                            join.setEnabled(false);
-                        }
-                    });
-        }
-        join.setOnClickListener(v -> sendJoinRequest(teamId, ownerId, join));
+        TeamJoinButton.bind(join, teamId, ownerId, (List<?>) team.get("memberIds"),
+                members, maxMembers, "Join");
 
         Button view = new Button(this);
         view.setText("View");
@@ -355,7 +327,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         view.setTextSize(12);
         view.setPadding(0, 0, 0, 0);
         view.setTextColor(Color.WHITE);
-        view.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#6C4FB3")));
+        view.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)));
         view.setOnClickListener(v -> {
             Intent intent = new Intent(this, TeamDetailsActivity.class);
             intent.putExtra("TEAM_ID", teamId);
@@ -369,7 +341,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
     private void addTeamText(LinearLayout parent, String value, boolean heading) {
         TextView text = new TextView(this);
         text.setText(value);
-        text.setTextColor(Color.parseColor("#222222"));
+        text.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
         text.setTextSize(heading ? 16 : 13);
         if (heading) text.setTypeface(null, Typeface.BOLD);
         parent.addView(text);
@@ -382,39 +354,6 @@ public class SearchPlayerActivity extends AppCompatActivity {
                 ? "game_logo_lol" : game.equalsIgnoreCase("Valorant")
                                     ? "game_logo_valorant" : "";
         return name.isEmpty() ? 0 : getResources().getIdentifier(name, "drawable", getPackageName());
-    }
-
-    private void sendJoinRequest(String teamId, String ownerId, Button join) {
-        FirebaseUser user = mAuth.getCurrentUser();
-        if (user == null) {
-            Toast.makeText(this, "Please sign in first", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (ownerId == null || ownerId.equals(user.getUid())) return;
-        join.setEnabled(false);
-        com.google.firebase.firestore.DocumentReference requestRef = db.collection("teams")
-                .document(teamId).collection("joinRequests").document(user.getUid());
-        // A transaction prevents duplicate pending requests from rapid taps.
-        db.runTransaction(transaction -> {
-            DocumentSnapshot previous = transaction.get(requestRef);
-            if (previous.exists() && "pending".equals(previous.getString("status"))) {
-                return false;
-            }
-            java.util.Map<String, Object> data = new java.util.HashMap<>();
-            data.put("teamId", teamId);
-            data.put("ownerId", ownerId);
-            data.put("requesterId", user.getUid());
-            data.put("status", "pending");
-            data.put("createdAt", FieldValue.serverTimestamp());
-            transaction.set(requestRef, data);
-            return true;
-        }).addOnSuccessListener(created -> {
-            join.setText("Pending");
-            Toast.makeText(this, created ? "Join request sent" : "Request already pending", Toast.LENGTH_SHORT).show();
-        }).addOnFailureListener(e -> {
-            join.setEnabled(true);
-            Toast.makeText(this, "Couldn't send request: " + e.getMessage(), Toast.LENGTH_LONG).show();
-        });
     }
 
     private void loadPlayers() {
@@ -469,57 +408,63 @@ public class SearchPlayerActivity extends AppCompatActivity {
                         }
                     }
 
-                    // Load a limited batch of users
-                    long playerStartTime =
-                            android.os.SystemClock.elapsedRealtime();
+                    // Also hide players the current user has blocked
+                    BlockRepository.loadBlockedUids(db, currentUid, blockedUids -> {
 
-                    db.collection("users")
-                            .limit(100)
-                            .get()
-                            .addOnSuccessListener(queryDocumentSnapshots -> {
+                        friendUids.addAll(blockedUids);
 
-                                long elapsed =
-                                        android.os.SystemClock.elapsedRealtime()
-                                                - playerStartTime;
+                        // Load a limited batch of users
+                        long playerStartTime =
+                                android.os.SystemClock.elapsedRealtime();
 
-                                android.util.Log.d(
-                                        "SearchPerformance",
-                                        "Players: " + queryDocumentSnapshots.size()
-                                                + " documents in " + elapsed + " ms"
-                                );
+                        db.collection("users")
+                                .limit(100)
+                                .get()
+                                .addOnSuccessListener(queryDocumentSnapshots -> {
 
-                                loadedPlayers.clear();
+                                    long elapsed =
+                                            android.os.SystemClock.elapsedRealtime()
+                                                    - playerStartTime;
 
-                                for (QueryDocumentSnapshot document
-                                        : queryDocumentSnapshots) {
+                                    android.util.Log.d(
+                                            "SearchPerformance",
+                                            "Players: " + queryDocumentSnapshots.size()
+                                                    + " documents in " + elapsed + " ms"
+                                    );
 
-                                    String playerUid = document.getId();
+                                    loadedPlayers.clear();
 
-                                    // Do not show yourself or existing friends
-                                    if (playerUid.equals(currentUid)
-                                            || friendUids.contains(playerUid)) {
-                                        continue;
+                                    for (QueryDocumentSnapshot document
+                                            : queryDocumentSnapshots) {
+
+                                        String playerUid = document.getId();
+
+                                        // Do not show yourself, existing friends or blocked players
+                                        if (playerUid.equals(currentUid)
+                                                || friendUids.contains(playerUid)) {
+                                            continue;
+                                        }
+
+                                        loadedPlayers.add(document);
                                     }
 
-                                    loadedPlayers.add(document);
-                                }
+                                    renderPlayers();
 
-                                renderPlayers();
+                                    isLoadingPlayers = false;
+                                })
+                                .addOnFailureListener(e -> {
 
-                                isLoadingPlayers = false;
-                            })
-                            .addOnFailureListener(e -> {
+                                    isLoadingPlayers = false;
 
-                                isLoadingPlayers = false;
+                                    android.util.Log.e("SearchPlayerActivity", "Failed to load players", e);
 
-                                android.util.Log.e("SearchPlayerActivity", "Failed to load players", e);
-
-                                SearchStateViews.showError(
-                                        playersContainer,
-                                        "Couldn't load players. Check your connection and try again.",
-                                        this::loadPlayers
-                                );
-                            });
+                                    SearchStateViews.showError(
+                                            playersContainer,
+                                            "Couldn't load players. Check your connection and try again.",
+                                            this::loadPlayers
+                                    );
+                                });
+                    });
                 })
                 .addOnFailureListener(e -> {
 
@@ -558,7 +503,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         );
 
         GradientDrawable cardBackground = new GradientDrawable();
-        cardBackground.setColor(Color.parseColor("#D9D9D9"));
+        cardBackground.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
         cardBackground.setCornerRadius(dp(16));
 
         card.setBackground(cardBackground);
@@ -611,7 +556,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
                 new GradientDrawable();
 
         avatarBackground.setShape(GradientDrawable.OVAL);
-        avatarBackground.setColor(Color.WHITE);
+        avatarBackground.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
 
         avatar.setBackground(avatarBackground);
 
@@ -622,7 +567,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         nameText.setText(displayName);
         nameText.setTextSize(20);
         nameText.setTypeface(null, Typeface.BOLD);
-        nameText.setTextColor(Color.parseColor("#222222"));
+        nameText.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
 
         topRow.addView(nameText);
 
@@ -668,7 +613,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         gameLabel.setText("Currently playing");
         gameLabel.setTextSize(13);
         gameLabel.setTextColor(
-                Color.parseColor("#555555")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
         );
 
         TextView gameText =
@@ -682,7 +627,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         );
 
         gameText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
         );
 
         gameSection.addView(gameLabel);
@@ -715,7 +660,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         rankLabel.setText("Rank / Role");
         rankLabel.setTextSize(13);
         rankLabel.setTextColor(
-                Color.parseColor("#555555")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
         );
 
         TextView rankText =
@@ -732,7 +677,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         );
 
         rankText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
         );
 
         rankSection.addView(rankLabel);
@@ -762,7 +707,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
         playStyleLabel.setTextSize(13);
         playStyleLabel.setTextColor(
-                Color.parseColor("#555555")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
         );
 
         card.addView(playStyleLabel);
@@ -774,7 +719,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         playStyleText.setText(availability);
         playStyleText.setTextSize(15);
         playStyleText.setTextColor(
-                Color.parseColor("#222222")
+                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
         );
 
         playStyleText.setPadding(
@@ -806,7 +751,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
         viewPlayerButton.setBackgroundTintList(
                 ColorStateList.valueOf(
-                        Color.parseColor("#6C4FB3")
+                        ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)
                 )
         );
 
