@@ -29,6 +29,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 
 import com.example.gamingteamfinder.messages.ChatDayId;
 import com.example.gamingteamfinder.messages.ChatErrors;
+import com.example.gamingteamfinder.messages.FriendshipSince;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
 import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
@@ -66,6 +67,13 @@ public class ConversationActivity extends AppCompatActivity {
     private ListenerRegistration friendStatusListener;
     private ListenerRegistration readReceiptListener;
     private Timestamp friendLastReadAt;
+
+    // Start of the current friendship. Messages before it belong to an
+    // earlier friendship and are hidden, so the chat starts fresh.
+    private Timestamp friendsSince;
+
+    // updatedAt of the conversation document when it was opened
+    private Timestamp conversationUpdatedAt;
     private boolean hasRenderedMessage = false;
     private int messageLoadVersion = 0;
     private boolean isConversationVisible = false;
@@ -144,7 +152,7 @@ public class ConversationActivity extends AppCompatActivity {
         if (friendUid != null
                 && !friendUid.isEmpty()) {
 
-            prepareConversation();
+            loadFriendshipThenPrepare();
             checkBlockStatus();
         }
 
@@ -250,6 +258,40 @@ public class ConversationActivity extends AppCompatActivity {
         );
     }
 
+    // Load when the friendship started before showing any message
+    private void loadFriendshipThenPrepare() {
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null) {
+            prepareConversation();
+            return;
+        }
+
+        FriendshipSince.load(
+                db,
+                currentUser.getUid(),
+                friendUid,
+                since -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    friendsSince = since;
+                    prepareConversation();
+                }
+        );
+    }
+
+    // True when the last message in this chat is from an earlier friendship
+    private boolean isConversationFromOldFriendship() {
+        return FriendshipSince.isBeforeFriendship(
+                conversationUpdatedAt,
+                friendsSince
+        );
+    }
+
     private void prepareConversation() {
 
         FirebaseUser currentUser =
@@ -284,6 +326,9 @@ public class ConversationActivity extends AppCompatActivity {
                     }
 
                     if (document.exists()) {
+
+                        conversationUpdatedAt =
+                                document.getTimestamp("updatedAt");
 
                         markConversationAsRead();
                         startMessageListener();
@@ -520,10 +565,25 @@ public class ConversationActivity extends AppCompatActivity {
                             FieldValue.serverTimestamp()
                     );
 
-                    conversation.put(
-                            unreadField,
-                            FieldValue.increment(1)
-                    );
+                    if (isConversationFromOldFriendship()) {
+
+                        // First message after becoming friends again:
+                        // start both unread counts fresh
+                        String ownUnreadField =
+                                unreadField.equals("user1UnreadCount")
+                                        ? "user2UnreadCount"
+                                        : "user1UnreadCount";
+
+                        conversation.put(unreadField, 1L);
+                        conversation.put(ownUnreadField, 0L);
+
+                    } else {
+
+                        conversation.put(
+                                unreadField,
+                                FieldValue.increment(1)
+                        );
+                    }
 
 
                     String finalSender =
@@ -538,6 +598,9 @@ public class ConversationActivity extends AppCompatActivity {
                                     SetOptions.merge()
                             )
                             .addOnSuccessListener(unused -> {
+
+                                // The chat now belongs to the current friendship
+                                conversationUpdatedAt = null;
 
                                 // =========================
                                 // Message
@@ -791,13 +854,29 @@ public class ConversationActivity extends AppCompatActivity {
                     }
 
 
-                    if (!messageSnapshots.isEmpty()) {
+                    // Hide messages from an earlier friendship
+                    java.util.List<com.google.firebase.firestore.DocumentSnapshot> visibleMessages =
+                            new java.util.ArrayList<>();
+
+                    for (com.google.firebase.firestore.DocumentSnapshot document
+                            : messageSnapshots.getDocuments()) {
+
+                        if (!FriendshipSince.isBeforeFriendship(
+                                document.getTimestamp("createdAt"),
+                                friendsSince)) {
+
+                            visibleMessages.add(document);
+                        }
+                    }
+
+
+                    if (!visibleMessages.isEmpty()) {
 
                         Timestamp firstTimestamp = null;
 
 
                         for (com.google.firebase.firestore.DocumentSnapshot document
-                                : messageSnapshots.getDocuments()) {
+                                : visibleMessages) {
 
                             Timestamp createdAt =
                                     document.getTimestamp("createdAt");
@@ -819,7 +898,7 @@ public class ConversationActivity extends AppCompatActivity {
 
 
                         for (com.google.firebase.firestore.DocumentSnapshot document
-                                : messageSnapshots.getDocuments()) {
+                                : visibleMessages) {
 
                             String sender =
                                     document.getString("sender");
