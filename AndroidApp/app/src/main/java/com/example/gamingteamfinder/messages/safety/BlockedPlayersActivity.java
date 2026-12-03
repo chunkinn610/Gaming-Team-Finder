@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.messages.safety;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
 import androidx.core.content.ContextCompat;
 
 import android.content.res.ColorStateList;
@@ -35,6 +37,7 @@ public class BlockedPlayersActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_blocked_players);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         db = FirebaseFirestore.getInstance();
         blockedPlayersContainer = findViewById(R.id.blockedPlayersContainer);
