@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF1FA">
+    android:background="@color/gtf_bg">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -35,7 +35,7 @@
                     android:gravity="center"
                     android:text="←"
                     android:textSize="28sp"
-                    android:textColor="#30364F"
+                    android:textColor="@color/gtf_text"
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="Back" />
@@ -47,7 +47,7 @@
                     android:text="Settings"
                     android:textSize="28sp"
                     android:textStyle="bold"
-                    android:textColor="#30364F" />
+                    android:textColor="@color/gtf_text" />
 
             </LinearLayout>
 
@@ -69,7 +69,7 @@
                     android:padding="10dp"
                     android:src="@drawable/ic_settings_account"
                     android:background="@drawable/bg_settings_icon"
-                    app:tint="#6C4FB3"
+                    app:tint="@color/gtf_primary"
                     android:contentDescription="Account icon" />
 
                 <LinearLayout
@@ -85,7 +85,7 @@
                         android:text="Account"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#30364F" />
+                        android:textColor="@color/gtf_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -93,7 +93,7 @@
                         android:layout_marginTop="4dp"
                         android:text="Email, password and Riot account"
                         android:textSize="12sp"
-                        android:textColor="#747887" />
+                        android:textColor="@color/gtf_text_muted" />
                 </LinearLayout>
 
                 <TextView
@@ -102,7 +102,7 @@
                     android:gravity="center"
                     android:text="›"
                     android:textSize="28sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
 
             </LinearLayout>
 
@@ -124,7 +124,7 @@
                     android:padding="10dp"
                     android:src="@drawable/ic_settings_notifications"
                     android:background="@drawable/bg_settings_icon"
-                    app:tint="#6C4FB3"
+                    app:tint="@color/gtf_primary"
                     android:contentDescription="Notifications icon" />
 
                 <LinearLayout
@@ -140,7 +140,7 @@
                         android:text="Notifications"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#30364F" />
+                        android:textColor="@color/gtf_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -148,7 +148,7 @@
                         android:layout_marginTop="4dp"
                         android:text="Manage your notifications"
                         android:textSize="12sp"
-                        android:textColor="#747887" />
+                        android:textColor="@color/gtf_text_muted" />
                 </LinearLayout>
 
                 <TextView
@@ -157,7 +157,7 @@
                     android:gravity="center"
                     android:text="›"
                     android:textSize="28sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
 
             </LinearLayout>
 
@@ -179,7 +179,7 @@
                     android:padding="10dp"
                     android:src="@drawable/ic_settings_audio"
                     android:background="@drawable/bg_settings_icon"
-                    app:tint="#6C4FB3"
+                    app:tint="@color/gtf_primary"
                     android:contentDescription="Audio and Chat icon" />
 
                 <LinearLayout
@@ -195,7 +195,7 @@
                         android:text="Audio &amp; Chat"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#30364F" />
+                        android:textColor="@color/gtf_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -203,7 +203,7 @@
                         android:layout_marginTop="4dp"
                         android:text="Chat and sound preferences"
                         android:textSize="12sp"
-                        android:textColor="#747887" />
+                        android:textColor="@color/gtf_text_muted" />
                 </LinearLayout>
 
                 <TextView
@@ -212,7 +212,7 @@
                     android:gravity="center"
                     android:text="›"
                     android:textSize="28sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
 
             </LinearLayout>
 
@@ -234,7 +234,7 @@
                     android:padding="10dp"
                     android:src="@drawable/ic_settings_display"
                     android:background="@drawable/bg_settings_icon"
-                    app:tint="#6C4FB3"
+                    app:tint="@color/gtf_primary"
                     android:contentDescription="Display icon" />
 
                 <LinearLayout
@@ -250,7 +250,7 @@
                         android:text="Display"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#30364F" />
+                        android:textColor="@color/gtf_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -258,7 +258,7 @@
                         android:layout_marginTop="4dp"
                         android:text="Appearance and theme"
                         android:textSize="12sp"
-                        android:textColor="#747887" />
+                        android:textColor="@color/gtf_text_muted" />
                 </LinearLayout>
 
                 <TextView
@@ -267,7 +267,7 @@
                     android:gravity="center"
                     android:text="›"
                     android:textSize="28sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
 
             </LinearLayout>
 
@@ -289,7 +289,7 @@
                     android:padding="10dp"
                     android:src="@drawable/ic_block"
                     android:background="@drawable/bg_settings_icon"
-                    app:tint="#6C4FB3"
+                    app:tint="@color/gtf_primary"
                     android:contentDescription="Blocked Players icon" />
 
                 <LinearLayout
@@ -305,7 +305,7 @@
                         android:text="Blocked Players"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#30364F" />
+                        android:textColor="@color/gtf_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -313,7 +313,7 @@
                         android:layout_marginTop="4dp"
                         android:text="See and unblock players you blocked"
                         android:textSize="12sp"
-                        android:textColor="#747887" />
+                        android:textColor="@color/gtf_text_muted" />
                 </LinearLayout>
 
                 <TextView
@@ -322,7 +322,7 @@
                     android:gravity="center"
                     android:text="›"
                     android:textSize="28sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
 
             </LinearLayout>
 
@@ -344,7 +344,7 @@
                     android:padding="10dp"
                     android:src="@drawable/ic_settings_help"
                     android:background="@drawable/bg_settings_icon"
-                    app:tint="#6C4FB3"
+                    app:tint="@color/gtf_primary"
                     android:contentDescription="Help and Support icon" />
 
                 <LinearLayout
@@ -360,7 +360,7 @@
                         android:text="Help &amp; Support"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#30364F" />
+                        android:textColor="@color/gtf_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -368,7 +368,7 @@
                         android:layout_marginTop="4dp"
                         android:text="Get help and information"
                         android:textSize="12sp"
-                        android:textColor="#747887" />
+                        android:textColor="@color/gtf_text_muted" />
                 </LinearLayout>
 
                 <TextView
@@ -377,7 +377,7 @@
                     android:gravity="center"
                     android:text="›"
                     android:textSize="28sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
 
             </LinearLayout>
 

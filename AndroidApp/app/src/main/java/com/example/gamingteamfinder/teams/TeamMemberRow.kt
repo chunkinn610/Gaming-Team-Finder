@@ -1,5 +1,8 @@
 package com.example.gamingteamfinder.teams
 
+import androidx.core.content.ContextCompat
+import com.example.gamingteamfinder.R
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -41,7 +44,7 @@ class TeamMemberRow private constructor(
             val nameView = TextView(context).apply {
                 text = "Loading member... ($role)"
                 textSize = 16f
-                setTextColor(Color.DKGRAY)
+                setTextColor(ContextCompat.getColor(context, R.color.gtf_text_muted))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             layout.addView(nameView)
@@ -54,7 +57,7 @@ class TeamMemberRow private constructor(
                     isAllCaps = false
                     textSize = 12f
                     setTextColor(Color.WHITE)
-                    backgroundTintList = ColorStateList.valueOf(Color.parseColor("#C62828"))
+                    backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.gtf_danger))
                     setOnClickListener { onRemove(row.name) }
                 }
                 layout.addView(remove)

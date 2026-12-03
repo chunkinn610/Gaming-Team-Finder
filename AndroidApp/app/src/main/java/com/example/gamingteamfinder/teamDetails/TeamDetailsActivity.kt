@@ -1,6 +1,8 @@
 
 package com.example.gamingteamfinder.teamDetails
 
+import com.example.gamingteamfinder.navigation.BottomNavBar
+
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
@@ -33,6 +35,7 @@ class TeamDetailsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_team_details)
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
 
         findViewById<Button>(R.id.buttonBack).setOnClickListener {
             finish()

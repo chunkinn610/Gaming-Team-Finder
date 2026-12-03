@@ -8,14 +8,16 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
+
+import com.example.gamingteamfinder.R;
+
 /**
  * Loading, empty and error states for the Search screen lists.
  * Each method clears the list first, so only one state shows at a time.
  */
 public final class SearchStateViews {
 
-    private static final int PURPLE = Color.parseColor("#6C4FB3");
-    private static final int TEXT_GRAY = Color.parseColor("#555555");
 
     private SearchStateViews() {
     }
@@ -65,7 +67,7 @@ public final class SearchStateViews {
         retry.setText(buttonText);
         retry.setAllCaps(false);
         retry.setTextColor(Color.WHITE);
-        retry.setBackgroundTintList(ColorStateList.valueOf(PURPLE));
+        retry.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.gtf_primary)));
         LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -82,7 +84,7 @@ public final class SearchStateViews {
         TextView text = new TextView(context);
         text.setText(message);
         text.setTextSize(16);
-        text.setTextColor(TEXT_GRAY);
+        text.setTextColor(ContextCompat.getColor(context, R.color.gtf_text_muted));
         text.setGravity(Gravity.CENTER);
         text.setPadding(0, dp(context, 30), 0, 0);
         text.setLayoutParams(new LinearLayout.LayoutParams(

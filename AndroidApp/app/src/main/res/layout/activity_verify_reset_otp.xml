@@ -30,7 +30,7 @@
             android:text="Verify Your Email"
             android:textSize="27sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/gtf_text"
             android:gravity="center"
             android:layout_marginBottom="12dp" />
 
@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:text="Enter the 6-digit code sent to your email."
             android:textSize="15sp"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/gtf_text"
             android:gravity="center"
             android:layout_marginBottom="28dp" />
 
@@ -57,7 +57,7 @@
                 android:text="Verification Code"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="#30364F"
+                android:textColor="@color/gtf_text"
                 android:layout_marginBottom="10dp" />
 
             <EditText
@@ -71,7 +71,7 @@
                 android:gravity="center"
                 android:textSize="20sp"
                 android:letterSpacing="0.15"
-                android:textColor="#30364F"
+                android:textColor="@color/gtf_text"
                 android:background="@drawable/bg_settings_icon"
                 android:layout_marginBottom="18dp" />
 
@@ -82,7 +82,7 @@
                 android:text="Time Remaining: 03:00"
                 android:textStyle="bold"
                 android:textSize="14sp"
-                android:textColor="#B3261E"
+                android:textColor="@color/gtf_danger"
                 android:gravity="center"
                 android:layout_marginBottom="12dp" />
 
@@ -93,7 +93,7 @@
                 android:layout_height="wrap_content"
                 android:text="Limit: 10 OTP requests per 24 hours."
                 android:textSize="12sp"
-                android:textColor="#747887"
+                android:textColor="@color/gtf_text_muted"
                 android:gravity="center"
                 android:layout_marginBottom="20dp" />
 
@@ -106,8 +106,8 @@
                 android:text="Verify Code"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#376DA4" />
+                android:textColor="@color/gtf_on_primary"
+                android:backgroundTint="@color/gtf_primary" />
 
             <!-- After verification notice -->
             <TextView
@@ -119,7 +119,7 @@
                 android:text="@string/otp_reset_time_notice"
                 android:fontFamily="sans-serif-medium"
                 android:textSize="13sp"
-                android:textColor="#5F5963"
+                android:textColor="@color/gtf_text_muted"
                 android:gravity="center"
                 android:lineSpacingExtra="3dp" />
 
@@ -131,7 +131,7 @@
                 android:text="Resend Code"
                 android:textStyle="bold"
                 android:textSize="14sp"
-                android:textColor="#376DA4"
+                android:textColor="@color/gtf_primary"
                 android:gravity="center"
                 android:clickable="true"
                 android:focusable="true" />
@@ -146,7 +146,7 @@
             android:text="Back"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/gtf_text"
             android:gravity="center"
             android:clickable="true"
             android:focusable="true" />

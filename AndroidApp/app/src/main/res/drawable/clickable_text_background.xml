@@ -18,7 +18,7 @@
             <item android:gravity="bottom"
                 android:height="2dp">
                 <shape>
-                    <solid android:color="#1E5AA8" />
+                    <solid android:color="@color/gtf_primary" />
                 </shape>
             </item>
         </layer-list>
@@ -38,7 +38,7 @@
                 android:gravity="bottom"
                 android:height="2dp">
                 <shape>
-                    <solid android:color="#1E5AA8" />
+                    <solid android:color="@color/gtf_primary" />
                 </shape>
             </item>
 

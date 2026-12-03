@@ -1,5 +1,9 @@
 package com.example.gamingteamfinder.messages.safety;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
+import androidx.core.content.ContextCompat;
+
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -33,6 +37,7 @@ public class BlockedPlayersActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_blocked_players);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         db = FirebaseFirestore.getInstance();
         blockedPlayersContainer = findViewById(R.id.blockedPlayersContainer);
@@ -117,7 +122,7 @@ public class BlockedPlayersActivity extends AppCompatActivity {
         name.setText(player.name);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(Color.parseColor("#30364F"));
+        name.setTextColor(ContextCompat.getColor(BlockedPlayersActivity.this, R.color.gtf_text));
         name.setLayoutParams(new LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -129,7 +134,7 @@ public class BlockedPlayersActivity extends AppCompatActivity {
         unblock.setAllCaps(false);
         unblock.setTextColor(Color.WHITE);
         unblock.setBackgroundTintList(
-                ColorStateList.valueOf(Color.parseColor("#6C4FB3"))
+                ColorStateList.valueOf(ContextCompat.getColor(BlockedPlayersActivity.this, R.color.gtf_primary))
         );
         unblock.setOnClickListener(v ->
                 PlayerSafetyDialogs.confirmUnblock(
@@ -153,7 +158,7 @@ public class BlockedPlayersActivity extends AppCompatActivity {
         TextView text = new TextView(this);
         text.setText(message);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        text.setTextColor(Color.parseColor("#747887"));
+        text.setTextColor(ContextCompat.getColor(BlockedPlayersActivity.this, R.color.gtf_text_muted));
         text.setGravity(Gravity.CENTER);
         text.setPadding(0, dp(32), 0, 0);
 

@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder;
 
+import androidx.core.content.ContextCompat;
+
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -957,7 +959,7 @@ public class ConversationActivity extends AppCompatActivity {
         if (isMine) {
 
             background.setColor(
-                    Color.parseColor("#6C4FB3")
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_primary)
             );
 
             bubble.setTextColor(
@@ -967,11 +969,11 @@ public class ConversationActivity extends AppCompatActivity {
         } else {
 
             background.setColor(
-                    Color.WHITE
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_surface)
             );
 
             bubble.setTextColor(
-                    Color.parseColor("#222222")
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text)
             );
         }
 
@@ -989,7 +991,7 @@ public class ConversationActivity extends AppCompatActivity {
         timeText.setTextSize(11);
 
         timeText.setTextColor(
-                Color.parseColor("#888888")
+                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text_muted)
         );
 
         timeText.setPadding(
@@ -1114,7 +1116,7 @@ public class ConversationActivity extends AppCompatActivity {
         dateText.setTextSize(12);
 
         dateText.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text_muted)
         );
 
         dateText.setGravity(
@@ -1351,7 +1353,7 @@ public class ConversationActivity extends AppCompatActivity {
         seenText.setTextSize(11);
 
         seenText.setTextColor(
-                Color.parseColor("#6C4FB3")
+                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_primary)
         );
 
         seenText.setGravity(
@@ -1419,9 +1421,7 @@ public class ConversationActivity extends AppCompatActivity {
                                         );
 
                                         textFriendStatus.setTextColor(
-                                                Color.parseColor(
-                                                        "#3FAE64"
-                                                )
+                                                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_success)
                                         );
 
                                     } else {
@@ -1431,9 +1431,7 @@ public class ConversationActivity extends AppCompatActivity {
                                         );
 
                                         textFriendStatus.setTextColor(
-                                                Color.parseColor(
-                                                        "#9E9E9E"
-                                                )
+                                                ContextCompat.getColor(ConversationActivity.this, R.color.gtf_text_muted)
                                         );
                                     }
                                 }

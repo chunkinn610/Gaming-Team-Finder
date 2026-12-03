@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF1FA">
+    android:background="@color/gtf_bg">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -44,7 +44,7 @@
                         android:layout_height="32dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_notification"
-                        app:tint="#6B6B75"
+                        app:tint="@color/gtf_text_muted"
                         android:contentDescription="Notifications" />
 
                     <TextView
@@ -54,7 +54,7 @@
                         android:layout_gravity="top|end"
                         android:gravity="center"
                         android:text=""
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/gtf_on_primary"
                         android:textStyle="bold"
                         android:textSize="12sp"
                         android:background="@drawable/notification_badge_background"
@@ -69,7 +69,7 @@
                     android:layout_marginTop="6dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_friends"
-                    app:tint="#6B6B75"
+                    app:tint="@color/gtf_text_muted"
                     android:contentDescription="Friends" />
 
                 <ImageButton
@@ -80,7 +80,7 @@
                     android:layout_marginStart="8dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_menu"
-                    app:tint="#6B6B75"
+                    app:tint="@color/gtf_text_muted"
                     android:background="@android:color/transparent"
                     android:scaleType="centerInside"
                     android:contentDescription="Settings" />
@@ -100,7 +100,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="16dp"
-                android:background="#FFFFFF"
+                android:background="@color/gtf_surface"
                 android:layout_marginBottom="28dp">
 
                 <HorizontalScrollView
@@ -141,8 +141,8 @@
                     android:textSize="14sp"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:backgroundTint="#6C4FB3"
-                    android:textColor="#FFFFFF"
+                    android:backgroundTint="@color/gtf_primary"
+                    android:textColor="@color/gtf_on_primary"
                     android:layout_marginEnd="8dp" />
 
                 <Button
@@ -153,8 +153,8 @@
                     android:text="Create Team"
                     android:textStyle="bold"
                     android:textSize="15sp"
-                    android:backgroundTint="#6C4FB3"
-                    android:textColor="#FFFFFF"
+                    android:backgroundTint="@color/gtf_primary"
+                    android:textColor="@color/gtf_on_primary"
                     android:layout_marginStart="8dp" />
 
             </LinearLayout>
@@ -173,8 +173,8 @@
                     android:text="Messages"
                     android:textStyle="bold"
                     android:textSize="15sp"
-                    android:backgroundTint="#6C4FB3"
-                    android:textColor="#FFFFFF"
+                    android:backgroundTint="@color/gtf_primary"
+                    android:textColor="@color/gtf_on_primary"
                     android:layout_marginEnd="8dp" />
 
                 <FrameLayout
@@ -190,8 +190,8 @@
                         android:text="Looking for Group"
                         android:textStyle="bold"
                         android:textSize="15sp"
-                        android:backgroundTint="#6C4FB3"
-                        android:textColor="#FFFFFF" />
+                        android:backgroundTint="@color/gtf_primary"
+                        android:textColor="@color/gtf_on_primary" />
 
                     <!-- New LFG posts since the last visit -->
                     <TextView
@@ -206,7 +206,7 @@
                         android:paddingStart="5dp"
                         android:paddingEnd="5dp"
                         android:text=""
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/gtf_on_primary"
                         android:textStyle="bold"
                         android:textSize="11sp"
                         android:background="@drawable/notification_badge_background"
@@ -230,14 +230,14 @@
                 android:text="My Teams"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="#444652" />
+                android:textColor="@color/gtf_text" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="16dp"
-                android:background="#FFFFFF"
+                android:background="@color/gtf_surface"
                 android:layout_marginBottom="28dp">
 
                 <HorizontalScrollView
@@ -258,7 +258,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="You haven't created any teams yet."
-                            android:textColor="#666666"
+                            android:textColor="@color/gtf_text_muted"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -276,7 +276,7 @@
         android:layout_height="72dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="#D9E1F2">
+        android:background="@color/gtf_surface_alt">
 
         <ImageButton
             android:id="@+id/buttonHome"
@@ -286,7 +286,7 @@
             android:src="@drawable/ic_nav_home"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6C4FB3"
+            app:tint="@color/gtf_primary"
             android:contentDescription="Home" />
 
         <ImageButton
@@ -297,8 +297,19 @@
             android:src="@drawable/ic_nav_search"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Search" />
+
+        <ImageButton
+            android:id="@+id/navLfg"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_nav_lfg"
+            android:background="@android:color/transparent"
+            android:scaleType="center"
+            app:tint="@color/gtf_text_muted"
+            android:contentDescription="Looking for Group" />
 
         <FrameLayout
             android:layout_width="0dp"
@@ -312,7 +323,7 @@
                 android:src="@drawable/ic_nav_messages"
                 android:background="@android:color/transparent"
                 android:scaleType="center"
-                app:tint="#6B6B75"
+                app:tint="@color/gtf_text_muted"
                 android:contentDescription="Messages" />
 
             <TextView
@@ -327,7 +338,7 @@
                 android:paddingStart="5dp"
                 android:paddingEnd="5dp"
                 android:text="1"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/gtf_on_primary"
                 android:textStyle="bold"
                 android:textSize="11sp"
                 android:background="@drawable/notification_badge_background"
@@ -345,7 +356,7 @@
             android:src="@drawable/ic_nav_profile"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Profile" />
 
     </LinearLayout>

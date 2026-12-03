@@ -158,6 +158,11 @@ App code: `AndroidApp/app/src/main/java/com/example/gamingteamfinder/`, layouts 
 | Settings and account | `SettingsActivity`, `AccountActivity` |
 | Helpers | `utils/` (`TeamLogoHelper`, `TeamScheduleFormatter`) |
 
+Colors: use the palette in `res/values/colors.xml` (light, "Daylight Blue") and
+`res/values-night/colors.xml` (dark, "Midnight Violet"): `@color/gtf_*` in XML and
+`ContextCompat.getColor(context, R.color.gtf_*)` in code. Do not add new hex colors to layouts or code.
+Designs: Figma file "Gaming Team Finder - UI".
+
 Most screens are still flat in the root package. **New code goes in a package per area**
 (`profile/`, `friends/`, `notifications/`, `messages/`, `teams/`, ...), one class per file.
 Move old files only as part of a planned change, not as a side effect.

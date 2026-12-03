@@ -1,5 +1,9 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
+import androidx.core.content.ContextCompat;
+
 import com.example.gamingteamfinder.profile.UserProfileInitializer;
 
 import android.view.View;
@@ -67,6 +71,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+        BottomNavBar.bindLfgButton(this);
 
         // Firebase
         mAuth = FirebaseAuth.getInstance();
@@ -269,7 +274,7 @@ public class HomeActivity extends AppCompatActivity {
                                 "You haven't created or joined any teams yet."
                         );
 
-                        emptyText.setTextColor(Color.DKGRAY);
+                        emptyText.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted));
                         emptyText.setTextSize(14);
 
                         teamsContainer.addView(emptyText);
@@ -343,7 +348,7 @@ public class HomeActivity extends AppCompatActivity {
                 android.graphics.drawable.GradientDrawable.OVAL
         );
 
-        circle.setColor(Color.parseColor("#CED8F0"));
+        circle.setColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_surface_alt));
 
         logo.setBackground(circle);
         logo.setClipToOutline(true);
@@ -359,7 +364,7 @@ public class HomeActivity extends AppCompatActivity {
         TextView nameText = new TextView(this);
 
         nameText.setText(teamName);
-        nameText.setTextColor(Color.parseColor("#303443"));
+        nameText.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text));
         nameText.setTextSize(13);
         nameText.setTypeface(null, Typeface.NORMAL);
         nameText.setGravity(Gravity.CENTER);
@@ -614,7 +619,7 @@ public class HomeActivity extends AppCompatActivity {
         avatar.setGravity(Gravity.CENTER);
         avatar.setText(initials);
         avatar.setTextSize(20);
-        avatar.setTextColor(Color.parseColor("#30364F"));
+        avatar.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text));
         avatar.setBackgroundResource(R.drawable.friend_avatar_background);
 
         TextView friendName = new TextView(this);
@@ -629,14 +634,14 @@ public class HomeActivity extends AppCompatActivity {
 
             onlineStatus.setText("● Online");
             onlineStatus.setTextColor(
-                    Color.parseColor("#3FAE64")
+                    ContextCompat.getColor(HomeActivity.this, R.color.gtf_success)
             );
 
         } else {
 
             onlineStatus.setText("● Offline");
             onlineStatus.setTextColor(
-                    Color.parseColor("#9E9E9E")
+                    ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted)
             );
         }
 
@@ -679,9 +684,7 @@ public class HomeActivity extends AppCompatActivity {
                                         );
 
                                         onlineStatus.setTextColor(
-                                                Color.parseColor(
-                                                        "#3FAE64"
-                                                )
+                                                ContextCompat.getColor(HomeActivity.this, R.color.gtf_success)
                                         );
 
                                     } else {
@@ -691,9 +694,7 @@ public class HomeActivity extends AppCompatActivity {
                                         );
 
                                         onlineStatus.setTextColor(
-                                                Color.parseColor(
-                                                        "#9E9E9E"
-                                                )
+                                                ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted)
                                         );
                                     }
                                 }
@@ -746,7 +747,7 @@ public class HomeActivity extends AppCompatActivity {
 
                         TextView errorText = new TextView(this);
                         errorText.setText("Failed to load friends.");
-                        errorText.setTextColor(Color.RED);
+                        errorText.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_danger));
                         errorText.setTextSize(14);
 
                         friendsContainer.addView(errorText);
@@ -915,7 +916,7 @@ public class HomeActivity extends AppCompatActivity {
         noFriends.setText("No friends yet");
         noFriends.setTextSize(14);
         noFriends.setTextColor(
-                Color.parseColor("#777777")
+                ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted)
         );
 
         friendsContainer.addView(noFriends);
@@ -929,7 +930,7 @@ public class HomeActivity extends AppCompatActivity {
         warningText.setTextSize(13);
 
         warningText.setTextColor(
-                Color.parseColor("#C84545")
+                ContextCompat.getColor(HomeActivity.this, R.color.gtf_danger)
         );
 
         warningText.setMaxWidth(dpToPx(180));

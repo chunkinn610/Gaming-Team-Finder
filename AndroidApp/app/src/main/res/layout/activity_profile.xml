@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF1FA">
+    android:background="@color/gtf_bg">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -178,8 +178,8 @@
                 android:layout_height="56dp"
                 android:text="EDIT PROFILE"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#6C4FB3"
+                android:textColor="@color/gtf_on_primary"
+                android:backgroundTint="@color/gtf_primary"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="20dp" />
 
@@ -193,7 +193,7 @@
         android:layout_height="72dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="#D9E1F2">
+        android:background="@color/gtf_surface_alt">
 
         <ImageButton
             android:id="@+id/buttonNavHome"
@@ -205,7 +205,7 @@
             android:padding="10dp"
             android:contentDescription="Home"
             app:srcCompat="@drawable/ic_nav_home"
-            app:tint="#7B8193" />
+            app:tint="@color/gtf_text_muted" />
 
         <ImageButton
             android:id="@+id/buttonNavSearch"
@@ -217,7 +217,19 @@
             android:padding="10dp"
             android:contentDescription="Search"
             app:srcCompat="@drawable/ic_nav_search"
-            app:tint="#7B8193" />
+            app:tint="@color/gtf_text_muted" />
+
+        <ImageButton
+            android:id="@+id/navLfg"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:scaleType="centerInside"
+            android:padding="10dp"
+            android:contentDescription="Looking for Group"
+            app:srcCompat="@drawable/ic_nav_lfg"
+            app:tint="@color/gtf_text_muted" />
 
         <ImageButton
             android:id="@+id/buttonNavMessages"
@@ -229,7 +241,7 @@
             android:padding="10dp"
             android:contentDescription="Messages"
             app:srcCompat="@drawable/ic_nav_messages"
-            app:tint="#7B8193" />
+            app:tint="@color/gtf_text_muted" />
 
         <ImageButton
             android:id="@+id/buttonNavProfile"
@@ -241,7 +253,7 @@
             android:padding="10dp"
             android:contentDescription="Profile"
             app:srcCompat="@drawable/ic_nav_profile"
-            app:tint="#4F35A5" />
+            app:tint="@color/gtf_primary" />
 
     </LinearLayout>
 

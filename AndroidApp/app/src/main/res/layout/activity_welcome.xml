@@ -45,7 +45,7 @@
                 android:text="Find your squad.\nPlay Together."
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#1F2430"
+                android:textColor="@color/gtf_text"
                 android:gravity="center"
                 android:textAlignment="center"
                 android:layout_marginBottom="42dp" />
@@ -57,9 +57,9 @@
                 android:text="Sign in with Riot account"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textColor="#3B1B5A"
+                android:textColor="@color/gtf_text"
                 android:textSize="13sp"
-                android:backgroundTint="#D6BFEA"
+                android:backgroundTint="@color/gtf_primary_soft"
                 android:layout_marginBottom="14dp"
 
                 app:cornerRadius="26dp"
@@ -74,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:text="OR"
                 android:textSize="12sp"
-                android:textColor="#6B6B75"
+                android:textColor="@color/gtf_text_muted"
                 android:layout_marginBottom="14dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -84,9 +84,9 @@
                 android:text="Sign in with Google"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textColor="#3B1B5A"
+                android:textColor="@color/gtf_text"
                 android:textSize="13sp"
-                android:backgroundTint="#D6BFEA"
+                android:backgroundTint="@color/gtf_primary_soft"
                 android:layout_marginBottom="14dp"
 
                 app:cornerRadius="26dp"
@@ -103,9 +103,9 @@
                 android:text="Create account with e-mail"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textColor="#3B1B5A"
+                android:textColor="@color/gtf_text"
                 android:textSize="13sp"
-                android:backgroundTint="#D6BFEA"
+                android:backgroundTint="@color/gtf_primary_soft"
 
                 app:cornerRadius="26dp"
                 app:icon="@drawable/email_icon"
