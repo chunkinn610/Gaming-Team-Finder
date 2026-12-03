@@ -2,6 +2,8 @@ package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 import com.example.gamingteamfinder.home.HomeCardText;
+import com.example.gamingteamfinder.home.HomeSearchController;
+import com.example.gamingteamfinder.home.HomeSearchItem;
 
 import androidx.core.content.ContextCompat;
 
@@ -55,6 +57,9 @@ public class HomeActivity extends AppCompatActivity {
 
     private LinearLayout friendsContainer;
 
+    // Search box at the top of Home
+    private HomeSearchController homeSearch;
+
     private ListenerRegistration messageUnreadListener;
 
     // Listener for My Teams
@@ -93,6 +98,14 @@ public class HomeActivity extends AppCompatActivity {
         textMessageBadge.setVisibility(View.GONE);
 
         friendsContainer = findViewById(R.id.friendsContainer);
+
+        homeSearch = new HomeSearchController(
+                this,
+                findViewById(R.id.editHomeSearch),
+                findViewById(R.id.buttonClearSearch),
+                findViewById(R.id.layoutSearchResults),
+                findViewById(R.id.layoutHomeSections)
+        );
 
         // Quick Actions
         View buttonFindPlayers = findViewById(R.id.buttonFindPlayers);
@@ -310,7 +323,10 @@ public class HomeActivity extends AppCompatActivity {
 
                     teamsContainer.removeAllViews();
 
+                    List<HomeSearchItem> searchTeams = new ArrayList<>();
+
                     if (snapshot == null || snapshot.isEmpty()) {
+                        homeSearch.setTeams(searchTeams);
 
                         TextView emptyText = new TextView(this);
 
@@ -339,7 +355,12 @@ public class HomeActivity extends AppCompatActivity {
                                 teamName != null ? teamName : "Team",
                                 logoId
                         );
+
+                        searchTeams.add(HomeSearchItem.team(
+                                teamId, teamName != null ? teamName : "Team"));
                     }
+
+                    homeSearch.setTeams(searchTeams);
                 });
     }
 
@@ -752,6 +773,7 @@ public class HomeActivity extends AppCompatActivity {
 
         clearHomeFriendStatusListeners();
         friendsContainer.removeAllViews();
+        homeSearch.clearFriends();
 
         final int loadVersion = ++homeFriendsLoadVersion;
 
@@ -776,6 +798,7 @@ public class HomeActivity extends AppCompatActivity {
 
                     clearHomeFriendStatusListeners();
                     friendsContainer.removeAllViews();
+                    homeSearch.clearFriends();
 
                     if (error != null || friendSnapshots == null) {
 
@@ -873,17 +896,21 @@ public class HomeActivity extends AppCompatActivity {
                                     boolean isOnline =
                                             Boolean.TRUE.equals(onlineValue);
 
+                                    String gameAndRank = HomeCardText.gameAndRank(
+                                            userDocument.getString("game"),
+                                            userDocument.getString("rank")
+                                    );
+
                                     addFriend(
                                             friendsContainer,
                                             finalFriendUid,
                                             initials,
                                             displayName,
-                                            HomeCardText.gameAndRank(
-                                                    userDocument.getString("game"),
-                                                    userDocument.getString("rank")
-                                            ),
+                                            gameAndRank,
                                             isOnline
                                     );
+
+                                    homeSearch.addFriend(finalFriendUid, displayName, gameAndRank);
                                 })
                                 .addOnFailureListener(e -> {
 
