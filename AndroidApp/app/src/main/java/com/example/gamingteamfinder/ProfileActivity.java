@@ -3,9 +3,11 @@ package com.example.gamingteamfinder;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import com.example.gamingteamfinder.profile.ProfileText;
+import com.example.gamingteamfinder.home.HomeCardText;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -55,7 +57,7 @@ public class ProfileActivity extends AppCompatActivity {
         textAvailability = findViewById(R.id.textAvailability);
         textAvatar = findViewById(R.id.textAvatar);
 
-        Button buttonBack = findViewById(R.id.buttonBack);
+        View buttonBack = findViewById(R.id.buttonBack);
         Button buttonEditProfile = findViewById(R.id.buttonEditProfile);
 
         ImageButton buttonNavHome = findViewById(R.id.buttonNavHome);
@@ -203,6 +205,22 @@ public class ProfileActivity extends AppCompatActivity {
         textAvailability.setText(availability);
 
         updateAvatar(displayName);
+
+        showChip(R.id.chipGame, game);
+        showChip(R.id.chipRank, rank);
+        showChip(R.id.chipRole, role);
+    }
+
+    /** Shows a header chip with the value, or hides it when the value is not set. */
+    private void showChip(int chipId, String value) {
+        TextView chip = findViewById(chipId);
+        String text = HomeCardText.chipOrNull(value);
+        if (text == null) {
+            chip.setVisibility(View.GONE);
+        } else {
+            chip.setText(text);
+            chip.setVisibility(View.VISIBLE);
+        }
     }
 
     private String getValue(
@@ -259,5 +277,8 @@ public class ProfileActivity extends AppCompatActivity {
         textRole.setText("");
         textAvailability.setText("");
         textAvatar.setText("");
+        showChip(R.id.chipGame, null);
+        showChip(R.id.chipRank, null);
+        showChip(R.id.chipRole, null);
     }
 }
