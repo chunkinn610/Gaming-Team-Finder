@@ -131,7 +131,8 @@ Paid features or services (for example push notifications) wait for a later stag
 
 - JVM unit tests: `AndroidApp/app/src/test/` (one test class per helper, same package). Run in Android Studio
   (right-click the `test` folder > Run Tests) or `gradlew :app:testDebugUnitTest` from `AndroidApp`.
-  They need no phone and no Firebase; Firestore documents are mocked with Mockito.
+  They need no phone and no Firebase. Do not mock Firestore classes (Mockito cannot mock them on newer
+  Java versions); give helpers a plain-value method and test that instead (see `PlayerFilter`, `LfgPost.fromFields`).
 - Device tests: `AndroidApp/app/src/androidTest/` (need an emulator or phone).
 - Keep logic that can be tested (parsing, formatting, rules) in small helper classes, not inside activities.
 
