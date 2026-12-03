@@ -19,9 +19,11 @@ import com.example.gamingteamfinder.MessagesActivity;
 import com.example.gamingteamfinder.ProfileActivity;
 import com.example.gamingteamfinder.R;
 import com.example.gamingteamfinder.SearchPlayerActivity;
+import com.example.gamingteamfinder.teams.lfg.LfgActivity;
 
 /**
- * Adds the shared bottom navigation bar under a screen's layout.
+ * Adds the shared bottom navigation bar (Home, Players/Teams, LFG, Messages,
+ * Profile) under a screen's layout.
  *
  * Call {@link #attach(Activity, Tab)} right after setContentView. The screen's
  * own layout is kept as it is and placed above the bar.
@@ -29,7 +31,7 @@ import com.example.gamingteamfinder.SearchPlayerActivity;
 public final class BottomNavBar {
 
     /** The tab to highlight. NONE when the screen is not one of the tabs. */
-    public enum Tab { HOME, PLAYERS, MESSAGES, PROFILE, NONE }
+    public enum Tab { HOME, PLAYERS, LFG, MESSAGES, PROFILE, NONE }
 
     private BottomNavBar() {
     }
@@ -67,8 +69,26 @@ public final class BottomNavBar {
 
         setUpButton(activity, bar, R.id.navHome, Tab.HOME, current, HomeActivity.class);
         setUpButton(activity, bar, R.id.navPlayers, Tab.PLAYERS, current, SearchPlayerActivity.class);
+        setUpButton(activity, bar, R.id.navLfg, Tab.LFG, current, LfgActivity.class);
         setUpButton(activity, bar, R.id.navMessages, Tab.MESSAGES, current, MessagesActivity.class);
         setUpButton(activity, bar, R.id.navProfile, Tab.PROFILE, current, ProfileActivity.class);
+    }
+
+    /**
+     * Wires the LFG button on screens that still have their own bottom bar
+     * (Home, Players/Teams, Player Detail, Messages, Profile, Friends,
+     * Notifications). Those layouts include a button with id navLfg.
+     */
+    public static void bindLfgButton(Activity activity) {
+        View button = activity.findViewById(R.id.navLfg);
+        if (button == null) {
+            return;
+        }
+        button.setOnClickListener(v -> {
+            Intent intent = new Intent(activity, LfgActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            activity.startActivity(intent);
+        });
     }
 
     private static void setUpButton(

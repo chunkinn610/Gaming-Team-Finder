@@ -54,7 +54,7 @@ class LfgActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lfg)
-        BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
+        BottomNavBar.attach(this, BottomNavBar.Tab.LFG)
 
         postsContainer = findViewById(R.id.layoutLfgPosts)
         emptyText = findViewById(R.id.textLfgEmpty)
