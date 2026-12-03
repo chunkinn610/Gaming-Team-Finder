@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF1FA">
+    android:background="@color/gtf_bg">
 
     <!-- MAIN CONTENT -->
     <LinearLayout
@@ -33,8 +33,8 @@
                 android:text="← Back"
                 android:textAllCaps="false"
                 android:textSize="16sp"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#6C4FB3" />
+                android:textColor="@color/gtf_on_primary"
+                android:backgroundTint="@color/gtf_primary" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -42,7 +42,7 @@
                 android:text="Search Results"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="#222222"
+                android:textColor="@color/gtf_text"
                 android:layout_marginStart="12dp" />
 
         </LinearLayout>
@@ -63,8 +63,8 @@
                 android:text="Players"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="#6C4FB3" />
+                android:textColor="@color/gtf_on_primary"
+                android:background="@color/gtf_primary" />
 
             <TextView
                 android:id="@+id/tabTeams"
@@ -75,8 +75,8 @@
                 android:text="Teams"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="#444444"
-                android:background="#D5D5D5" />
+                android:textColor="@color/gtf_text_muted"
+                android:background="@color/gtf_surface_alt" />
 
         </LinearLayout>
 
@@ -87,8 +87,8 @@
             android:layout_height="42dp"
             android:text="Filter"
             android:textAllCaps="false"
-            android:textColor="#333333"
-            android:backgroundTint="#D9D9D9"
+            android:textColor="@color/gtf_text"
+            android:backgroundTint="@color/gtf_surface"
             android:layout_marginBottom="16dp" />
 
         <!-- PLAYER LIST -->
@@ -133,7 +133,7 @@
         android:layout_height="72dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="#D9E1F2">
+        android:background="@color/gtf_surface_alt">
         <ImageButton
             android:id="@+id/buttonNavHome"
             android:layout_width="0dp"
@@ -142,7 +142,7 @@
             android:src="@drawable/ic_nav_home"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Home" />
 
         <ImageButton
@@ -153,7 +153,7 @@
             android:src="@drawable/ic_nav_search"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6C4FB3"
+            app:tint="@color/gtf_primary"
             android:contentDescription="Search" />
 
         <ImageButton
@@ -164,7 +164,7 @@
             android:src="@drawable/ic_nav_messages"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Messages" />
 
         <ImageButton
@@ -175,7 +175,7 @@
             android:src="@drawable/ic_nav_profile"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Profile" />
 
     </LinearLayout>

@@ -4,9 +4,8 @@
 
     <gradient
         android:angle="270"
-        android:startColor="#D999F0"
-        android:centerColor="#D5D7F5"
-        android:endColor="#A9EDF0"
+        android:startColor="@color/gtf_auth_gradient_start"
+        android:endColor="@color/gtf_auth_gradient_end"
         android:type="linear" />
 
 </shape>

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#EEF1FA"
+    android:background="@color/gtf_bg"
     android:paddingTop="16dp">
 
     <!-- Top Bar -->
@@ -24,8 +24,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="← Back"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#6C4FB3" />
+            android:textColor="@color/gtf_on_primary"
+            android:backgroundTint="@color/gtf_primary" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -34,7 +34,7 @@
             android:text="Notifications"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="#222222" />
+            android:textColor="@color/gtf_text" />
 
     </LinearLayout>
 
@@ -60,7 +60,7 @@
                 android:gravity="center"
                 android:text="Loading..."
                 android:textSize="16sp"
-                android:textColor="#555555" />
+                android:textColor="@color/gtf_text_muted" />
 
             <TextView
                 android:id="@+id/textEmptyState"
@@ -70,7 +70,7 @@
                 android:gravity="center"
                 android:text="No new notifications."
                 android:textSize="16sp"
-                android:textColor="#555555"
+                android:textColor="@color/gtf_text_muted"
                 android:visibility="gone" />
 
             <TextView
@@ -81,7 +81,7 @@
                 android:text="Friend Requests"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#222222"
+                android:textColor="@color/gtf_text"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -100,7 +100,7 @@
                 android:text="Team Join Requests"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#222222"
+                android:textColor="@color/gtf_text"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -120,7 +120,7 @@
         android:layout_height="72dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="#D9E1F2">
+        android:background="@color/gtf_surface_alt">
 
         <ImageButton
             android:id="@+id/buttonHome"
@@ -130,7 +130,7 @@
             android:src="@drawable/ic_nav_home"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Home" />
 
         <ImageButton
@@ -141,7 +141,7 @@
             android:src="@drawable/ic_nav_search"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Search" />
 
         <ImageButton
@@ -152,7 +152,7 @@
             android:src="@drawable/ic_nav_messages"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Messages" />
 
         <ImageButton
@@ -163,7 +163,7 @@
             android:src="@drawable/ic_nav_profile"
             android:background="@android:color/transparent"
             android:scaleType="center"
-            app:tint="#6B6B75"
+            app:tint="@color/gtf_text_muted"
             android:contentDescription="Profile" />
 
     </LinearLayout>

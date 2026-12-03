@@ -49,7 +49,7 @@ public class TeamJoinRequestCard {
         messageText = new TextView(context);
         messageText.setText("Loading...");
         messageText.setTextSize(17);
-        messageText.setTextColor(NotificationCardStyle.TITLE_COLOR);
+        messageText.setTextColor(NotificationCardStyle.titleColor(context));
         messageText.setPadding(0, 0, 0, NotificationCardStyle.dp(context, 12));
         root.addView(messageText);
 

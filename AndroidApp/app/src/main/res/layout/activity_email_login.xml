@@ -23,7 +23,7 @@
             android:text="← Back"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#5B2A86"
+            android:textColor="@color/gtf_primary"
             android:gravity="start"
             android:paddingTop="8dp"
             android:paddingBottom="12dp"
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:text="User Login"
             android:textSize="20sp"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/gtf_text"
             android:layout_marginBottom="32dp" />
 
         <TextView
@@ -55,7 +55,7 @@
             android:layout_height="wrap_content"
             android:text="Email"
             android:textStyle="bold"
-            android:textColor="#3D5775"
+            android:textColor="@color/gtf_text_muted"
             android:layout_marginBottom="6dp" />
 
         <EditText
@@ -65,7 +65,7 @@
             android:hint="Enter your email"
             android:inputType="textEmailAddress"
             android:padding="14dp"
-            android:background="#EEFFFFFF"
+            android:background="@color/gtf_surface"
             android:layout_marginBottom="18dp" />
 
         <TextView
@@ -73,7 +73,7 @@
             android:layout_height="wrap_content"
             android:text="Password"
             android:textStyle="bold"
-            android:textColor="#3D5775"
+            android:textColor="@color/gtf_text_muted"
             android:layout_marginBottom="6dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -82,7 +82,7 @@
             app:boxBackgroundMode="none"
             app:hintEnabled="false"
             app:endIconMode="password_toggle"
-            app:endIconTint="#496987">
+            app:endIconTint="@color/gtf_text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editPassword"
@@ -92,9 +92,9 @@
                 android:inputType="textPassword"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:background="#EEFFFFFF"
-                android:textColor="#1F2430"
-                android:textColorHint="#A0A0A0" />
+                android:background="@color/gtf_surface"
+                android:textColor="@color/gtf_text"
+                android:textColorHint="@color/gtf_text_muted" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -118,7 +118,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Remember me"
-                    android:textColor="#496987" />
+                    android:textColor="@color/gtf_text_muted" />
 
                 <TextView
                     android:id="@+id/textForgotPassword"
@@ -129,7 +129,7 @@
                     android:padding="4dp"
                     android:background="@drawable/clickable_text_background"
                     android:text="Forgot Password?"
-                    android:textColor="#496987"
+                    android:textColor="@color/gtf_text_muted"
                     android:textStyle="bold" />
 
             </LinearLayout>
@@ -142,7 +142,7 @@
                 android:layout_marginTop="8dp"
                 android:text="Without Remember Me, you'll need to sign in again the next time you open the app. Tap LOGIN again to continue."
                 android:textSize="12sp"
-                android:textColor="#8A5A17"
+                android:textColor="@color/gtf_accent"
                 android:lineSpacingExtra="3dp"
                 android:visibility="gone" />
 
@@ -155,15 +155,15 @@
             android:layout_height="56dp"
             android:text="LOGIN"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#376DA4"
+            android:textColor="@color/gtf_on_primary"
+            android:backgroundTint="@color/gtf_primary"
             android:layout_marginBottom="28dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Don't have an account?"
-            android:textColor="#496987"
+            android:textColor="@color/gtf_text_muted"
             android:layout_marginBottom="8dp" />
 
         <Button
@@ -176,7 +176,7 @@
             android:padding="4dp"
             android:background="@drawable/clickable_text_background"
             android:textStyle="bold"
-            android:textColor="#376DA4"
+            android:textColor="@color/gtf_primary"
             android:backgroundTint="#00FFFFFF" />
 
     </LinearLayout>

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#EEF1FA">
+    android:background="@color/gtf_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -29,7 +29,7 @@
                 android:gravity="center"
                 android:text="←"
                 android:textSize="28sp"
-                android:textColor="#30364F"
+                android:textColor="@color/gtf_text"
                 android:clickable="true"
                 android:focusable="true"
                 android:contentDescription="Back" />
@@ -41,7 +41,7 @@
                 android:text="Account"
                 android:textSize="28sp"
                 android:textStyle="bold"
-                android:textColor="#30364F" />
+                android:textColor="@color/gtf_text" />
 
         </LinearLayout>
 
@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:text="Manage your account information and security."
             android:textSize="14sp"
-            android:textColor="#747887"
+            android:textColor="@color/gtf_text_muted"
             android:layout_marginBottom="26dp" />
 
         <!-- Change Email -->
@@ -69,7 +69,7 @@
                 android:layout_height="44dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_account_email"
-                app:tint="#6C4FB3"
+                app:tint="@color/gtf_primary"
                 android:background="@drawable/bg_settings_icon"
                 android:contentDescription="Email icon" />
 
@@ -86,7 +86,7 @@
                     android:text="Change Email"
                     android:textSize="17sp"
                     android:textStyle="bold"
-                    android:textColor="#30364F" />
+                    android:textColor="@color/gtf_text" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -94,7 +94,7 @@
                     android:layout_marginTop="4dp"
                     android:text="Update your login email"
                     android:textSize="12sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
             </LinearLayout>
 
             <TextView
@@ -103,7 +103,7 @@
                 android:gravity="center"
                 android:text="›"
                 android:textSize="28sp"
-                android:textColor="#747887" />
+                android:textColor="@color/gtf_text_muted" />
 
         </LinearLayout>
 
@@ -123,7 +123,7 @@
                 android:layout_height="44dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_account_password"
-                app:tint="#6C4FB3"
+                app:tint="@color/gtf_primary"
                 android:background="@drawable/bg_settings_icon"
                 android:contentDescription="Password icon" />
 
@@ -140,7 +140,7 @@
                     android:text="Change Password"
                     android:textSize="17sp"
                     android:textStyle="bold"
-                    android:textColor="#30364F" />
+                    android:textColor="@color/gtf_text" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -148,7 +148,7 @@
                     android:layout_marginTop="4dp"
                     android:text="Manage your account security"
                     android:textSize="12sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
             </LinearLayout>
 
             <TextView
@@ -157,7 +157,7 @@
                 android:gravity="center"
                 android:text="›"
                 android:textSize="28sp"
-                android:textColor="#747887" />
+                android:textColor="@color/gtf_text_muted" />
 
         </LinearLayout>
 
@@ -177,7 +177,7 @@
                 android:layout_height="44dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_account_riot"
-                app:tint="#6C4FB3"
+                app:tint="@color/gtf_primary"
                 android:background="@drawable/bg_settings_icon"
                 android:contentDescription="Riot Account icon" />
 
@@ -194,7 +194,7 @@
                     android:text="Riot Account"
                     android:textSize="17sp"
                     android:textStyle="bold"
-                    android:textColor="#30364F" />
+                    android:textColor="@color/gtf_text" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -202,7 +202,7 @@
                     android:layout_marginTop="4dp"
                     android:text="Manage your Riot ID"
                     android:textSize="12sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
             </LinearLayout>
 
             <TextView
@@ -211,7 +211,7 @@
                 android:gravity="center"
                 android:text="›"
                 android:textSize="28sp"
-                android:textColor="#747887" />
+                android:textColor="@color/gtf_text_muted" />
 
         </LinearLayout>
 
@@ -231,7 +231,7 @@
                 android:layout_height="44dp"
                 android:padding="10dp"
                 android:src="@drawable/ic_account_logout"
-                app:tint="#C84545"
+                app:tint="@color/gtf_danger"
                 android:background="@drawable/bg_settings_icon"
                 android:contentDescription="Log Out icon" />
 
@@ -248,7 +248,7 @@
                     android:text="Log Out"
                     android:textSize="17sp"
                     android:textStyle="bold"
-                    android:textColor="#C84545" />
+                    android:textColor="@color/gtf_danger" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -256,7 +256,7 @@
                     android:layout_marginTop="4dp"
                     android:text="Sign out of Gaming Team Finder"
                     android:textSize="12sp"
-                    android:textColor="#747887" />
+                    android:textColor="@color/gtf_text_muted" />
             </LinearLayout>
 
             <TextView
@@ -265,7 +265,7 @@
                 android:gravity="center"
                 android:text="›"
                 android:textSize="28sp"
-                android:textColor="#747887" />
+                android:textColor="@color/gtf_text_muted" />
 
         </LinearLayout>
 
