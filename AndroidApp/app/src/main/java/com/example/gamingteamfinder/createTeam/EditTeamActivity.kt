@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.createTeam
 
+import com.example.gamingteamfinder.navigation.BottomNavBar
+
 import androidx.core.content.ContextCompat
 
 import android.app.AlertDialog
@@ -31,6 +33,7 @@ class EditTeamActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_edit_team)
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
         teamId = intent.getStringExtra("TEAM_ID").orEmpty()
         if (teamId.isBlank()) {
             Toast.makeText(this, "Team ID missing", Toast.LENGTH_SHORT).show()

@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.teams.lfg
 
+import com.example.gamingteamfinder.navigation.BottomNavBar
+
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -52,6 +54,7 @@ class LfgActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lfg)
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
 
         postsContainer = findViewById(R.id.layoutLfgPosts)
         emptyText = findViewById(R.id.textLfgEmpty)

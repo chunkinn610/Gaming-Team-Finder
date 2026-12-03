@@ -1,6 +1,8 @@
 
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -20,6 +22,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {

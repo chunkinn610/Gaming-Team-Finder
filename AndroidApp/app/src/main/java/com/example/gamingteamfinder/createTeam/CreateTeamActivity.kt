@@ -1,5 +1,7 @@
 package com.example.gamingteamfinder.createTeam
 
+import com.example.gamingteamfinder.navigation.BottomNavBar
+
 import androidx.core.content.ContextCompat
 
 import android.os.Bundle
@@ -46,6 +48,7 @@ class CreateTeamActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_team)
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
         // Back button
         val buttonBack = findViewById<Button>(R.id.buttonBack)
 

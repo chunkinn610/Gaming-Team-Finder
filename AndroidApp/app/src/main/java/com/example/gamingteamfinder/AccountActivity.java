@@ -1,6 +1,8 @@
 
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.navigation.BottomNavBar;
+
 import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Color;
@@ -30,6 +32,7 @@ public class AccountActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_account);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {
