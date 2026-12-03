@@ -2,7 +2,10 @@ package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 import com.example.gamingteamfinder.home.HomeCardText;
+import com.example.gamingteamfinder.home.HomeFeature;
+import com.example.gamingteamfinder.home.HomeFeatureLauncher;
 import com.example.gamingteamfinder.home.HomeSearchController;
+import com.example.gamingteamfinder.home.QuickActionTiles;
 import com.example.gamingteamfinder.home.HomeSearchItem;
 
 import androidx.core.content.ContextCompat;
@@ -60,6 +63,9 @@ public class HomeActivity extends AppCompatActivity {
     // Search box at the top of Home
     private HomeSearchController homeSearch;
 
+    // Quick Actions: the 4 features this player opens most
+    private QuickActionTiles quickActionTiles;
+
     private ListenerRegistration messageUnreadListener;
 
     // Listener for My Teams
@@ -107,33 +113,20 @@ public class HomeActivity extends AppCompatActivity {
                 findViewById(R.id.layoutHomeSections)
         );
 
-        // Quick Actions
-        View buttonFindPlayers = findViewById(R.id.buttonFindPlayers);
-        View buttonTeam = findViewById(R.id.buttonTeam);
+        quickActionTiles = new QuickActionTiles(this, findViewById(R.id.layoutQuickActions));
+
+        // Top bar
         ImageView buttonFriends = findViewById(R.id.buttonFriends);
         ImageButton buttonSettings = findViewById(R.id.buttonSettings);
 
         // Open Settings
-        buttonSettings.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    SettingsActivity.class
-            );
-
-            startActivity(intent);
-        });
+        buttonSettings.setOnClickListener(v ->
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.SETTINGS));
 
 
         // Open Friends
-        buttonFriends.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    FriendsActivity.class
-            );
-
-            startActivity(intent);
-        });
+        buttonFriends.setOnClickListener(v ->
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.FRIENDS));
 
         // Bottom Navigation
         ImageButton buttonHome = findViewById(R.id.buttonHome);
@@ -144,44 +137,15 @@ public class HomeActivity extends AppCompatActivity {
 
         // Welcome card opens the player's own profile
         findViewById(R.id.cardWelcome).setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, ProfileActivity.class)));
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.PROFILE));
 
         // "See all" next to Friends
         findViewById(R.id.textFriendsSeeAll).setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, FriendsActivity.class)));
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.FRIENDS));
 
         // Notifications
-        notificationContainer.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    NotificationsActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-        // Browse Players
-        buttonFindPlayers.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, SearchPlayerActivity.class);
-            startActivity(intent);
-        });
-
-
-        // Create Team
-        buttonTeam.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, CreateTeamActivity.class);
-            startActivity(intent);
-        });
-
-        // Looking for Group posts
-        findViewById(R.id.buttonLfg).setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, LfgActivity.class)));
-
-        // Messages
-        findViewById(R.id.buttonHomeMessages).setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, MessagesActivity.class)));
-
+        notificationContainer.setOnClickListener(v ->
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.NOTIFICATIONS));
 
         // Home
         buttonHome.setOnClickListener(v -> {
@@ -190,29 +154,18 @@ public class HomeActivity extends AppCompatActivity {
 
 
         // Search
-        buttonSearch.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, SearchPlayerActivity.class);
-            startActivity(intent);
-        });
+        buttonSearch.setOnClickListener(v ->
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.FIND_PLAYERS));
 
 
         // Messages
-        buttonMessages.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    MessagesActivity.class
-            );
-
-            startActivity(intent);
-        });
+        buttonMessages.setOnClickListener(v ->
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.MESSAGES));
 
 
         // Profile
-        buttonProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
-            startActivity(intent);
-        });
+        buttonProfile.setOnClickListener(v ->
+                HomeFeatureLauncher.open(HomeActivity.this, HomeFeature.PROFILE));
     }
 
 
@@ -220,6 +173,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
+        quickActionTiles.refresh();
         loadNotificationBadge();
         loadWelcomeCard();
         loadFriends();
@@ -229,18 +183,13 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void startLfgBadge() {
-        TextView badge = findViewById(R.id.textLfgBadge);
         if (lfgBadgeCounter == null) {
             lfgBadgeCounter = new LfgBadgeCounter(this);
         }
-        lfgBadgeCounter.start(count -> {
-            if (count > 0) {
-                badge.setText(count > 9 ? "9+" : String.valueOf(count));
-                badge.setVisibility(View.VISIBLE);
-            } else {
-                badge.setVisibility(View.GONE);
-            }
-        });
+        // Shown on the LFG tile while it is one of the 4 Quick Actions
+        lfgBadgeCounter.start(count -> quickActionTiles.setBadge(
+                HomeFeature.LFG,
+                count > 0 ? (count > 9 ? "9+" : String.valueOf(count)) : null));
     }
 
 

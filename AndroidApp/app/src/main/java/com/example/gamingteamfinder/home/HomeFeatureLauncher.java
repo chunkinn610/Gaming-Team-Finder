@@ -15,13 +15,14 @@ import com.example.gamingteamfinder.messages.safety.BlockedPlayersActivity;
 import com.example.gamingteamfinder.notifications.NotificationsActivity;
 import com.example.gamingteamfinder.teams.lfg.LfgActivity;
 
-/** Opens a HomeFeature and gives its icon. */
+/** Opens a HomeFeature (and counts it for Quick Actions) and gives its icon. */
 public final class HomeFeatureLauncher {
 
     private HomeFeatureLauncher() {
     }
 
     public static void open(Activity activity, HomeFeature feature) {
+        QuickActionUsageStore.record(activity, feature);
         activity.startActivity(new Intent(activity, screenFor(feature)));
     }
 
