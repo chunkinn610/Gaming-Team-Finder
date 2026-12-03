@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.messages.FriendshipSince;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import androidx.core.content.ContextCompat;
@@ -409,6 +410,11 @@ public class MessagesActivity extends AppCompatActivity {
                         String finalFriendUid =
                                 friendUid;
 
+                        // Start of this friendship. A conversation last
+                        // updated before it belongs to an earlier friendship.
+                        Timestamp friendsSince =
+                                friendDocument.getTimestamp("createdAt");
+
 
                         db.collection("users")
                                 .document(friendUid)
@@ -476,7 +482,29 @@ public class MessagesActivity extends AppCompatActivity {
                                         unreadCount = 0L;
                                     }
 
-                                    if (conversationUpdatedAt != null) {
+                                    if (FriendshipSince.isBeforeFriendship(
+                                            conversationUpdatedAt,
+                                            friendsSince)) {
+
+                                        // Became friends again: show a fresh chat
+                                        // and clear the old unread count
+                                        seenStatuses.put(finalFriendUid, false);
+                                        // Only write when needed, so this does not
+                                        // trigger the listener again and again
+                                        if (unreadCount > 0) {
+                                            clearOwnUnreadCount(conversationId, currentUid, finalFriendUid);
+                                        }
+
+                                        addConversationRow(
+                                                finalFriendUid,
+                                                displayName,
+                                                "Start a conversation",
+                                                null,
+                                                0,
+                                                isOnline
+                                        );
+
+                                    } else if (conversationUpdatedAt != null) {
 
                                         loadLatestDayMessage(
                                                 conversationId,
@@ -1124,6 +1152,24 @@ public class MessagesActivity extends AppCompatActivity {
         return dateFormat.format(
                 timestamp.toDate()
         );
+    }
+
+    // Resets the signed-in player's unread count for a chat from an
+    // earlier friendship, so it no longer shows on the Home badge
+    private void clearOwnUnreadCount(
+            String conversationId,
+            String currentUid,
+            String friendUid
+    ) {
+
+        String ownUnreadField =
+                currentUid.compareTo(friendUid) < 0
+                        ? "user1UnreadCount"
+                        : "user2UnreadCount";
+
+        db.collection("conversations")
+                .document(conversationId)
+                .update(ownUnreadField, 0L);
     }
 
     private void loadLatestDayMessage(
