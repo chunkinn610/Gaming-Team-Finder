@@ -2,6 +2,7 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.profile.UserProfileInitializer;
+import com.example.gamingteamfinder.settings.ThemeModeStore;
 
 import android.app.Activity;
 import android.app.Application;
@@ -29,6 +30,9 @@ public class GamingTeamFinderApp extends Application
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Light, dark or phone setting, as chosen in Settings > Display
+        ThemeModeStore.applySaved(this);
 
         // Initialize Firebase
         FirebaseApp.initializeApp(this);
