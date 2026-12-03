@@ -25,6 +25,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import com.example.gamingteamfinder.messages.ChatDayId;
 import com.example.gamingteamfinder.messages.ChatErrors;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
@@ -391,13 +392,7 @@ public class ConversationActivity extends AppCompatActivity {
 
 
         // Current day ID
-        String dayId =
-                new SimpleDateFormat(
-                        "yyyy-MM-dd",
-                        Locale.getDefault()
-                ).format(
-                        Calendar.getInstance().getTime()
-                );
+        String dayId = ChatDayId.today();
 
 
         db.collection("users")
