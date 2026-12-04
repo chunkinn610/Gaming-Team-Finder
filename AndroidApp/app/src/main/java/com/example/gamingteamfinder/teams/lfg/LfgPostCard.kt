@@ -42,7 +42,8 @@ object LfgPostCard {
                         }
                     )
                 )
-                cornerRadius = dp(12).toFloat()
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), color(R.color.gtf_border))
             }
             if (ended) alpha = 0.6f
             layoutParams = LinearLayout.LayoutParams(
@@ -82,15 +83,22 @@ object LfgPostCard {
             val button = Button(context).apply {
                 text = if (isMine) "End Post" else "View Profile"
                 isAllCaps = false
-                setTextColor(Color.WHITE)
-                backgroundTintList = ColorStateList.valueOf(
-                    color(if (isMine) R.color.gtf_text_muted else R.color.gtf_primary)
-                )
+                setTypeface(null, Typeface.BOLD)
+                // End Post is an outline button; View Profile is the primary button
+                backgroundTintList = null
+                if (isMine) {
+                    setBackgroundResource(R.drawable.bg_button_outline)
+                    setTextColor(color(R.color.gtf_text))
+                } else {
+                    setBackgroundResource(R.drawable.bg_button_primary_selector)
+                    setTextColor(ContextCompat.getColorStateList(context, R.color.text_on_primary_button))
+                }
+                setPadding(dp(18), 0, dp(18), 0)
                 setOnClickListener { if (isMine) onEndPost() else onViewProfile() }
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(8) }
+                    dp(42)
+                ).apply { topMargin = dp(10) }
             }
             card.addView(button)
         }

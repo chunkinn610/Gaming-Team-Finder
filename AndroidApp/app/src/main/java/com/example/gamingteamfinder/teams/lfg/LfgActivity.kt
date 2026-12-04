@@ -61,7 +61,7 @@ class LfgActivity : AppCompatActivity() {
         filterGroup = findViewById(R.id.radioGroupLfgFilter)
         createButton = findViewById(R.id.buttonCreateLfg)
 
-        findViewById<Button>(R.id.buttonBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.buttonBack).setOnClickListener { finish() }
         createButton.setOnClickListener { onCreateClicked() }
         filterGroup.setOnCheckedChangeListener { _, _ -> render() }
     }
