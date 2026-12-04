@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * Draws the Quick Actions grid on Home: the 4 features the player opens
- * most, in 2 rows of 2. The first tile is highlighted.
+ * most, in 2 rows of 2. All tiles use the same plain card style.
  */
 public final class QuickActionTiles {
 
@@ -64,7 +64,7 @@ public final class QuickActionTiles {
             } else {
                 params.setMarginStart(dp(6));
             }
-            bind(tile, top.get(i), i == 0);
+            bind(tile, top.get(i));
             row.addView(tile, params);
         }
         for (Map.Entry<HomeFeature, String> entry : badgeTexts.entrySet()) {
@@ -91,9 +91,8 @@ public final class QuickActionTiles {
         badge.setVisibility(text == null ? View.GONE : View.VISIBLE);
     }
 
-    private void bind(View tile, HomeFeature feature, boolean featured) {
+    private void bind(View tile, HomeFeature feature) {
         View card = tile.findViewById(R.id.quickActionTile);
-        View circle = tile.findViewById(R.id.quickActionIconCircle);
         ImageView icon = tile.findViewById(R.id.quickActionIcon);
         TextView title = tile.findViewById(R.id.quickActionTitle);
         TextView subtitle = tile.findViewById(R.id.quickActionSubtitle);
@@ -103,17 +102,8 @@ public final class QuickActionTiles {
         subtitle.setText(feature.subtitle());
         card.setContentDescription(feature.title());
 
-        if (featured) {
-            int onPrimary = ContextCompat.getColor(activity, R.color.gtf_on_primary);
-            card.setBackgroundResource(R.drawable.bg_card_primary);
-            circle.setBackgroundResource(R.drawable.bg_circle_on_primary_soft);
-            icon.setImageTintList(ColorStateList.valueOf(onPrimary));
-            title.setTextColor(onPrimary);
-            subtitle.setTextColor(onPrimary);
-        } else {
-            icon.setImageTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(activity, R.color.gtf_primary)));
-        }
+        icon.setImageTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(activity, R.color.gtf_primary)));
 
         card.setOnClickListener(v -> HomeFeatureLauncher.open(activity, feature));
         badges.put(feature, tile.findViewById(R.id.quickActionBadge));
