@@ -1,12 +1,12 @@
 package com.example.gamingteamfinder.notifications;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.example.gamingteamfinder.home.HomeCardText;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 /**
@@ -26,9 +26,9 @@ public class FriendRequestCard {
     private final String fromUid;
 
     private final LinearLayout root;
+    private final TextView avatar;
     private final TextView nameText;
-    private final TextView gameText;
-    private final TextView rankRoleText;
+    private final TextView detailText;
     private final Button declineButton;
     private final Button viewDetailsButton;
 
@@ -43,33 +43,16 @@ public class FriendRequestCard {
 
         root = NotificationCardStyle.newCard(context);
 
-        nameText = new TextView(context);
-        nameText.setText("Loading...");
-        nameText.setTextSize(20);
-        nameText.setTypeface(null, Typeface.BOLD);
-        nameText.setTextColor(NotificationCardStyle.titleColor(context));
-        root.addView(nameText);
+        avatar = NotificationCardStyle.newAvatar(context);
+        LinearLayout text = NotificationCardStyle.addHeader(context, root, avatar);
 
-        TextView requestText = new TextView(context);
-        requestText.setText("sent you a friend request");
-        requestText.setTextSize(14);
-        requestText.setTextColor(NotificationCardStyle.subtitleColor(context));
-        requestText.setPadding(0, NotificationCardStyle.dp(context, 4),
-                0, NotificationCardStyle.dp(context, 12));
-        root.addView(requestText);
+        nameText = NotificationCardStyle.newTitle(context, "Loading...");
+        text.addView(nameText);
+        text.addView(NotificationCardStyle.newSubtitle(context, "sent you a friend request"));
 
-        gameText = new TextView(context);
-        gameText.setTextSize(16);
-        gameText.setTypeface(null, Typeface.BOLD);
-        gameText.setVisibility(View.GONE);
-        root.addView(gameText);
-
-        rankRoleText = new TextView(context);
-        rankRoleText.setTextSize(14);
-        rankRoleText.setPadding(0, NotificationCardStyle.dp(context, 4),
-                0, NotificationCardStyle.dp(context, 16));
-        rankRoleText.setVisibility(View.GONE);
-        root.addView(rankRoleText);
+        detailText = NotificationCardStyle.newSubtitle(context, "");
+        detailText.setVisibility(View.GONE);
+        text.addView(detailText);
 
         LinearLayout buttonRow = NotificationCardStyle.newButtonRow(context);
 
@@ -88,27 +71,24 @@ public class FriendRequestCard {
 
     /** Fills in the sender's info. A missing profile still shows the card. */
     public void bindSender(DocumentSnapshot userDoc) {
-        nameText.setText(NotificationsRepository.displayNameOf(userDoc));
+        String name = NotificationsRepository.displayNameOf(userDoc);
+        nameText.setText(name);
+        avatar.setText(HomeCardText.initials(name));
 
         if (userDoc == null || !userDoc.exists()) {
-            gameText.setText("This player has not set up a profile yet.");
-            gameText.setTypeface(null, Typeface.NORMAL);
-            gameText.setVisibility(View.VISIBLE);
-            rankRoleText.setVisibility(View.GONE);
+            detailText.setText("This player has not set up a profile yet.");
+            detailText.setVisibility(View.VISIBLE);
             return;
         }
 
-        gameText.setText(NotificationsRepository.valueOrNotSet(
-                userDoc.getString("game")));
-
-        rankRoleText.setText(
-                NotificationsRepository.valueOrNotSet(userDoc.getString("rank"))
+        detailText.setText(
+                NotificationsRepository.valueOrNotSet(userDoc.getString("game"))
+                        + " · "
+                        + NotificationsRepository.valueOrNotSet(userDoc.getString("rank"))
                         + " · "
                         + NotificationsRepository.valueOrNotSet(userDoc.getString("role"))
         );
-
-        gameText.setVisibility(View.VISIBLE);
-        rankRoleText.setVisibility(View.VISIBLE);
+        detailText.setVisibility(View.VISIBLE);
     }
 
     public void setButtonsEnabled(boolean enabled) {
