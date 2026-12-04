@@ -15,7 +15,7 @@
         android:gravity="center_vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="24dp"
+        android:paddingTop="8dp"
         android:background="@color/gtf_bg">
 
         <Button

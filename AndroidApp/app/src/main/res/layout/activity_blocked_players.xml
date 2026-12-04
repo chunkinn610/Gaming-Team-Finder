@@ -5,8 +5,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/gtf_bg"
-    android:fitsSystemWindows="true"
-    android:padding="20dp">
+    
+    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="8dp" android:paddingBottom="20dp">
 
     <!-- Header -->
     <LinearLayout
