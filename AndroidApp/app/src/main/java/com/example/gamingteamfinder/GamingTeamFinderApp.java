@@ -2,6 +2,7 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.profile.UserProfileInitializer;
+import com.example.gamingteamfinder.navigation.SystemBarInsets;
 import com.example.gamingteamfinder.settings.ThemeModeStore;
 
 import android.app.Activity;
@@ -46,6 +47,9 @@ public class GamingTeamFinderApp extends Application
 
         // Keep Online / Offline tracking
         registerActivityLifecycleCallbacks(this);
+
+        // Keep screens below the status bar and above the navigation bar
+        registerActivityLifecycleCallbacks(new SystemBarInsets());
     }
 
 
