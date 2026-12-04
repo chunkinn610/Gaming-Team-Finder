@@ -65,7 +65,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_player_detail);
-        BottomNavBar.bindLfgButton(this);
+        BottomNavBar.attach(this, BottomNavBar.Tab.PLAYERS);
 
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
@@ -102,43 +102,6 @@ public class PlayerDetailActivity extends AppCompatActivity {
                 );
 
 
-        ImageButton buttonHome = findViewById(R.id.buttonHome);
-        ImageButton buttonSearch = findViewById(R.id.buttonSearch);
-        ImageButton buttonMessages = findViewById(R.id.buttonMessages);
-        ImageButton buttonProfile = findViewById(R.id.buttonProfile);
-
-        buttonHome.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    PlayerDetailActivity.this,
-                    HomeActivity.class
-            );
-            startActivity(intent);
-        });
-
-        buttonSearch.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    PlayerDetailActivity.this,
-                    SearchPlayerActivity.class
-            );
-            startActivity(intent);
-        });
-
-        buttonMessages.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    PlayerDetailActivity.this,
-                    MessagesActivity.class
-            );
-            startActivity(intent);
-        });
-
-        buttonProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    PlayerDetailActivity.this,
-                    ProfileActivity.class
-            );
-            startActivity(intent);
-        });
-
         fromNotification =
                 getIntent().getBooleanExtra(
                         "FROM_NOTIFICATION",
@@ -146,6 +109,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
                 );
 
         buttonClose.setOnClickListener(v -> finish());
+        findViewById(R.id.buttonDetailBack).setOnClickListener(v -> finish());
 
         if (fromFriends) {
 
@@ -377,7 +341,6 @@ public class PlayerDetailActivity extends AppCompatActivity {
         buttonRequestAdd.setVisibility(View.VISIBLE);
         buttonRequestAdd.setText(text);
         buttonRequestAdd.setEnabled(enabled);
-        buttonRequestAdd.setAlpha(enabled ? 1f : 0.6f);
     }
 
     // Explain why a request could not be sent, based on the current status

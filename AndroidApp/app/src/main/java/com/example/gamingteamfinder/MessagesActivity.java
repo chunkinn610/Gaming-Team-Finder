@@ -52,7 +52,7 @@ public class MessagesActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_messages);
-        BottomNavBar.bindLfgButton(this);
+        BottomNavBar.attach(this, BottomNavBar.Tab.MESSAGES);
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
@@ -60,19 +60,7 @@ public class MessagesActivity extends AppCompatActivity {
         messagesContainer =
                 findViewById(R.id.messagesContainer);
 
-        ImageButton buttonHome =
-                findViewById(R.id.buttonHome);
-
-        ImageButton buttonSearch =
-                findViewById(R.id.buttonSearch);
-
-        ImageButton buttonMessages =
-                findViewById(R.id.buttonMessages);
-
-        ImageButton buttonProfile =
-                findViewById(R.id.buttonProfile);
-
-        Button buttonBack =
+        View buttonBack =
                 findViewById(R.id.buttonBack);
 
         buttonBack.setOnClickListener(v -> {
@@ -91,43 +79,6 @@ public class MessagesActivity extends AppCompatActivity {
             finish();
         });
 
-
-        buttonHome.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    MessagesActivity.this,
-                    HomeActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-
-        buttonSearch.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    MessagesActivity.this,
-                    SearchPlayerActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-
-        buttonMessages.setOnClickListener(v -> {
-            // Already on Messages screen
-        });
-
-
-        buttonProfile.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    MessagesActivity.this,
-                    ProfileActivity.class
-            );
-
-            startActivity(intent);
-        });
     }
 
 
@@ -564,11 +515,21 @@ public class MessagesActivity extends AppCompatActivity {
         );
 
         row.setPadding(
-                dp(8),
                 dp(12),
-                dp(8),
+                dp(12),
+                dp(12),
                 dp(12)
         );
+
+        // Each conversation is its own rounded card
+        row.setBackgroundResource(R.drawable.bg_card);
+        LinearLayout.LayoutParams rowParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+        rowParams.bottomMargin = dp(10);
+        row.setLayoutParams(rowParams);
 
 
         // Avatar container
@@ -577,8 +538,8 @@ public class MessagesActivity extends AppCompatActivity {
 
         LinearLayout.LayoutParams avatarContainerParams =
                 new LinearLayout.LayoutParams(
-                        dp(58),
-                        dp(58)
+                        dp(48),
+                        dp(48)
                 );
 
         avatarContainerParams.setMargins(
@@ -611,7 +572,7 @@ public class MessagesActivity extends AppCompatActivity {
                 getInitials(displayName)
         );
 
-        avatar.setTextSize(18);
+        avatar.setTextSize(16);
 
         avatar.setTypeface(
                 null,
@@ -619,11 +580,11 @@ public class MessagesActivity extends AppCompatActivity {
         );
 
         avatar.setTextColor(
-                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text)
+                ContextCompat.getColor(MessagesActivity.this, R.color.gtf_primary)
         );
 
         avatar.setBackgroundResource(
-                R.drawable.friend_avatar_background
+                R.drawable.bg_circle_primary_soft
         );
 
 
@@ -767,7 +728,9 @@ public class MessagesActivity extends AppCompatActivity {
                 new TextView(this);
 
         nameText.setText(displayName);
-        nameText.setTextSize(17);
+        nameText.setTextSize(15);
+        nameText.setMaxLines(1);
+        nameText.setEllipsize(android.text.TextUtils.TruncateAt.END);
 
         nameText.setTypeface(
                 null,
@@ -784,7 +747,9 @@ public class MessagesActivity extends AppCompatActivity {
 
         messageText.setText(lastMessage);
 
-        messageText.setTextSize(14);
+        messageText.setTextSize(13);
+        messageText.setMaxLines(1);
+        messageText.setEllipsize(android.text.TextUtils.TruncateAt.END);
 
         messageText.setTextColor(
                 ContextCompat.getColor(MessagesActivity.this, R.color.gtf_text_muted)
@@ -899,7 +864,7 @@ public class MessagesActivity extends AppCompatActivity {
             unreadBadge.setTextSize(11);
 
             unreadBadge.setTextColor(
-                    Color.WHITE
+                    ContextCompat.getColor(MessagesActivity.this, R.color.gtf_on_primary)
             );
 
             unreadBadge.setTypeface(

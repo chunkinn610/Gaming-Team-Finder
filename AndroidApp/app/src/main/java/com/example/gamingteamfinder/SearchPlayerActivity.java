@@ -68,14 +68,14 @@ public class SearchPlayerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search_player);
-        BottomNavBar.bindLfgButton(this);
+        BottomNavBar.attach(this, BottomNavBar.Tab.PLAYERS);
 
         // Firebase
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
         // Top controls
-        Button buttonBack = findViewById(R.id.buttonBack);
+        View buttonBack = findViewById(R.id.buttonBack);
         TextView tabPlayers = findViewById(R.id.tabPlayers);
         TextView tabTeams = findViewById(R.id.tabTeams);
         Button buttonFilter = findViewById(R.id.buttonFilter);
@@ -86,12 +86,6 @@ public class SearchPlayerActivity extends AppCompatActivity {
         teamsScroll = findViewById(R.id.teamsScroll);
         tabPlayersView = tabPlayers;
         tabTeamsView = tabTeams;
-
-        // Bottom navigation
-        ImageButton buttonNavHome = findViewById(R.id.buttonNavHome);
-        ImageButton buttonNavSearch = findViewById(R.id.buttonNavSearch);
-        ImageButton buttonNavMessages = findViewById(R.id.buttonNavMessages);
-        ImageButton buttonNavProfile = findViewById(R.id.buttonNavProfile);
 
         // Back
         buttonBack.setOnClickListener(v -> {
@@ -130,38 +124,6 @@ public class SearchPlayerActivity extends AppCompatActivity {
             PlayerFilterDialog.show(this, playerFilter, this::applyPlayerFilter);
         });
 
-        // Bottom Navigation
-        buttonNavHome.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    SearchPlayerActivity.this,
-                    HomeActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-        buttonNavSearch.setOnClickListener(v -> {
-            // Already on Search screen
-        });
-
-        buttonNavMessages.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    SearchPlayerActivity.this,
-                    MessagesActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-        buttonNavProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    SearchPlayerActivity.this,
-                    ProfileActivity.class
-            );
-
-            startActivity(intent);
-        });
 
     }
 
@@ -178,12 +140,13 @@ public class SearchPlayerActivity extends AppCompatActivity {
 
     private void showTab(boolean teams) {
         showingTeams = teams;
-        int selected = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary);
-        int inactive = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface_alt);
-        tabPlayersView.setBackgroundColor(teams ? inactive : selected);
-        tabTeamsView.setBackgroundColor(teams ? selected : inactive);
-        tabPlayersView.setTextColor(teams ? ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text) : Color.WHITE);
-        tabTeamsView.setTextColor(teams ? Color.WHITE : ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
+        int onPrimary = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_on_primary);
+        int muted = ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted);
+        // The selected tab is a filled pill; the other one is plain text
+        tabPlayersView.setBackgroundResource(teams ? 0 : R.drawable.bg_tab_selected);
+        tabTeamsView.setBackgroundResource(teams ? R.drawable.bg_tab_selected : 0);
+        tabPlayersView.setTextColor(teams ? muted : onPrimary);
+        tabTeamsView.setTextColor(teams ? onPrimary : muted);
         playersScroll.setVisibility(teams ? View.GONE : View.VISIBLE);
         teamsScroll.setVisibility(teams ? View.VISIBLE : View.GONE);
         if (teams) loadTeams();
@@ -248,103 +211,47 @@ public class SearchPlayerActivity extends AppCompatActivity {
         Long members = team.getLong("currentPlayers");
         Long maxMembers = team.getLong("maxPlayers");
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(10), dp(12), dp(10), dp(12));
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
-        background.setCornerRadius(dp(8));
-        card.setBackground(background);
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(-1, -2);
-        cardParams.bottomMargin = dp(16);
-        card.setLayoutParams(cardParams);
+        View card = getLayoutInflater().inflate(R.layout.item_team_card, teamsContainer, false);
 
-        LinearLayout images = new LinearLayout(this);
-        images.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams imagesParams = new LinearLayout.LayoutParams(dp(60), -2);
-        imagesParams.rightMargin = dp(10);
-        images.setLayoutParams(imagesParams);
+        ((ImageView) card.findViewById(R.id.teamLogo))
+                .setImageResource(TeamLogoHelper.getDrawableId(this, team.getString("logoId")));
 
-        ImageView teamLogo = new ImageView(this);
-        teamLogo.setLayoutParams(new LinearLayout.LayoutParams(dp(56), dp(56)));
-        teamLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        teamLogo.setImageResource(TeamLogoHelper.getDrawableId(this, team.getString("logoId")));
-        teamLogo.setContentDescription("Team logo");
-        images.addView(teamLogo);
-
-        ImageView gameLogo = new ImageView(this);
-        LinearLayout.LayoutParams gameLogoParams = new LinearLayout.LayoutParams(dp(56), dp(56));
-        gameLogoParams.topMargin = dp(6);
-        gameLogo.setLayoutParams(gameLogoParams);
-        gameLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ImageView gameLogo = card.findViewById(R.id.teamGameLogo);
         int gameDrawable = getGameLogo(game);
         if (gameDrawable != 0) {
             gameLogo.setImageResource(gameDrawable);
+            gameLogo.setContentDescription(game + " logo");
         } else {
-            // Fallback when game logo drawables have not been added yet
-            gameLogo.setImageResource(android.R.drawable.ic_menu_gallery);
+            gameLogo.setVisibility(View.GONE);
         }
-        gameLogo.setContentDescription(game == null ? "Game logo" : game + " logo");
-        images.addView(gameLogo);
-        card.addView(images);
 
-        LinearLayout details = new LinearLayout(this);
-        details.setOrientation(LinearLayout.VERTICAL);
-        details.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
-        addTeamText(details, name == null ? "Unnamed Team" : name, true);
-        addTeamText(details, (mode == null ? "Game mode not set" : mode)
-                + " - " + (minRank == null ? "?" : minRank)
-                + " to " + (maxRank == null ? "?" : maxRank), false);
-        addTeamText(details, "Mic - " + (Boolean.TRUE.equals(team.getBoolean("voiceChat")) ? "Yes" : "No"), false);
+        ((TextView) card.findViewById(R.id.teamName))
+                .setText(name == null ? "Unnamed Team" : name);
+        ((TextView) card.findViewById(R.id.teamMode))
+                .setText((mode == null ? "Game mode not set" : mode)
+                        + " · " + (minRank == null ? "?" : minRank)
+                        + " to " + (maxRank == null ? "?" : maxRank));
+        ((TextView) card.findViewById(R.id.teamPlayers))
+                .setText((members == null ? 0 : members) + "/"
+                        + (maxMembers == null ? 5 : maxMembers) + " players");
+        ((TextView) card.findViewById(R.id.teamMic))
+                .setText(Boolean.TRUE.equals(team.getBoolean("voiceChat")) ? "Mic: Yes" : "Mic: No");
         // Play time converted to this phone's time zone.
-        addTeamText(details, TeamScheduleFormatter.formatForViewer(
-                start, end, days, team.getString("ownerTimeZone")), false);
-        addTeamText(details, (members == null ? 0 : members) + "/"
-                + (maxMembers == null ? 5 : maxMembers) + " Players", false);
-        card.addView(details);
+        ((TextView) card.findViewById(R.id.teamSchedule))
+                .setText(TeamScheduleFormatter.formatForViewer(
+                        start, end, days, team.getString("ownerTimeZone")));
 
-        LinearLayout actions = new LinearLayout(this);
-        actions.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams actionsParams = new LinearLayout.LayoutParams(dp(74), -2);
-        actionsParams.leftMargin = dp(6);
-        actions.setLayoutParams(actionsParams);
-
-        Button join = new Button(this);
-        join.setText("Join");
-        join.setAllCaps(false);
-        join.setTextSize(12);
-        join.setPadding(0, 0, 0, 0);
-        join.setTextColor(Color.WHITE);
-        join.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)));
-        actions.addView(join);
+        Button join = card.findViewById(R.id.teamJoinButton);
         TeamJoinButton.bind(join, teamId, ownerId, (List<?>) team.get("memberIds"),
                 members, maxMembers, "Join");
 
-        Button view = new Button(this);
-        view.setText("View");
-        view.setAllCaps(false);
-        view.setTextSize(12);
-        view.setPadding(0, 0, 0, 0);
-        view.setTextColor(Color.WHITE);
-        view.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)));
-        view.setOnClickListener(v -> {
+        card.findViewById(R.id.teamViewButton).setOnClickListener(v -> {
             Intent intent = new Intent(this, TeamDetailsActivity.class);
             intent.putExtra("TEAM_ID", teamId);
             startActivity(intent);
         });
-        actions.addView(view);
-        card.addView(actions);
-        teamsContainer.addView(card);
-    }
 
-    private void addTeamText(LinearLayout parent, String value, boolean heading) {
-        TextView text = new TextView(this);
-        text.setText(value);
-        text.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
-        text.setTextSize(heading ? 16 : 13);
-        if (heading) text.setTypeface(null, Typeface.BOLD);
-        parent.addView(text);
+        teamsContainer.addView(card);
     }
 
     private int getGameLogo(String game) {
@@ -489,293 +396,30 @@ public class SearchPlayerActivity extends AppCompatActivity {
             String availability
     ) {
 
-        // Main player card
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-
-        int padding = dp(16);
-
-        card.setPadding(
-                padding,
-                padding,
-                padding,
-                padding
-        );
-
-        GradientDrawable cardBackground = new GradientDrawable();
-        cardBackground.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
-        cardBackground.setCornerRadius(dp(16));
-
-        card.setBackground(cardBackground);
-
-        LinearLayout.LayoutParams cardParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        cardParams.setMargins(
-                0,
-                0,
-                0,
-                dp(16)
-        );
-
-        card.setLayoutParams(cardParams);
-
-
-        // -------------------------
-        // TOP: Avatar + Gamer Tag
-        // -------------------------
-        LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView avatar = new TextView(this);
-
-        LinearLayout.LayoutParams avatarParams =
-                new LinearLayout.LayoutParams(
-                        dp(56),
-                        dp(56)
-                );
-
-        avatarParams.setMargins(
-                0,
-                0,
-                dp(14),
-                0
-        );
-
-        avatar.setLayoutParams(avatarParams);
-        avatar.setGravity(Gravity.CENTER);
-        avatar.setTextSize(18);
-        avatar.setTypeface(null, Typeface.BOLD);
-        avatar.setText(getInitials(displayName));
-
-        GradientDrawable avatarBackground =
-                new GradientDrawable();
-
-        avatarBackground.setShape(GradientDrawable.OVAL);
-        avatarBackground.setColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_surface));
-
-        avatar.setBackground(avatarBackground);
-
-        topRow.addView(avatar);
-
-
-        TextView nameText = new TextView(this);
-        nameText.setText(displayName);
-        nameText.setTextSize(20);
-        nameText.setTypeface(null, Typeface.BOLD);
-        nameText.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
-
-        topRow.addView(nameText);
-
-        card.addView(topRow);
-
-
-        // Space
-        TextView spacer1 = new TextView(this);
-        spacer1.setHeight(dp(18));
-        card.addView(spacer1);
-
-
-        // -------------------------
-        // GAME + RANK / ROLE
-        // -------------------------
-        LinearLayout gameRankRow =
-                new LinearLayout(this);
-
-        gameRankRow.setOrientation(
-                LinearLayout.HORIZONTAL
-        );
-
-
-        // LEFT SIDE
-        LinearLayout gameSection =
-                new LinearLayout(this);
-
-        gameSection.setOrientation(
-                LinearLayout.VERTICAL
-        );
-
-        gameSection.setLayoutParams(
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1
-                )
-        );
-
-        TextView gameLabel =
-                new TextView(this);
-
-        gameLabel.setText("Currently playing");
-        gameLabel.setTextSize(13);
-        gameLabel.setTextColor(
-                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
-        );
-
-        TextView gameText =
-                new TextView(this);
-
-        gameText.setText(game);
-        gameText.setTextSize(16);
-        gameText.setTypeface(
-                null,
-                Typeface.BOLD
-        );
-
-        gameText.setTextColor(
-                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
-        );
-
-        gameSection.addView(gameLabel);
-        gameSection.addView(gameText);
-
-
-        // RIGHT SIDE
-        LinearLayout rankSection =
-                new LinearLayout(this);
-
-        rankSection.setOrientation(
-                LinearLayout.VERTICAL
-        );
-
-        rankSection.setGravity(
-                Gravity.END
-        );
-
-        rankSection.setLayoutParams(
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1
-                )
-        );
-
-        TextView rankLabel =
-                new TextView(this);
-
-        rankLabel.setText("Rank / Role");
-        rankLabel.setTextSize(13);
-        rankLabel.setTextColor(
-                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
-        );
-
-        TextView rankText =
-                new TextView(this);
-
-        rankText.setText(
-                rank + " • " + role
-        );
-
-        rankText.setTextSize(16);
-        rankText.setTypeface(
-                null,
-                Typeface.BOLD
-        );
-
-        rankText.setTextColor(
-                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
-        );
-
-        rankSection.addView(rankLabel);
-        rankSection.addView(rankText);
-
-        gameRankRow.addView(gameSection);
-        gameRankRow.addView(rankSection);
-
-        card.addView(gameRankRow);
-
-
-        // Space
-        TextView spacer2 = new TextView(this);
-        spacer2.setHeight(dp(18));
-        card.addView(spacer2);
-
-
-        // -------------------------
-        // PLAY STYLE
-        // -------------------------
-        TextView playStyleLabel =
-                new TextView(this);
-
-        playStyleLabel.setText(
-                "Play Style / Availability"
-        );
-
-        playStyleLabel.setTextSize(13);
-        playStyleLabel.setTextColor(
-                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text_muted)
-        );
-
-        card.addView(playStyleLabel);
-
-
-        TextView playStyleText =
-                new TextView(this);
-
-        playStyleText.setText(availability);
-        playStyleText.setTextSize(15);
-        playStyleText.setTextColor(
-                ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text)
-        );
-
-        playStyleText.setPadding(
-                0,
-                dp(4),
-                0,
-                dp(16)
-        );
-
-        card.addView(playStyleText);
-
-
-        // -------------------------
-        // VIEW PLAYER BUTTON
-        // -------------------------
-        Button viewPlayerButton =
-                new Button(this);
-
-        viewPlayerButton.setText(
-                "View Player"
-        );
-
-        viewPlayerButton.setTextSize(15);
-        viewPlayerButton.setTextColor(
-                Color.WHITE
-        );
-
-        viewPlayerButton.setAllCaps(false);
-
-        viewPlayerButton.setBackgroundTintList(
-                ColorStateList.valueOf(
-                        ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_primary)
-                )
-        );
-
-        viewPlayerButton.setOnClickListener(v -> {
-
+        View card = getLayoutInflater().inflate(R.layout.item_player_card, playersContainer, false);
+
+        ((TextView) card.findViewById(R.id.playerAvatar)).setText(getInitials(displayName));
+        ((TextView) card.findViewById(R.id.playerName)).setText(displayName);
+        ((TextView) card.findViewById(R.id.playerGame)).setText(game);
+        ((TextView) card.findViewById(R.id.playerRank)).setText(rank);
+        ((TextView) card.findViewById(R.id.playerRole)).setText(role);
+        ((TextView) card.findViewById(R.id.playerAvailability)).setText(availability);
+
+        // Tapping the card or the button opens the player's profile
+        View.OnClickListener openPlayer = v -> {
             Intent intent = new Intent(
                     SearchPlayerActivity.this,
                     PlayerDetailActivity.class
             );
-
-            intent.putExtra(
-                    "PLAYER_UID",
-                    playerUid
-            );
-
+            intent.putExtra("PLAYER_UID", playerUid);
             startActivity(intent);
-        });
+        };
+        card.setOnClickListener(openPlayer);
+        card.findViewById(R.id.playerViewButton).setOnClickListener(openPlayer);
 
-        card.addView(viewPlayerButton);
-
-
-        // Add player card to screen
         playersContainer.addView(card);
     }
+
     private void applyPlayerFilter(PlayerFilter filter) {
         playerFilter = filter;
 
