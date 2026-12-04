@@ -101,6 +101,71 @@
 
         </LinearLayout>
 
+        <!-- Search: filters friends, teams and features on the phone -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="6dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_nav_search"
+                app:tint="@color/gtf_text_muted"
+                android:importantForAccessibility="no" />
+
+            <EditText
+                android:id="@+id/editHomeSearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:background="@null"
+                android:hint="Search friends, teams, features"
+                android:importantForAutofill="no"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textSize="14sp"
+                android:textColor="@color/gtf_text"
+                android:textColorHint="@color/gtf_text_muted" />
+
+            <ImageButton
+                android:id="@+id/buttonClearSearch"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_close"
+                android:scaleType="centerInside"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:tint="@color/gtf_text_muted"
+                android:contentDescription="Clear search"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Search results; shown instead of the sections below while searching -->
+        <LinearLayout
+            android:id="@+id/layoutSearchResults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:background="@drawable/bg_card"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layoutHomeSections"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
         <!-- Welcome card: who is signed in -->
         <LinearLayout
             android:id="@+id/cardWelcome"
@@ -218,250 +283,12 @@
             android:textColor="@color/gtf_text"
             android:layout_marginBottom="12dp" />
 
+        <!-- Quick Actions: the 4 features this player opens most (QuickActionTiles) -->
         <LinearLayout
+            android:id="@+id/layoutQuickActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
-            android:layout_marginBottom="12dp">
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp">
-
-                <LinearLayout
-                    android:id="@+id/buttonFindPlayers"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_card_primary"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Players / Teams">
-
-                    <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_circle_on_primary_soft">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_nav_search"
-                            app:tint="@color/gtf_on_primary"
-                            android:importantForAccessibility="no" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Players / Teams"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/gtf_on_primary" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Find teammates"
-                        android:textSize="12sp"
-                        android:textColor="@color/gtf_on_primary" />
-                </LinearLayout>
-
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp">
-
-                <LinearLayout
-                    android:id="@+id/buttonTeam"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_card"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Create Team">
-
-                    <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_circle_primary_soft">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_add"
-                            app:tint="@color/gtf_primary"
-                            android:importantForAccessibility="no" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Create Team"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/gtf_text" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Start a squad"
-                        android:textSize="12sp"
-                        android:textColor="@color/gtf_text_muted" />
-                </LinearLayout>
-
-            </FrameLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false"
-            android:layout_marginBottom="12dp">
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp">
-
-                <LinearLayout
-                    android:id="@+id/buttonHomeMessages"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_card"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Messages">
-
-                    <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_circle_primary_soft">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_nav_messages"
-                            app:tint="@color/gtf_primary"
-                            android:importantForAccessibility="no" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Messages"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/gtf_text" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Chat with friends"
-                        android:textSize="12sp"
-                        android:textColor="@color/gtf_text_muted" />
-                </LinearLayout>
-
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp">
-
-                <LinearLayout
-                    android:id="@+id/buttonLfg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_card"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Looking for Group">
-
-                    <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_circle_primary_soft">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_nav_lfg"
-                            app:tint="@color/gtf_primary"
-                            android:importantForAccessibility="no" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Looking for Group"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/gtf_text" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Join a group now"
-                        android:textSize="12sp"
-                        android:textColor="@color/gtf_text_muted" />
-                </LinearLayout>
-
-                <!-- New LFG posts since the last visit -->
-                <TextView
-                    android:id="@+id/textLfgBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="20dp"
-                    android:minWidth="20dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginEnd="10dp"
-                    android:elevation="12dp"
-                    android:gravity="center"
-                    android:paddingStart="5dp"
-                    android:paddingEnd="5dp"
-                    android:text=""
-                    android:textColor="@color/gtf_on_primary"
-                    android:textStyle="bold"
-                    android:textSize="11sp"
-                    android:background="@drawable/notification_badge_background"
-                    android:visibility="gone"
-                    android:clickable="false"
-                    android:focusable="false" />
-            </FrameLayout>
-        </LinearLayout>
+            android:orientation="vertical" />
 
         <!-- Friends -->
         <LinearLayout
@@ -548,6 +375,8 @@
                 </LinearLayout>
 
             </HorizontalScrollView>
+
+        </LinearLayout>
 
         </LinearLayout>
 
