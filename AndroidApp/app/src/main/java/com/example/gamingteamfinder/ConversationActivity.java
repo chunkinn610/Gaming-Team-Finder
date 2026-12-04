@@ -86,7 +86,7 @@ public class ConversationActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
 
-        Button buttonBack =
+        View buttonBack =
                 findViewById(R.id.buttonBack);
 
         buttonSend =
@@ -1030,9 +1030,12 @@ public class ConversationActivity extends AppCompatActivity {
         GradientDrawable background =
                 new GradientDrawable();
 
-        background.setCornerRadius(
-                dp(18)
-        );
+        // Rounded bubble with a small corner on the sender's side
+        float round = dp(18);
+        float small = dp(4);
+        background.setCornerRadii(isMine
+                ? new float[]{round, round, round, round, small, small, round, round}
+                : new float[]{round, round, round, round, round, round, small, small});
 
 
         if (isMine) {
@@ -1042,13 +1045,18 @@ public class ConversationActivity extends AppCompatActivity {
             );
 
             bubble.setTextColor(
-                    Color.WHITE
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_on_primary)
             );
 
         } else {
 
             background.setColor(
                     ContextCompat.getColor(ConversationActivity.this, R.color.gtf_surface)
+            );
+
+            background.setStroke(
+                    dp(1),
+                    ContextCompat.getColor(ConversationActivity.this, R.color.gtf_border)
             );
 
             bubble.setTextColor(
