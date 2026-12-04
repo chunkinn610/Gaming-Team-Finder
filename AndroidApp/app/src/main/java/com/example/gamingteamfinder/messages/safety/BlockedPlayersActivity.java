@@ -10,6 +10,8 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -18,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.gamingteamfinder.R;
+import com.example.gamingteamfinder.home.HomeCardText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -26,21 +29,25 @@ import java.util.List;
 
 /**
  * Settings screen that lists the players the user has blocked,
- * with an Unblock button for each.
+ * with an Unblock button for each, or an empty state when there are none.
  */
 public class BlockedPlayersActivity extends AppCompatActivity {
 
     private LinearLayout blockedPlayersContainer;
+    private View emptyState;
+    private TextView countText;
     private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_blocked_players);
-        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
+        BottomNavBar.attach(this, BottomNavBar.Tab.PROFILE);
 
         db = FirebaseFirestore.getInstance();
         blockedPlayersContainer = findViewById(R.id.blockedPlayersContainer);
+        emptyState = findViewById(R.id.blockedEmptyState);
+        countText = findViewById(R.id.textBlockedCount);
 
         findViewById(R.id.buttonBlockedBack).setOnClickListener(v -> finish());
     }
@@ -93,50 +100,28 @@ public class BlockedPlayersActivity extends AppCompatActivity {
 
         blockedPlayersContainer.removeAllViews();
 
-        if (players.isEmpty()) {
-            showMessage("You haven't blocked anyone.");
-            return;
-        }
+        int count = players.size();
+        countText.setText(count + " blocked");
+        countText.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        emptyState.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
 
         for (BlockedPlayer player : players) {
             blockedPlayersContainer.addView(createRow(player));
         }
     }
 
-    private LinearLayout createRow(BlockedPlayer player) {
+    private View createRow(BlockedPlayer player) {
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(14), dp(12), dp(14), dp(12));
-        row.setBackgroundResource(R.drawable.bg_settings_card);
+        View row = LayoutInflater.from(this)
+                .inflate(R.layout.item_blocked_player, blockedPlayersContainer, false);
 
-        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        rowParams.bottomMargin = dp(12);
-        row.setLayoutParams(rowParams);
+        TextView avatar = row.findViewById(R.id.blockedAvatar);
+        TextView name = row.findViewById(R.id.blockedName);
 
-        TextView name = new TextView(this);
+        avatar.setText(HomeCardText.initials(player.name));
         name.setText(player.name);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(ContextCompat.getColor(BlockedPlayersActivity.this, R.color.gtf_text));
-        name.setLayoutParams(new LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1
-        ));
 
-        Button unblock = new Button(this);
-        unblock.setText("Unblock");
-        unblock.setAllCaps(false);
-        unblock.setTextColor(Color.WHITE);
-        unblock.setBackgroundTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(BlockedPlayersActivity.this, R.color.gtf_primary))
-        );
-        unblock.setOnClickListener(v ->
+        row.findViewById(R.id.blockedUnblockButton).setOnClickListener(v ->
                 PlayerSafetyDialogs.confirmUnblock(
                         this,
                         player.uid,
@@ -145,15 +130,14 @@ public class BlockedPlayersActivity extends AppCompatActivity {
                 )
         );
 
-        row.addView(name);
-        row.addView(unblock);
-
         return row;
     }
 
     private void showMessage(String message) {
 
         blockedPlayersContainer.removeAllViews();
+        emptyState.setVisibility(View.GONE);
+        countText.setVisibility(View.GONE);
 
         TextView text = new TextView(this);
         text.setText(message);
