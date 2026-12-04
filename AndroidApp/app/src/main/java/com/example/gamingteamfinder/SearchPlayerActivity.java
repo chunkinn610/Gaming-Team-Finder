@@ -254,15 +254,6 @@ public class SearchPlayerActivity extends AppCompatActivity {
         teamsContainer.addView(card);
     }
 
-    private void addTeamText(LinearLayout parent, String value, boolean heading) {
-        TextView text = new TextView(this);
-        text.setText(value);
-        text.setTextColor(ContextCompat.getColor(SearchPlayerActivity.this, R.color.gtf_text));
-        text.setTextSize(heading ? 16 : 13);
-        if (heading) text.setTypeface(null, Typeface.BOLD);
-        parent.addView(text);
-    }
-
     private int getGameLogo(String game) {
         if (game == null) return 0;
         // Put game_logo_lol.png and game_logo_valorant.png in res/drawable.
