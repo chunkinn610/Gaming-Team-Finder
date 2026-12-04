@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/gtf_bg"
-    android:paddingTop="16dp">
+    android:paddingTop="8dp">
 
     <!-- Top Bar -->
     <LinearLayout
