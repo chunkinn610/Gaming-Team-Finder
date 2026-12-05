@@ -73,6 +73,21 @@ public final class GameOptions {
     }
 
     /**
+     * The rank choice for a saved value, ignoring case and extra spaces,
+     * for example "gold ii" is "Gold II" and "gold   2" is "Gold 2" in
+     * Valorant. Returns null when the value has no tier ("Silver") or
+     * does not fit this game, so the list shows no odd extra item.
+     */
+    public static String rankChoiceFor(String value, String game) {
+        if (value == null) return null;
+        String v = value.trim().replaceAll("\\s+", " ");
+        for (String choice : rankChoicesFor(game)) {
+            if (choice.equalsIgnoreCase(v)) return choice;
+        }
+        return null;
+    }
+
+    /**
      * Which rank to keep selected after the player switches game
      * (the saved profile itself is always shown as it is):
      * a choice of this game, or an older value of this game typed by hand
