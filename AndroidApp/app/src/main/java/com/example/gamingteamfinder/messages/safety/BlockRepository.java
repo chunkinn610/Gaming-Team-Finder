@@ -25,10 +25,10 @@ import java.util.Set;
  * Document: blocks/{blockerUid}_{blockedUid}
  *  - blockerUid, blockedUid, blockedName, createdAt
  *
- * Blocking also removes the friendship and declines a pending friend
- * request from the blocked player. Firestore rules stop blocked players
- * from sending friend requests or becoming friends again, and chat is
- * only allowed between friends.
+ * Blocking keeps the friendship, so unblocking a friend brings the chat
+ * back without adding each other again. It declines a pending friend
+ * request from the blocked player. While a block exists, Firestore rules
+ * stop friend requests and chat between the two players.
  */
 public final class BlockRepository {
 
@@ -119,44 +119,13 @@ public final class BlockRepository {
         DocumentReference blockRef = db.collection(COLLECTION)
                 .document(blockId(currentUid, otherUid));
 
-        DocumentReference friendRef = db.collection("friends")
-                .document(FriendRequestHelper.friendId(currentUid, otherUid));
-
         DocumentReference incomingRef = db.collection("playerRequests")
                 .document(FriendRequestHelper.requestId(otherUid, currentUid));
 
         db.runTransaction(transaction -> {
 
             // All reads must happen before any write
-            DocumentSnapshot friendDoc = transaction.get(friendRef);
             DocumentSnapshot incomingDoc = transaction.get(incomingRef);
-
-            DocumentReference acceptedRef = null;
-            DocumentSnapshot acceptedDoc = null;
-
-            if (friendDoc.exists()) {
-
-                String user1Uid = friendDoc.getString("user1Uid");
-                String user2Uid = friendDoc.getString("user2Uid");
-
-                if (user1Uid != null && user2Uid != null) {
-                    acceptedRef = db.collection("playerRequests")
-                            .document(FriendRequestHelper.requestId(user1Uid, user2Uid));
-                    acceptedDoc = transaction.get(acceptedRef);
-                }
-            }
-
-            // Remove the friendship the same way FriendsActivity does,
-            // so the two players could add each other again after an unblock
-            if (acceptedDoc != null
-                    && acceptedDoc.exists()
-                    && "accepted".equals(acceptedDoc.getString("status"))) {
-                transaction.delete(acceptedRef);
-            }
-
-            if (friendDoc.exists()) {
-                transaction.delete(friendRef);
-            }
 
             // Decline a pending friend request from the blocked player
             if (incomingDoc.exists()

@@ -32,10 +32,10 @@ public final class PlayerSafetyDialogs {
         new AlertDialog.Builder(activity)
                 .setTitle("Block " + name + "?")
                 .setMessage(
-                        name + " will be removed from your friends. "
-                                + "You will not be able to message each other "
+                        "You will not be able to message each other "
                                 + "or send each other friend requests. "
-                                + "You can unblock them later in Settings."
+                                + "If you are friends, you stay friends and can chat "
+                                + "again after you unblock them in Settings."
                 )
                 .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .setPositiveButton("Block", (dialog, which) -> {
@@ -81,8 +81,8 @@ public final class PlayerSafetyDialogs {
         new AlertDialog.Builder(activity)
                 .setTitle("Unblock " + name + "?")
                 .setMessage(
-                        "You will be able to send each other friend requests again. "
-                                + "To chat, you need to become friends again."
+                        "If you are friends, you can chat again right away. "
+                                + "Otherwise, you can send each other friend requests again."
                 )
                 .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .setPositiveButton("Unblock", (dialog, which) -> {

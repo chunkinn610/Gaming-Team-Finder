@@ -9,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.gamingteamfinder.PlayerDetailActivity;
+import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
 import com.example.gamingteamfinder.notifications.FriendRequestCard;
 import com.example.gamingteamfinder.notifications.NotificationsRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -115,6 +116,14 @@ public final class FriendRequestsSection {
                         intent.putExtra("REQUEST_ID", c.getRequestId());
                         intent.putExtra("FROM_NOTIFICATION", true);
                         activity.startActivity(intent);
+                    }
+
+                    @Override
+                    public void onDeclineAndBlock(FriendRequestCard c) {
+                        // Blocking also declines this pending request;
+                        // the listener removes the card on its own
+                        PlayerSafetyDialogs.confirmBlock(activity, c.getFromUid(),
+                                c.getSenderName(), () -> { });
                     }
                 });
 

@@ -176,6 +176,31 @@ await t('blocked player cannot unblock', deleteDoc(doc(db(E),'blocks/ddd_eee')),
 await t('blocker unblocks', deleteDoc(doc(db(D),'blocks/ddd_eee')), true);
 await t('after unblock friendship allowed again', setDoc(doc(db(D),'friends/ddd_eee'),{members:[E,D],user1Uid:E,user2Uid:D}), true);
 
+// ---------- block a friend: friendship stays, chat stops, unblock restores ----------
+const F='fff', G='ggg';
+await env.withSecurityRulesDisabled(async c=>{ const d=c.firestore();
+  await setDoc(doc(d,'friends/fff_ggg'),{members:[F,G],user1Uid:F,user2Uid:G});
+  await setDoc(doc(d,'conversations/fff_ggg'),{members:[F,G],user1Uid:F,user2Uid:G,user1UnreadCount:0,user2UnreadCount:0});
+});
+await t('friends chat before block ok', addDoc(collection(db(G),'conversations/fff_ggg/days/d1/messages'),{sender:'user2',text:'hi',createdAt:serverTimestamp()}), true);
+await t('block friend keeps friendship (app flow)', runTransaction(db(F), async tx=>{
+  const incomingRef=doc(db(F),'playerRequests/ggg_fff'), blockRef=doc(db(F),'blocks/fff_ggg');
+  await tx.get(incomingRef);
+  tx.set(blockRef,{blockerUid:F,blockedUid:G,blockedName:'G',createdAt:serverTimestamp()});
+}), true);
+await t('friendship still exists after block', getDoc(doc(db(F),'friends/fff_ggg')).then(d=>{ if(!d.exists()) throw new Error('gone'); }), true);
+await t('blocked friend message denied', addDoc(collection(db(G),'conversations/fff_ggg/days/d1/messages'),{sender:'user2',text:'hi',createdAt:serverTimestamp()}), false);
+await t('blocker message denied', addDoc(collection(db(F),'conversations/fff_ggg/days/d1/messages'),{sender:'user1',text:'hi',createdAt:serverTimestamp()}), false);
+await t('blocked friend day doc denied', setDoc(doc(db(G),'conversations/fff_ggg/days/d1'),{lastMessage:'hi'},{merge:true}), false);
+await t('blocked friend bump unread denied', updateDoc(doc(db(G),'conversations/fff_ggg'),{user1UnreadCount:increment(1)}), false);
+await t('blocked friend mark own read ok', updateDoc(doc(db(G),'conversations/fff_ggg'),{user2UnreadCount:0,user2LastReadAt:serverTimestamp()}), true);
+await env.withSecurityRulesDisabled(async c=>{ await deleteDoc(doc(c.firestore(),'conversations/fff_ggg')); });
+await t('blocked friend new conversation denied', setDoc(doc(db(G),'conversations/fff_ggg'),{members:[F,G],user1Uid:F,user2Uid:G,user1Name:'F',user2Name:'G'}), false);
+await t('blocked friend request denied', setDoc(doc(db(G),'playerRequests/ggg_fff'),{fromUid:G,toUid:F,status:'pending'}), false);
+await t('blocker unblocks friend', deleteDoc(doc(db(F),'blocks/fff_ggg')), true);
+await t('after unblock new conversation ok', setDoc(doc(db(G),'conversations/fff_ggg'),{members:[F,G],user1Uid:F,user2Uid:G,user1Name:'F',user2Name:'G'}), true);
+await t('after unblock message ok', addDoc(collection(db(G),'conversations/fff_ggg/days/d1/messages'),{sender:'user2',text:'back',createdAt:serverTimestamp()}), true);
+
 // ---------- reports ----------
 const rep = (o={}) => ({reporterUid:C,reportedUid:A,reportedName:'A',reason:'spam',details:'',source:'profile',status:'open',createdAt:serverTimestamp(),...o});
 await t('report bad reason denied', setDoc(doc(db(C),'reports/ccc_aaa'),rep({reason:'ugly'})), false);
