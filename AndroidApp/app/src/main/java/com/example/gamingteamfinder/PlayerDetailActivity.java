@@ -198,6 +198,13 @@ public class PlayerDetailActivity extends AppCompatActivity {
                 status == BlockStatus.BLOCKED_BY_ME ? "Unblock" : "Block"
         );
 
+        // Only friends can be blocked from a profile. "Unblock" stays
+        // available for anyone the user already blocked.
+        showBlockButton(
+                status == BlockStatus.BLOCKED_BY_ME
+                        || (status != BlockStatus.BLOCKED_ME && fromFriends)
+        );
+
         if (status == BlockStatus.BLOCKED_BY_ME) {
             showMessageButton(false);
             showRequestButton("Blocked", false);
@@ -246,12 +253,8 @@ public class PlayerDetailActivity extends AppCompatActivity {
                 this,
                 playerUid,
                 playerDisplayName,
-                () -> {
-                    // The friendship is removed, so this is no longer a friend profile
-                    fromFriends = false;
-                    fromNotification = false;
-                    refreshBlockState();
-                }
+                // The friendship stays, so this is still a friend profile
+                this::refreshBlockState
         );
     }
 
@@ -298,6 +301,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
             case FRIENDS:
                 showRequestButton("Friends", false);
                 showMessageButton(true);
+                showBlockButton(blockStatus != BlockStatus.BLOCKED_ME);
                 break;
 
             case REQUEST_SENT:
@@ -321,6 +325,10 @@ public class PlayerDetailActivity extends AppCompatActivity {
                 buttonRequestAdd.setOnClickListener(v -> sendPlayerRequest());
                 break;
         }
+    }
+
+    private void showBlockButton(boolean visible) {
+        buttonBlockPlayer.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
     // Chat is only for friends, so the Message button follows the friend status

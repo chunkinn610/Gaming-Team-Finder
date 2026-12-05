@@ -3,6 +3,8 @@ package com.example.gamingteamfinder.notifications;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import android.content.Intent;
+
+import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -201,6 +203,19 @@ public class NotificationsActivity extends AppCompatActivity {
                     @Override
                     public void onViewDetails(FriendRequestCard c) {
                         openFriendRequestDetails(c);
+                    }
+
+                    @Override
+                    public void onDeclineAndBlock(FriendRequestCard c) {
+                        // Blocking also declines this pending request
+                        PlayerSafetyDialogs.confirmBlock(
+                                NotificationsActivity.this,
+                                c.getFromUid(),
+                                c.getSenderName(),
+                                () -> {
+                                    // The listener removes the card on its own
+                                }
+                        );
                     }
                 });
 
