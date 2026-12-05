@@ -15,11 +15,13 @@ import java.util.Map;
 /**
  * Team chat unread counts for Home:
  *  - owner side: a red number on each owned team tile in My Teams
- *  - asker side: added to the Messages badge (owner messages are not,
- *    they already show on the team tile)
+ *  - Messages badge: every unread team chat message, as the asker and as
+ *    the owner, because both now show in Messages > Teams. The tile number
+ *    only says which owned team the owner messages are for.
  */
 public final class TeamChatBadges {
 
+    /** Total unread team chat messages (asker and owner side). */
     public interface AskerUnreadListener {
         void onAskerUnread(long count);
     }
@@ -29,6 +31,8 @@ public final class TeamChatBadges {
 
     private final Map<String, View> tiles = new HashMap<>();
     private Map<String, Long> ownerUnreadByTeam = new HashMap<>();
+    private long ownerUnreadTotal = 0;
+    private long askerUnreadTotal = 0;
 
     private ListenerRegistration ownerRegistration;
     private ListenerRegistration askerRegistration;
@@ -46,6 +50,8 @@ public final class TeamChatBadges {
 
         if (uid == null) {
             ownerUnreadByTeam = new HashMap<>();
+            ownerUnreadTotal = 0;
+            askerUnreadTotal = 0;
             applyTiles();
             askerListener.onAskerUnread(0);
             return;
@@ -53,12 +59,18 @@ public final class TeamChatBadges {
 
         ownerRegistration = TeamChatRepository.listenOwnerChats(db, uid, chats -> {
             ownerUnreadByTeam = TeamUnreadCounts.ownerUnreadByTeam(chats, uid);
+            ownerUnreadTotal = 0;
+            for (Long count : ownerUnreadByTeam.values()) {
+                ownerUnreadTotal += count;
+            }
             applyTiles();
+            askerListener.onAskerUnread(askerUnreadTotal + ownerUnreadTotal);
         });
 
-        askerRegistration = TeamChatRepository.listenAskerChats(db, uid, chats ->
-                askerListener.onAskerUnread(TeamUnreadCounts.askerUnreadTotal(chats, uid))
-        );
+        askerRegistration = TeamChatRepository.listenAskerChats(db, uid, chats -> {
+            askerUnreadTotal = TeamUnreadCounts.askerUnreadTotal(chats, uid);
+            askerListener.onAskerUnread(askerUnreadTotal + ownerUnreadTotal);
+        });
     }
 
     public void stop() {
