@@ -1,6 +1,7 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.messages.FriendshipSince;
+import com.example.gamingteamfinder.messages.team.MessagesTeamsTab;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import androidx.core.content.ContextCompat;
@@ -41,6 +42,7 @@ public class MessagesActivity extends AppCompatActivity {
     private FirebaseFirestore db;
 
     private LinearLayout messagesContainer;
+    private MessagesTeamsTab teamsTab;
     private ListenerRegistration conversationsListener;
     private int messagesLoadVersion = 0;
     private final List<ListenerRegistration> friendStatusListeners =
@@ -59,6 +61,8 @@ public class MessagesActivity extends AppCompatActivity {
 
         messagesContainer =
                 findViewById(R.id.messagesContainer);
+
+        teamsTab = new MessagesTeamsTab(this);
 
         View buttonBack =
                 findViewById(R.id.buttonBack);
@@ -87,11 +91,14 @@ public class MessagesActivity extends AppCompatActivity {
         super.onResume();
 
         startConversationListener();
+        teamsTab.start();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+
+        teamsTab.stop();
 
         if (conversationsListener != null) {
 
