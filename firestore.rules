@@ -39,10 +39,14 @@ service cloud.firestore {
         || exists(/databases/$(database)/documents/blocks/$(b + "_" + a));
     }
 
-    // Chat is only allowed between friends. Blocking removes the
-    // friendship, and blocked players cannot become friends again.
     function areFriends(a, b) {
       return exists(/databases/$(database)/documents/friends/$(friendIdOf(a, b)));
+    }
+
+    // Chat is only allowed between friends who have not blocked each other.
+    // Blocking keeps the friendship, so unblocking brings the chat back.
+    function canChat(a, b) {
+      return areFriends(a, b) && !isBlockedEitherWay(a, b);
     }
 
     // A chat message text: 1 to 1000 characters
@@ -267,11 +271,11 @@ service cloud.firestore {
        [request.resource.data.user1Uid, request.resource.data.user2Uid]
     && conversationId ==
        request.resource.data.user1Uid + "_" + request.resource.data.user2Uid
-    && areFriends(request.resource.data.user1Uid, request.resource.data.user2Uid);
+    && canChat(request.resource.data.user1Uid, request.resource.data.user2Uid);
 
   // Members can update conversation summary, but not who is in it.
-  // Friends can update it freely (sending a message). After the two
-  // players stop being friends, each can still mark the chat as read.
+  // Friends who have not blocked each other can update it freely
+  // (sending a message). Otherwise each can still mark the chat as read.
   allow update:
     if request.auth != null
     && request.auth.uid in resource.data.members
@@ -279,7 +283,7 @@ service cloud.firestore {
     && request.resource.data.user1Uid == resource.data.user1Uid
     && request.resource.data.user2Uid == resource.data.user2Uid
     && (
-      areFriends(resource.data.user1Uid, resource.data.user2Uid)
+      canChat(resource.data.user1Uid, resource.data.user2Uid)
       || isMarkingOwnRead()
     );
 
@@ -305,7 +309,7 @@ service cloud.firestore {
       if request.auth != null
       && request.auth.uid in conversationId.split('_');
 
-    // Only friends write day documents, and the saved last message
+    // Only friends who have not blocked each other write day documents, and the saved last message
     // follows the same length limit as messages.
     allow create, update:
       if request.auth != null
@@ -313,7 +317,7 @@ service cloud.firestore {
          get(
            /databases/$(database)/documents/conversations/$(conversationId)
          ).data.members
-      && areFriends(conversationId.split('_')[0], conversationId.split('_')[1])
+      && canChat(conversationId.split('_')[0], conversationId.split('_')[1])
       && (
         !("lastMessage" in request.resource.data)
         || isValidMessageText(request.resource.data.lastMessage)
@@ -327,11 +331,11 @@ service cloud.firestore {
         if request.auth != null
         && request.auth.uid in conversationId.split('_');
 
-      // Only friends can send messages. A message has only sender,
+      // Only friends who have not blocked each other can send messages. A message has only sender,
       // text (1-1000 characters) and createdAt.
       allow create:
         if request.auth != null
-        && areFriends(conversationId.split('_')[0], conversationId.split('_')[1])
+        && canChat(conversationId.split('_')[0], conversationId.split('_')[1])
         && request.resource.data.keys().hasOnly(["sender", "text", "createdAt"])
         && isValidMessageText(request.resource.data.text)
         && (

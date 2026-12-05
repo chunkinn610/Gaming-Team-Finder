@@ -8,6 +8,8 @@ import com.example.gamingteamfinder.profile.ProfileText;
 import com.example.gamingteamfinder.friends.FriendRequestsSection;
 import com.example.gamingteamfinder.friends.FriendRow;
 import com.example.gamingteamfinder.friends.FriendSearch;
+import com.example.gamingteamfinder.messages.safety.BlockRepository;
+import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
 
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -72,6 +74,9 @@ public class FriendsActivity extends AppCompatActivity {
     private int friendsLoadVersion = 0;
     private int friendsRenderVersion = 0;
     private final Set<String> activeFriendUids = new HashSet<>();
+
+    // Friends the signed-in user blocked: hidden here, listed in Blocked Players
+    private final Set<String> blockedFriendUids = new HashSet<>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -208,212 +213,235 @@ public class FriendsActivity extends AppCompatActivity {
 
         clearFriendRows();
 
-        friendsListListener = db.collection("friends")
-                .whereArrayContains("members", currentUid)
-                .addSnapshotListener((friendSnapshots, error) -> {
+        // Load blocked players first so blocked friends stay hidden
+        BlockRepository.loadBlockedUids(db, currentUid, blocked -> {
 
-                    if (loadVersion != friendsLoadVersion) {
-                        return;
-                    }
+            if (loadVersion != friendsLoadVersion) {
+                return;
+            }
 
-                    final int renderVersion = ++friendsRenderVersion;
+            blockedFriendUids.clear();
+            blockedFriendUids.addAll(blocked);
 
-                    clearFriendStatusListeners();
-                    friendOnlineStates.clear();
-                    activeFriendUids.clear();
+            friendsListListener = db.collection("friends")
+                    .whereArrayContains("members", currentUid)
+                    .addSnapshotListener((friendSnapshots, error) -> {
 
-                    clearFriendRows();
-
-                    if (error != null || friendSnapshots == null) {
-                        TextView errorText = new TextView(this);
-
-                        errorText.setText(
-                                "Failed to load friends. Please try again."
-                        );
-
-                        errorText.setTextColor(ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger));
-                        errorText.setTextSize(14);
-
-                        friendsMessageContainer.addView(errorText);
-                        return;
-                    }
-
-                    if (friendSnapshots.isEmpty()) {
-
-                        showNoFriends();
-                        return;
-                    }
-
-                    int invalidFriendRecords = 0;
-
-                    for (QueryDocumentSnapshot friendDocument
-                            : friendSnapshots) {
-
-                        Object rawMembers =
-                                friendDocument.get("members");
-
-                        if (!(rawMembers instanceof List)) {
-                            invalidFriendRecords++;
-                            continue;
+                        if (loadVersion != friendsLoadVersion) {
+                            return;
                         }
 
-                        List<?> members = (List<?>) rawMembers;
+                        final int renderVersion = ++friendsRenderVersion;
 
-                        if (members.size() != 2
-                                || !(members.get(0) instanceof String)
-                                || !(members.get(1) instanceof String)) {
+                        clearFriendStatusListeners();
+                        friendOnlineStates.clear();
+                        activeFriendUids.clear();
 
-                            invalidFriendRecords++;
-                            continue;
+                        clearFriendRows();
+
+                        if (error != null || friendSnapshots == null) {
+                            TextView errorText = new TextView(this);
+
+                            errorText.setText(
+                                    "Failed to load friends. Please try again."
+                            );
+
+                            errorText.setTextColor(ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger));
+                            errorText.setTextSize(14);
+
+                            friendsMessageContainer.addView(errorText);
+                            return;
                         }
 
-                        String firstUid = (String) members.get(0);
-                        String secondUid = (String) members.get(1);
+                        if (friendSnapshots.isEmpty()) {
 
-                        if (firstUid.trim().isEmpty()
-                                || secondUid.trim().isEmpty()
-                                || firstUid.equals(secondUid)
-                                || (!firstUid.equals(currentUid)
-                                && !secondUid.equals(currentUid))) {
-
-                            invalidFriendRecords++;
-                            continue;
+                            showNoFriends();
+                            return;
                         }
 
-                        String friendUid =
-                                currentUid.equals(firstUid)
-                                        ? secondUid
-                                        : firstUid;
+                        int invalidFriendRecords = 0;
+                        int shownFriends = 0;
+
+                        for (QueryDocumentSnapshot friendDocument
+                                : friendSnapshots) {
+
+                            Object rawMembers =
+                                    friendDocument.get("members");
+
+                            if (!(rawMembers instanceof List)) {
+                                invalidFriendRecords++;
+                                continue;
+                            }
+
+                            List<?> members = (List<?>) rawMembers;
+
+                            if (members.size() != 2
+                                    || !(members.get(0) instanceof String)
+                                    || !(members.get(1) instanceof String)) {
+
+                                invalidFriendRecords++;
+                                continue;
+                            }
+
+                            String firstUid = (String) members.get(0);
+                            String secondUid = (String) members.get(1);
+
+                            if (firstUid.trim().isEmpty()
+                                    || secondUid.trim().isEmpty()
+                                    || firstUid.equals(secondUid)
+                                    || (!firstUid.equals(currentUid)
+                                    && !secondUid.equals(currentUid))) {
+
+                                invalidFriendRecords++;
+                                continue;
+                            }
+
+                            String friendUid =
+                                    currentUid.equals(firstUid)
+                                            ? secondUid
+                                            : firstUid;
 
 
-                        String finalFriendUid =
-                                friendUid;
+                            // Blocked friends stay friends but are not listed
+                            if (blockedFriendUids.contains(friendUid)) {
+                                continue;
+                            }
 
-                        activeFriendUids.add(finalFriendUid);
+                            shownFriends++;
 
-                        ListenerRegistration statusListener =
-                                db.collection("users")
-                                        .document(finalFriendUid)
-                                        .addSnapshotListener(
-                                                (userDocument, userError) -> {
-                                                    if (loadVersion != friendsLoadVersion
-                                                            || renderVersion != friendsRenderVersion
-                                                            || !activeFriendUids.contains(finalFriendUid)) {
-                                                        return;
-                                                    }
-                                                    if (userError != null
-                                                            || userDocument == null
-                                                            || !userDocument.exists()) {
+                            String finalFriendUid =
+                                    friendUid;
 
-                                                        // Remove any previous row for this friend
-                                                        removeFriendRow(finalFriendUid);
+                            activeFriendUids.add(finalFriendUid);
 
-                                                        // Update online state
-                                                        friendOnlineStates.remove(finalFriendUid);
-                                                        updateOnlineHeader();
+                            ListenerRegistration statusListener =
+                                    db.collection("users")
+                                            .document(finalFriendUid)
+                                            .addSnapshotListener(
+                                                    (userDocument, userError) -> {
+                                                        if (loadVersion != friendsLoadVersion
+                                                                || renderVersion != friendsRenderVersion
+                                                                || !activeFriendUids.contains(finalFriendUid)) {
+                                                            return;
+                                                        }
+                                                        if (userError != null
+                                                                || userDocument == null
+                                                                || !userDocument.exists()) {
 
-                                                        if (userError != null) {
+                                                            // Remove any previous row for this friend
+                                                            removeFriendRow(finalFriendUid);
 
-                                                            showFriendWarning(
+                                                            // Update online state
+                                                            friendOnlineStates.remove(finalFriendUid);
+                                                            updateOnlineHeader();
+
+                                                            if (userError != null) {
+
+                                                                showFriendWarning(
+                                                                        finalFriendUid,
+                                                                        "Could not load this friend's profile."
+                                                                );
+
+                                                            } else {
+
+                                                                showFriendWarning(
+                                                                        finalFriendUid,
+                                                                        "A friend's profile is unavailable."
+                                                                );
+                                                            }
+
+                                                            return;
+                                                        }
+                                                        String displayName =
+                                                                ProfileText.displayNameOrDefault(userDocument.getString("displayName"));
+
+                                                        String game =
+                                                                getValue(
+                                                                        userDocument.getString(
+                                                                                "game"
+                                                                        )
+                                                                );
+
+                                                        String rank =
+                                                                getValue(
+                                                                        userDocument.getString(
+                                                                                "rank"
+                                                                        )
+                                                                );
+
+
+                                                        Boolean onlineValue =
+                                                                userDocument.getBoolean(
+                                                                        "isOnline"
+                                                                );
+
+                                                        boolean isOnline =
+                                                                Boolean.TRUE.equals(
+                                                                        onlineValue
+                                                                );
+
+
+                                                        // Remove the old version of this friend row
+                                                        removeFriendRow(
+                                                                finalFriendUid
+                                                        );
+
+
+                                                        // Save newest online state
+                                                        friendOnlineStates.put(
+                                                                finalFriendUid,
+                                                                isOnline
+                                                        );
+
+
+                                                        if (isOnline) {
+
+                                                            addFriendRow(
+                                                                    onlineFriendsContainer,
                                                                     finalFriendUid,
-                                                                    "Could not load this friend's profile."
+                                                                    displayName,
+                                                                    game,
+                                                                    rank,
+                                                                    true
                                                             );
 
                                                         } else {
 
-                                                            showFriendWarning(
+                                                            addFriendRow(
+                                                                    offlineFriendsContainer,
                                                                     finalFriendUid,
-                                                                    "A friend's profile is unavailable."
+                                                                    displayName,
+                                                                    game,
+                                                                    rank,
+                                                                    false
                                                             );
                                                         }
 
-                                                        return;
+
+                                                        updateOnlineHeader();
                                                     }
-                                                    String displayName =
-                                                            ProfileText.displayNameOrDefault(userDocument.getString("displayName"));
-
-                                                    String game =
-                                                            getValue(
-                                                                    userDocument.getString(
-                                                                            "game"
-                                                                    )
-                                                            );
-
-                                                    String rank =
-                                                            getValue(
-                                                                    userDocument.getString(
-                                                                            "rank"
-                                                                    )
-                                                            );
+                                            );
 
 
-                                                    Boolean onlineValue =
-                                                            userDocument.getBoolean(
-                                                                    "isOnline"
-                                                            );
+                            friendStatusListeners.add(
+                                    statusListener
+                            );
+                        }
 
-                                                    boolean isOnline =
-                                                            Boolean.TRUE.equals(
-                                                                    onlineValue
-                                                            );
+                        if (shownFriends == 0 && invalidFriendRecords == 0) {
+                            showNoFriends();
+                        }
 
+                        // Show warning if some friendship records are invalid
+                        if (invalidFriendRecords > 0) {
 
-                                                    // Remove the old version of this friend row
-                                                    removeFriendRow(
-                                                            finalFriendUid
-                                                    );
-
-
-                                                    // Save newest online state
-                                                    friendOnlineStates.put(
-                                                            finalFriendUid,
-                                                            isOnline
-                                                    );
-
-
-                                                    if (isOnline) {
-
-                                                        addFriendRow(
-                                                                onlineFriendsContainer,
-                                                                finalFriendUid,
-                                                                displayName,
-                                                                game,
-                                                                rank,
-                                                                true
-                                                        );
-
-                                                    } else {
-
-                                                        addFriendRow(
-                                                                offlineFriendsContainer,
-                                                                finalFriendUid,
-                                                                displayName,
-                                                                game,
-                                                                rank,
-                                                                false
-                                                        );
-                                                    }
-
-
-                                                    updateOnlineHeader();
-                                                }
-                                        );
-
-
-                        friendStatusListeners.add(
-                                statusListener
-                        );
-                    }
-
-                    // Show warning if some friendship records are invalid
-                    if (invalidFriendRecords > 0) {
-
-                        showFriendWarning(
-                                null,
-                                "Some friendship records could not be displayed."
-                        );
-                    }
-                });
+                            showFriendWarning(
+                                    null,
+                                    "Some friendship records could not be displayed."
+                            );
+                        }
+                    });
+        });
     }
 
     private void addFriendRow(
@@ -458,12 +486,17 @@ public class FriendsActivity extends AppCompatActivity {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add(0, 1, 0, "View Profile");
         menu.getMenu().add(0, 2, 1, "Remove Friend");
+        menu.getMenu().add(0, 3, 2, "Block Player");
         menu.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 1) {
                 Intent intent = new Intent(this, PlayerDetailActivity.class);
                 intent.putExtra("PLAYER_UID", friendUid);
                 intent.putExtra("FROM_FRIENDS", true);
                 startActivity(intent);
+            } else if (item.getItemId() == 3) {
+                // The friendship stays; the friend moves to Blocked Players
+                PlayerSafetyDialogs.confirmBlock(this, friendUid, displayName,
+                        this::loadFriendsList);
             } else {
                 confirmRemoveFriend(friendUid, displayName);
             }

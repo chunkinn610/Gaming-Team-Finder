@@ -20,6 +20,8 @@ public class FriendRequestCard {
         void onDecline(FriendRequestCard card);
 
         void onViewDetails(FriendRequestCard card);
+
+        void onDeclineAndBlock(FriendRequestCard card);
     }
 
     private final String requestId;
@@ -31,6 +33,8 @@ public class FriendRequestCard {
     private final TextView detailText;
     private final Button declineButton;
     private final Button viewDetailsButton;
+    private final Button declineAndBlockButton;
+    private String senderName;
 
     public FriendRequestCard(
             Context context,
@@ -67,11 +71,20 @@ public class FriendRequestCard {
         buttonRow.addView(declineButton);
         buttonRow.addView(viewDetailsButton);
         root.addView(buttonRow);
+
+        // Lets a player stop unwanted requests from someone who is not a friend
+        LinearLayout blockRow = NotificationCardStyle.newButtonRow(context);
+        declineAndBlockButton = NotificationCardStyle.newRowButton(
+                context, "Decline & Block", false, false, false);
+        declineAndBlockButton.setOnClickListener(v -> actions.onDeclineAndBlock(this));
+        blockRow.addView(declineAndBlockButton);
+        root.addView(blockRow);
     }
 
     /** Fills in the sender's info. A missing profile still shows the card. */
     public void bindSender(DocumentSnapshot userDoc) {
         String name = NotificationsRepository.displayNameOf(userDoc);
+        senderName = name;
         nameText.setText(name);
         avatar.setText(HomeCardText.initials(name));
 
@@ -94,6 +107,12 @@ public class FriendRequestCard {
     public void setButtonsEnabled(boolean enabled) {
         declineButton.setEnabled(enabled);
         viewDetailsButton.setEnabled(enabled);
+        declineAndBlockButton.setEnabled(enabled);
+    }
+
+    /** Sender's display name, or null while the profile is loading. */
+    public String getSenderName() {
+        return senderName;
     }
 
     public View getView() {
