@@ -60,4 +60,51 @@ public class GameOptionsTest {
         assertNull(GameOptions.match("Plat", GameOptions.allRanks()));
         assertNull(GameOptions.match("Goldfish", GameOptions.allRanks()));
     }
+
+    @Test
+    public void rankChoicesIncludeTiersPerGame() {
+        List<String> lol = GameOptions.rankChoicesFor(GameOptions.LEAGUE);
+        assertEquals("Unranked", lol.get(0));
+        assertEquals("Iron IV", lol.get(1));
+        assertTrue(lol.contains("Gold II"));
+        assertTrue(lol.contains("Diamond I"));
+        assertEquals("Challenger", lol.get(lol.size() - 1));
+        assertEquals(1 + 7 * 4 + 3, lol.size());
+
+        List<String> val = GameOptions.rankChoicesFor(GameOptions.VALORANT);
+        assertEquals("Iron 1", val.get(1));
+        assertTrue(val.contains("Immortal 3"));
+        assertEquals("Radiant", val.get(val.size() - 1));
+        assertEquals(1 + 8 * 3 + 1, val.size());
+
+        assertTrue(GameOptions.rankChoicesFor(null).isEmpty());
+    }
+
+    @Test
+    public void searchStillReadsTheMainRank() {
+        assertEquals("Gold", GameOptions.match("Gold II", GameOptions.allRanks()));
+        assertEquals("Immortal", GameOptions.match("Immortal 3", GameOptions.allRanks()));
+        assertEquals("Radiant", GameOptions.match("Radiant", GameOptions.allRanks()));
+    }
+
+    @Test
+    public void savedRankKeepsThisGameAndDropsTheOther() {
+        assertEquals("Gold II", GameOptions.savedRankFor("Gold II", GameOptions.LEAGUE));
+        assertEquals("Gold 2", GameOptions.savedRankFor("Gold 2", GameOptions.VALORANT));
+        // Older values of this game stay so nothing is lost
+        assertEquals("Gold", GameOptions.savedRankFor("Gold", GameOptions.LEAGUE));
+        assertEquals("plat 2", GameOptions.savedRankFor("plat 2", GameOptions.LEAGUE));
+        // Ranks of the other game are dropped after switching
+        assertEquals("", GameOptions.savedRankFor("Radiant", GameOptions.LEAGUE));
+        assertEquals("", GameOptions.savedRankFor("Gold 2", GameOptions.LEAGUE));
+        assertEquals("", GameOptions.savedRankFor("Emerald", GameOptions.VALORANT));
+        assertEquals("", GameOptions.savedRankFor(null, GameOptions.LEAGUE));
+    }
+
+    @Test
+    public void savedRoleKeepsThisGameAndDropsTheOther() {
+        assertEquals("Fill", GameOptions.savedRoleFor("Fill", GameOptions.LEAGUE));
+        assertEquals("", GameOptions.savedRoleFor("Duelist", GameOptions.LEAGUE));
+        assertEquals("flex", GameOptions.savedRoleFor("flex", GameOptions.VALORANT));
+    }
 }
