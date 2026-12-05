@@ -2,7 +2,6 @@ package com.example.gamingteamfinder.createTeam
 
 import com.example.gamingteamfinder.navigation.BottomNavBar
 
-import androidx.core.content.ContextCompat
 
 import android.os.Bundle
 import android.view.View
@@ -50,7 +49,7 @@ class CreateTeamActivity : AppCompatActivity() {
         setContentView(R.layout.activity_create_team)
         BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
         // Back button
-        val buttonBack = findViewById<Button>(R.id.buttonBack)
+        val buttonBack = findViewById<View>(R.id.buttonBack)
 
         buttonBack.setOnClickListener {
             finish()
@@ -246,11 +245,6 @@ class CreateTeamActivity : AppCompatActivity() {
             selectedRanks.remove(button)
             button.isSelected = false
 
-            // Return to original gray color
-            button.setBackgroundColor(
-                ContextCompat.getColor(this@CreateTeamActivity, R.color.gtf_surface_alt)
-            )
-
             return
         }
 
@@ -269,11 +263,6 @@ class CreateTeamActivity : AppCompatActivity() {
         // Select rank
         selectedRanks.add(button)
         button.isSelected = true
-
-        // Change background to purple
-        button.setBackgroundColor(
-            ContextCompat.getColor(this@CreateTeamActivity, R.color.gtf_primary)
-        )
     }
 
     private fun clearRankSelection() {
@@ -281,10 +270,6 @@ class CreateTeamActivity : AppCompatActivity() {
         for (button in selectedRanks) {
 
             button.isSelected = false
-
-            button.setBackgroundColor(
-                ContextCompat.getColor(this@CreateTeamActivity, R.color.gtf_surface_alt)
-            )
         }
 
         selectedRanks.clear()
