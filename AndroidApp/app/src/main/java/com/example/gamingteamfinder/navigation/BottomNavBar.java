@@ -40,6 +40,19 @@ public final class BottomNavBar {
     }
 
     public static void attach(Activity activity, Tab current) {
+        attach(activity, current, false);
+    }
+
+    /**
+     * For screens opened from a tab (Settings, Account, Friends, Blocked
+     * Players under Profile): the tab is highlighted, and tapping it still
+     * opens that tab's main screen.
+     */
+    public static void attachUnder(Activity activity, Tab parent) {
+        attach(activity, parent, true);
+    }
+
+    private static void attach(Activity activity, Tab current, boolean subScreen) {
         ViewGroup content = activity.findViewById(android.R.id.content);
         if (content == null || content.getChildCount() == 0) {
             return;
@@ -70,11 +83,11 @@ public final class BottomNavBar {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        setUpButton(activity, bar, R.id.navHome, Tab.HOME, current, HomeActivity.class);
-        setUpButton(activity, bar, R.id.navPlayers, Tab.PLAYERS, current, SearchPlayerActivity.class);
-        setUpButton(activity, bar, R.id.navLfg, Tab.LFG, current, LfgActivity.class);
-        setUpButton(activity, bar, R.id.navMessages, Tab.MESSAGES, current, MessagesActivity.class);
-        setUpButton(activity, bar, R.id.navProfile, Tab.PROFILE, current, ProfileActivity.class);
+        setUpButton(activity, bar, R.id.navHome, Tab.HOME, current, subScreen, HomeActivity.class);
+        setUpButton(activity, bar, R.id.navPlayers, Tab.PLAYERS, current, subScreen, SearchPlayerActivity.class);
+        setUpButton(activity, bar, R.id.navLfg, Tab.LFG, current, subScreen, LfgActivity.class);
+        setUpButton(activity, bar, R.id.navMessages, Tab.MESSAGES, current, subScreen, MessagesActivity.class);
+        setUpButton(activity, bar, R.id.navProfile, Tab.PROFILE, current, subScreen, ProfileActivity.class);
     }
 
     /**
@@ -101,6 +114,7 @@ public final class BottomNavBar {
             int buttonId,
             Tab tab,
             Tab current,
+            boolean subScreen,
             Class<? extends Activity> target
     ) {
         ImageButton button = bar.findViewById(buttonId);
@@ -112,8 +126,8 @@ public final class BottomNavBar {
         button.setImageTintList(ColorStateList.valueOf(color));
 
         button.setOnClickListener(v -> {
-            if (selected) {
-                return;
+            if (selected && !subScreen) {
+                return; // already on this tab's main screen
             }
             // Count it so Home's Quick Actions can show what the player uses most
             QuickActionUsageStore.record(activity, featureFor(tab));
