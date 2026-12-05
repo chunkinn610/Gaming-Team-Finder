@@ -359,6 +359,145 @@ service cloud.firestore {
   }
 }
     // ==========================================
+    // TEAM CHATS COLLECTION
+    // teamChats/{teamId}_{askerUid}
+    // A player who is not in a team asks the team owner a question
+    // ("Message owner"). No friendship needed. The owner reads these
+    // chats in the team inbox on Team Details.
+    // ==========================================
+
+    function teamPath(teamId) {
+      return /databases/$(database)/documents/teams/$(teamId);
+    }
+
+    // Chat fields that never change after the chat is created
+    function teamChatFixedFieldsKept() {
+      return request.resource.data.teamId == resource.data.teamId
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.askerUid == resource.data.askerUid;
+    }
+
+    // Sending a message: the chat summary is updated in the same batch
+    // as the new message (lastMessageId points to it). The asker can send
+    // at most 3 messages in a row until the owner replies.
+    function isTeamChatSend(chatId) {
+      let d = request.resource.data;
+      let old = resource.data;
+      let isAsker = request.auth.uid == old.askerUid;
+      return d.diff(old).affectedKeys().hasOnly([
+          "lastMessage", "lastMessageId", "lastSenderUid", "updatedAt",
+          "ownerUnreadCount", "askerUnreadCount", "askerStreak",
+          "teamName", "askerName", "ownerLastReadAt", "askerLastReadAt"
+        ])
+        && exists(teamPath(old.teamId))
+        && !isBlockedEitherWay(old.askerUid, old.ownerUid)
+        && d.lastSenderUid == request.auth.uid
+        && d.updatedAt == request.time
+        && isValidMessageText(d.lastMessage)
+        && d.lastMessageId != old.get("lastMessageId", "")
+        && existsAfter(/databases/$(database)/documents/teamChats/$(chatId)/messages/$(d.lastMessageId))
+        && (
+          isAsker
+            ? (d.askerStreak == old.askerStreak + 1
+               && d.askerStreak <= 3
+               && d.ownerUnreadCount == old.ownerUnreadCount + 1
+               && d.askerUnreadCount == 0)
+            : (d.askerStreak == 0
+               && d.askerUnreadCount == old.askerUnreadCount + 1
+               && d.ownerUnreadCount == 0)
+        );
+    }
+
+    // Marking the chat as read: only your own unread count (to 0)
+    // and your own last-read time change.
+    function isTeamChatMarkRead() {
+      let me = request.auth.uid == resource.data.askerUid ? "asker" : "owner";
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([me + "UnreadCount", me + "LastReadAt"])
+        && request.resource.data[me + "UnreadCount"] == 0;
+    }
+
+    match /teamChats/{chatId} {
+
+      // 1. The asker (by the chat ID, so it works before the chat
+      //    exists) or the team owner of this chat can read it.
+      allow get:
+        if request.auth != null
+        && (
+          request.auth.uid == chatId.split('_')[1]
+          || (resource != null && request.auth.uid == resource.data.ownerUid)
+        );
+
+      // 2. List only your own chats: as the asker (Messages > Teams)
+      //    or as the owner (team inbox and unread counts).
+      allow list:
+        if request.auth != null
+        && (
+          resource.data.askerUid == request.auth.uid
+          || resource.data.ownerUid == request.auth.uid
+        );
+
+      // 3. Open a chat: only as yourself, with a team that exists,
+      //    you are not its owner or a member, and nobody blocked anyone.
+      //    Counts start at 0 (the first message is sent right after).
+      allow create:
+        if request.auth != null
+        && request.resource.data.askerUid == request.auth.uid
+        && request.resource.data.teamId is string
+        && chatId == request.resource.data.teamId + "_" + request.auth.uid
+        && exists(teamPath(request.resource.data.teamId))
+        && request.resource.data.ownerUid == get(teamPath(request.resource.data.teamId)).data.ownerId
+        && request.auth.uid != request.resource.data.ownerUid
+        && !(request.auth.uid in get(teamPath(request.resource.data.teamId)).data.memberIds)
+        && !isBlockedEitherWay(request.auth.uid, request.resource.data.ownerUid)
+        && request.resource.data.ownerUnreadCount == 0
+        && request.resource.data.askerUnreadCount == 0
+        && request.resource.data.askerStreak == 0
+        && request.resource.data.keys().hasOnly([
+             "teamId", "teamName", "ownerUid", "askerUid", "askerName",
+             "ownerUnreadCount", "askerUnreadCount", "askerStreak",
+             "createdAt", "updatedAt"
+           ]);
+
+      // 4. Update the chat: only its two players, never who is in it.
+      //    Either sending a message (see isTeamChatSend) or marking
+      //    your own side as read.
+      allow update:
+        if request.auth != null
+        && request.auth.uid in [resource.data.askerUid, resource.data.ownerUid]
+        && teamChatFixedFieldsKept()
+        && (isTeamChatSend(chatId) || isTeamChatMarkRead());
+
+      match /messages/{messageId} {
+
+        // 5. Read messages: the asker (by chat ID) or the owner.
+        allow read:
+          if request.auth != null
+          && (
+            request.auth.uid == chatId.split('_')[1]
+            || request.auth.uid ==
+               get(/databases/$(database)/documents/teamChats/$(chatId)).data.ownerUid
+          );
+
+        // 6. Send a message: one of the two players, as yourself,
+        //    1-1000 characters, only senderUid/text/createdAt, and the
+        //    chat summary must point to this message in the same batch
+        //    (so the 3-message limit always applies).
+        allow create:
+          if request.auth != null
+          && request.resource.data.keys().hasOnly(["senderUid", "text", "createdAt"])
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && isValidMessageText(request.resource.data.text)
+          && request.auth.uid in [
+               get(/databases/$(database)/documents/teamChats/$(chatId)).data.askerUid,
+               get(/databases/$(database)/documents/teamChats/$(chatId)).data.ownerUid
+             ]
+          && getAfter(/databases/$(database)/documents/teamChats/$(chatId)).data.lastMessageId == messageId;
+      }
+    }
+
+    // ==========================================
     // BLOCKS COLLECTION
     // blocks/{blockerUid}_{blockedUid}
     // ==========================================
