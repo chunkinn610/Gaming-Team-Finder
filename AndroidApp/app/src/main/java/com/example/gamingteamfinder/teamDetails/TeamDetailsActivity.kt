@@ -22,6 +22,7 @@ import android.view.View
 import com.example.gamingteamfinder.createTeam.EditTeamActivity
 import com.example.gamingteamfinder.teams.TeamJoinButton
 import com.example.gamingteamfinder.teams.TeamMemberRow
+import com.example.gamingteamfinder.teams.TeamChatEntry
 import com.example.gamingteamfinder.teams.TeamMembershipRepository
 import android.app.AlertDialog
 
@@ -37,7 +38,7 @@ class TeamDetailsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_team_details)
         BottomNavBar.attach(this, BottomNavBar.Tab.NONE)
 
-        findViewById<Button>(R.id.buttonBack).setOnClickListener {
+        findViewById<View>(R.id.buttonBack).setOnClickListener {
             finish()
         }
 
@@ -153,6 +154,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                 }
 
                 showLeaveAndDelete(teamId, ownerId, document.get("memberIds") as? List<*>)
+                showTeamChatEntry(teamId, ownerId, document.get("memberIds") as? List<*>)
 
                 // Logo loading is added in Step 4
                 showTeamLogo(logoId)
@@ -190,6 +192,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                     val row = TeamMemberRow.create(this, role, canRemove) { name ->
                         confirmRemoveMember(teamId, userId, name)
                     }
+                    if (container.childCount == 0) row.hideDivider()
                     container.addView(row.view)
 
                     // Look up the member's display name
@@ -231,6 +234,36 @@ class TeamDetailsActivity : AppCompatActivity() {
             deleteButton.setOnClickListener { confirmDeleteTeam(teamId) }
         } else {
             deleteButton.visibility = View.GONE
+        }
+    }
+
+    /**
+     * The owner gets the team inbox icon in the top bar. A signed-in player
+     * who is not in the team gets "Message owner" next to Request to Join.
+     */
+    private fun showTeamChatEntry(teamId: String, ownerId: String?, memberIds: List<*>?) {
+        val currentUid = FirebaseAuth.getInstance().currentUser?.uid
+        val isOwner = currentUid != null && currentUid == ownerId
+        val isMember = currentUid != null && memberIds?.contains(currentUid) == true
+
+        val inbox = findViewById<View>(R.id.layoutTeamMessages)
+        if (isOwner) {
+            inbox.visibility = View.VISIBLE
+            findViewById<View>(R.id.buttonTeamMessages).setOnClickListener {
+                TeamChatEntry.openTeamInbox(this, teamId)
+            }
+        } else {
+            inbox.visibility = View.GONE
+        }
+
+        val messageOwner = findViewById<Button>(R.id.buttonMessageOwner)
+        if (currentUid != null && ownerId != null && !isOwner && !isMember) {
+            messageOwner.visibility = View.VISIBLE
+            messageOwner.setOnClickListener {
+                TeamChatEntry.openOwnerChat(this, teamId, ownerId)
+            }
+        } else {
+            messageOwner.visibility = View.GONE
         }
     }
 
