@@ -41,6 +41,8 @@ public class EditProfileActivity extends AppCompatActivity {
     private String pendingRole = "";
     // Game the Rank and Role lists were last built for
     private String appliedGame = null;
+    // Saved rank that is not in the new list, kept until a rank is picked
+    private String legacyRank = "";
     private EditText editAvailability;
 
     private FirebaseAuth mAuth;
@@ -94,6 +96,7 @@ public class EditProfileActivity extends AppCompatActivity {
                         }
                         // Keep the current choices only if they fit the new game
                         String rank = rankSpinner.getValue();
+                        if (rank.isEmpty()) rank = legacyRank;
                         String role = roleSpinner.getValue();
                         pendingRank = GameOptions.savedRankFor(
                                 rank.isEmpty() ? pendingRank : rank, game);
@@ -206,6 +209,7 @@ public class EditProfileActivity extends AppCompatActivity {
         String game = gameSpinner.getValue();
         String riotId = editRiotId.getText().toString().trim();
         String rank = rankSpinner.getValue();
+        if (rank.isEmpty()) rank = legacyRank;
         String role = roleSpinner.getValue();
         String availability = editAvailability.getText().toString().trim();
 
@@ -269,10 +273,18 @@ public class EditProfileActivity extends AppCompatActivity {
         appliedGame = game;
         boolean hasGame = !game.isEmpty() && GameOptions.GAMES.contains(game);
 
+        // An older rank without a tier (for example "silver") is not added as
+        // an extra item: the placeholder names it and asks for the tier, and
+        // it is saved unchanged unless the player picks a new rank.
+        String rankChoice = GameOptions.rankChoiceFor(pendingRank, game);
+        legacyRank = (hasGame && rankChoice == null) ? pendingRank : "";
         rankSpinner.setOptions(
-                hasGame ? "Select rank" : "Select a game first",
+                !hasGame ? "Select a game first"
+                        : legacyRank.isEmpty() ? "Select rank"
+                        : legacyRank + " (pick a tier)",
                 GameOptions.rankChoicesFor(game),
-                game.isEmpty() ? "" : pendingRank
+                rankChoice == null ? "" : rankChoice,
+                false
         );
         roleSpinner.setOptions(
                 hasGame ? "Select role" : "Select a game first",

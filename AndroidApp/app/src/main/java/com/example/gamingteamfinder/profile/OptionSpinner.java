@@ -30,6 +30,16 @@ public final class OptionSpinner {
      * Leaves the placeholder selected when selectedValue is empty.
      */
     public void setOptions(String placeholder, List<String> options, String selectedValue) {
+        setOptions(placeholder, options, selectedValue, true);
+    }
+
+    /**
+     * Same as above. With keepUnknown false, a value that is not one of the
+     * options is not added to the list; the placeholder stays selected.
+     * Returns true when an option was selected.
+     */
+    public boolean setOptions(String placeholder, List<String> options, String selectedValue,
+                              boolean keepUnknown) {
         items.clear();
         items.add(placeholder);
         items.addAll(options);
@@ -38,7 +48,7 @@ public final class OptionSpinner {
         String match = GameOptions.match(selectedValue, options);
         if (match != null) {
             position = items.indexOf(match);
-        } else if (selectedValue != null && !selectedValue.trim().isEmpty()) {
+        } else if (keepUnknown && selectedValue != null && !selectedValue.trim().isEmpty()) {
             // Keep an older free-text value instead of dropping it
             items.add(selectedValue.trim());
             position = items.size() - 1;
@@ -52,6 +62,7 @@ public final class OptionSpinner {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
         spinner.setSelection(position, false);
+        return position > 0;
     }
 
     /** The chosen value, or "" when the placeholder is selected. */
