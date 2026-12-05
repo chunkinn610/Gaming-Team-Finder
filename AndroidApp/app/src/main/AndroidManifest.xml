@@ -121,6 +121,13 @@
             android:name=".createTeam.EditTeamActivity"
             android:exported="false" />
         <activity
+            android:name=".messages.team.TeamChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".messages.team.TeamInboxActivity"
+            android:exported="false" />
+        <activity
             android:name=".messages.safety.BlockedPlayersActivity"
             android:exported="false" />
 

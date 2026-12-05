@@ -8,6 +8,8 @@ import com.example.gamingteamfinder.home.HomeSearchController;
 import com.example.gamingteamfinder.home.QuickActionTiles;
 import com.example.gamingteamfinder.home.HomeSearchItem;
 import com.example.gamingteamfinder.home.MyTeamTile;
+import com.example.gamingteamfinder.messages.team.TeamChatBadges;
+import com.example.gamingteamfinder.messages.team.TeamUnreadCounts;
 
 import androidx.core.content.ContextCompat;
 
@@ -67,6 +69,11 @@ public class HomeActivity extends AppCompatActivity {
     private QuickActionTiles quickActionTiles;
 
     private ListenerRegistration messageUnreadListener;
+
+    // Unread friend chat messages and unread team chat replies (asker side)
+    private long friendChatUnread = 0;
+    private long teamChatAskerUnread = 0;
+    private TeamChatBadges teamChatBadges;
 
     // Listener for My Teams
     private ListenerRegistration teamsListener;
@@ -179,6 +186,7 @@ public class HomeActivity extends AppCompatActivity {
         loadWelcomeCard();
         loadFriends();
         startMessageUnreadListener();
+        startTeamChatBadges();
         loadMyTeams();
         startLfgBadge();
     }
@@ -274,6 +282,10 @@ public class HomeActivity extends AppCompatActivity {
 
                     teamsContainer.removeAllViews();
 
+                    if (teamChatBadges != null) {
+                        teamChatBadges.clearTiles();
+                    }
+
                     List<HomeSearchItem> searchTeams = new ArrayList<>();
 
                     boolean noTeams = snapshot == null || snapshot.isEmpty();
@@ -320,6 +332,11 @@ public class HomeActivity extends AppCompatActivity {
             boolean isOwner
     ) {
         View teamItem = MyTeamTile.create(this, teamName, logoId, isOwner);
+
+        // Owned teams show how many team chat messages are unread
+        if (isOwner && teamChatBadges != null) {
+            teamChatBadges.addOwnedTile(teamId, teamItem);
+        }
 
         // Open Team Details when tapped
         teamItem.setOnClickListener(v -> {
@@ -385,6 +402,10 @@ public class HomeActivity extends AppCompatActivity {
             messageUnreadListener = null;
         }
 
+        if (teamChatBadges != null) {
+            teamChatBadges.stop();
+        }
+
         clearHomeFriendStatusListeners();
         if (teamsListener != null) {
             teamsListener.remove();
@@ -405,6 +426,28 @@ public class HomeActivity extends AppCompatActivity {
         notificationBadgeCounter.start(
                 currentUser == null ? null : currentUser.getUid()
         );
+    }
+
+    private void startTeamChatBadges() {
+
+        if (teamChatBadges == null) {
+            teamChatBadges = new TeamChatBadges(db, count -> {
+                teamChatAskerUnread = count;
+                renderMessageBadge();
+            });
+        }
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        teamChatBadges.start(currentUser == null ? null : currentUser.getUid());
+    }
+
+    // Messages badge: friend chats plus team chat replies you have not read
+    private void renderMessageBadge() {
+
+        String text = TeamUnreadCounts.badgeText(friendChatUnread + teamChatAskerUnread);
+
+        textMessageBadge.setText(text);
+        textMessageBadge.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void startMessageUnreadListener() {
@@ -497,37 +540,8 @@ public class HomeActivity extends AppCompatActivity {
                                     }
 
 
-                                    if (totalUnread > 0) {
-
-                                        String badgeText;
-
-                                        if (totalUnread > 99) {
-
-                                            badgeText = "99+";
-
-                                        } else {
-
-                                            badgeText =
-                                                    String.valueOf(
-                                                            totalUnread
-                                                    );
-                                        }
-
-
-                                        textMessageBadge.setText(
-                                                badgeText
-                                        );
-
-                                        textMessageBadge.setVisibility(
-                                                View.VISIBLE
-                                        );
-
-                                    } else {
-
-                                        textMessageBadge.setVisibility(
-                                                View.GONE
-                                        );
-                                    }
+                                    friendChatUnread = totalUnread;
+                                    renderMessageBadge();
                                 }
                         );
     }

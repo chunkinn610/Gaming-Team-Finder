@@ -23,6 +23,7 @@ import com.example.gamingteamfinder.createTeam.EditTeamActivity
 import com.example.gamingteamfinder.teams.TeamJoinButton
 import com.example.gamingteamfinder.teams.TeamMemberRow
 import com.example.gamingteamfinder.teams.TeamChatEntry
+import com.example.gamingteamfinder.messages.team.TeamInboxBadge
 import com.example.gamingteamfinder.teams.TeamMembershipRepository
 import android.app.AlertDialog
 
@@ -32,6 +33,7 @@ class TeamDetailsActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private var teamListener: ListenerRegistration? = null
     private var membersListener: ListenerRegistration? = null
+    private var inboxBadgeListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -247,11 +249,19 @@ class TeamDetailsActivity : AppCompatActivity() {
         val isMember = currentUid != null && memberIds?.contains(currentUid) == true
 
         val inbox = findViewById<View>(R.id.layoutTeamMessages)
+        inboxBadgeListener?.remove()
+        inboxBadgeListener = null
         if (isOwner) {
             inbox.visibility = View.VISIBLE
             findViewById<View>(R.id.buttonTeamMessages).setOnClickListener {
                 TeamChatEntry.openTeamInbox(this, teamId)
             }
+            inboxBadgeListener = TeamInboxBadge.listen(
+                FirebaseFirestore.getInstance(),
+                teamId,
+                currentUid!!,
+                findViewById(R.id.textTeamMessagesBadge)
+            )
         } else {
             inbox.visibility = View.GONE
         }
@@ -338,6 +348,7 @@ class TeamDetailsActivity : AppCompatActivity() {
     override fun onDestroy() {
         teamListener?.remove()
         membersListener?.remove()
+        inboxBadgeListener?.remove()
         super.onDestroy()
     }
 }
