@@ -42,7 +42,7 @@ public class BlockedPlayersActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_blocked_players);
-        BottomNavBar.attachUnder(this, BottomNavBar.Tab.PROFILE);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         db = FirebaseFirestore.getInstance();
         blockedPlayersContainer = findViewById(R.id.blockedPlayersContainer);
