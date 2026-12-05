@@ -2,7 +2,6 @@ package com.example.gamingteamfinder.createTeam
 
 import com.example.gamingteamfinder.navigation.BottomNavBar
 
-import androidx.core.content.ContextCompat
 
 import android.app.AlertDialog
 import android.app.TimePickerDialog
@@ -40,7 +39,7 @@ class EditTeamActivity : AppCompatActivity() {
             finish()
             return
         }
-        findViewById<Button>(R.id.buttonBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.buttonBack).setOnClickListener { finish() }
         findViewById<Button>(R.id.buttonChooseLogo).setOnClickListener { showLogoPicker() }
         leagueRanksLayout = findViewById(R.id.leagueRanksLayout)
         valorantRanksLayout = findViewById(R.id.valorantRanksLayout)
@@ -70,10 +69,7 @@ class EditTeamActivity : AppCompatActivity() {
     }
 
     private fun clearRanks() {
-        selectedRanks.forEach {
-            it.isSelected = false
-            it.setBackgroundColor(ContextCompat.getColor(this@EditTeamActivity, R.color.gtf_surface_alt))
-        }
+        selectedRanks.forEach { it.isSelected = false }
         selectedRanks.clear()
     }
 
@@ -81,7 +77,6 @@ class EditTeamActivity : AppCompatActivity() {
         if (selectedRanks.contains(view)) {
             selectedRanks.remove(view)
             view.isSelected = false
-            view.setBackgroundColor(ContextCompat.getColor(this@EditTeamActivity, R.color.gtf_surface_alt))
         } else {
             if (selectedRanks.size >= 2) {
                 Toast.makeText(this, "Select only 2 ranks", Toast.LENGTH_SHORT).show()
@@ -89,7 +84,6 @@ class EditTeamActivity : AppCompatActivity() {
             }
             selectedRanks.add(view)
             view.isSelected = true
-            view.setBackgroundColor(ContextCompat.getColor(this@EditTeamActivity, R.color.gtf_primary))
         }
     }
 
