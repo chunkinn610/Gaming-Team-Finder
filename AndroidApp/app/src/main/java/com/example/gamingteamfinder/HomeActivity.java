@@ -7,6 +7,7 @@ import com.example.gamingteamfinder.home.HomeFeatureLauncher;
 import com.example.gamingteamfinder.home.HomeSearchController;
 import com.example.gamingteamfinder.home.QuickActionTiles;
 import com.example.gamingteamfinder.home.HomeSearchItem;
+import com.example.gamingteamfinder.home.MyTeamTile;
 
 import androidx.core.content.ContextCompat;
 
@@ -45,7 +46,6 @@ import com.example.gamingteamfinder.notifications.NotificationsActivity;
 
 import android.graphics.Typeface;
 import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
-import com.example.gamingteamfinder.utils.TeamLogoHelper;
 
 
 public class HomeActivity extends AppCompatActivity {
@@ -84,6 +84,7 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
         BottomNavBar.bindLfgButton(this);
+        setupMyTeamsEmptyButtons();
 
         // Firebase
         mAuth = FirebaseAuth.getInstance();
@@ -243,6 +244,7 @@ public class HomeActivity extends AppCompatActivity {
 
         if (currentUser == null) {
             teamsContainer.removeAllViews();
+            showMyTeamsEmpty(true);
             return;
         }
 
@@ -274,19 +276,11 @@ public class HomeActivity extends AppCompatActivity {
 
                     List<HomeSearchItem> searchTeams = new ArrayList<>();
 
-                    if (snapshot == null || snapshot.isEmpty()) {
+                    boolean noTeams = snapshot == null || snapshot.isEmpty();
+                    showMyTeamsEmpty(noTeams);
+
+                    if (noTeams) {
                         homeSearch.setTeams(searchTeams);
-
-                        TextView emptyText = new TextView(this);
-
-                        emptyText.setText(
-                                "You haven't created or joined any teams yet."
-                        );
-
-                        emptyText.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text_muted));
-                        emptyText.setTextSize(14);
-
-                        teamsContainer.addView(emptyText);
                         return;
                     }
 
@@ -297,12 +291,14 @@ public class HomeActivity extends AppCompatActivity {
                         String teamId = doc.getId();
                         String teamName = doc.getString("teamName");
                         String logoId = doc.getString("logoId");
+                        boolean isOwner = userId.equals(doc.getString("ownerId"));
 
                         addTeamWidget(
                                 teamsContainer,
                                 teamId,
                                 teamName != null ? teamName : "Team",
-                                logoId
+                                logoId,
+                                isOwner
                         );
 
                         searchTeams.add(HomeSearchItem.team(
@@ -320,100 +316,35 @@ public class HomeActivity extends AppCompatActivity {
             LinearLayout container,
             String teamId,
             String teamName,
-            String logoId
+            String logoId,
+            boolean isOwner
     ) {
-
-        // Create team container
-        LinearLayout teamItem = new LinearLayout(this);
-        teamItem.setOrientation(LinearLayout.VERTICAL);
-        teamItem.setGravity(Gravity.CENTER_HORIZONTAL);
-        teamItem.setClickable(true);
-        teamItem.setFocusable(true);
-
-        int width = dpToPx(96);
-
-        LinearLayout.LayoutParams itemParams =
-                new LinearLayout.LayoutParams(
-                        width,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        itemParams.setMargins(0, 0, dpToPx(12), 0);
-        teamItem.setLayoutParams(itemParams);
-
-        // Create team logo
-        ImageView logo = new ImageView(this);
-
-        LinearLayout.LayoutParams imageParams =
-                new LinearLayout.LayoutParams(
-                        dpToPx(76),
-                        dpToPx(76)
-                );
-
-        logo.setLayoutParams(imageParams);
-        logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        logo.setContentDescription(teamName + " logo");
-
-        // Circular logo background
-        android.graphics.drawable.GradientDrawable circle =
-                new android.graphics.drawable.GradientDrawable();
-
-        circle.setShape(
-                android.graphics.drawable.GradientDrawable.OVAL
-        );
-
-        circle.setColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_surface_alt));
-
-        logo.setBackground(circle);
-        logo.setClipToOutline(true);
-
-        // Display selected preloaded logo
-        logo.setImageResource(
-                TeamLogoHelper.getDrawableId(this, logoId)
-        );
-
-        teamItem.addView(logo);
-
-        // Create team name
-        TextView nameText = new TextView(this);
-
-        nameText.setText(teamName);
-        nameText.setTextColor(ContextCompat.getColor(HomeActivity.this, R.color.gtf_text));
-        nameText.setTextSize(13);
-        nameText.setTypeface(null, Typeface.NORMAL);
-        nameText.setGravity(Gravity.CENTER);
-        nameText.setMaxLines(2);
-        nameText.setEllipsize(
-                android.text.TextUtils.TruncateAt.END
-        );
-
-        LinearLayout.LayoutParams nameParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        nameParams.topMargin = dpToPx(8);
-        nameText.setLayoutParams(nameParams);
-
-        // Display team name under logo
-        teamItem.addView(nameText);
+        View teamItem = MyTeamTile.create(this, teamName, logoId, isOwner);
 
         // Open Team Details when tapped
         teamItem.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    TeamDetailsActivity.class
-            );
-
+            Intent intent = new Intent(HomeActivity.this, TeamDetailsActivity.class);
             intent.putExtra("TEAM_ID", teamId);
-
             startActivity(intent);
         });
 
-        // Add team widget to My Teams section
         container.addView(teamItem);
+    }
+
+    /** No team yet: show the Create Team / Find teams card instead of the row. */
+    private void showMyTeamsEmpty(boolean empty) {
+        findViewById(R.id.layoutMyTeamsEmpty).setVisibility(empty ? View.VISIBLE : View.GONE);
+        findViewById(R.id.scrollMyTeams).setVisibility(empty ? View.GONE : View.VISIBLE);
+    }
+
+    private void setupMyTeamsEmptyButtons() {
+        findViewById(R.id.buttonHomeCreateTeam).setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, CreateTeamActivity.class)));
+        findViewById(R.id.buttonHomeFindTeams).setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, SearchPlayerActivity.class);
+            intent.putExtra(SearchPlayerActivity.EXTRA_OPEN_TEAMS, true);
+            startActivity(intent);
+        });
     }
 
 
