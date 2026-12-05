@@ -165,6 +165,37 @@ public final class GameOptions {
     }
 
     /**
+     * The game name to show for a saved value: "lol" or "league" is
+     * "League of Legends", "valorant" is "Valorant". Anything else is shown
+     * as it was saved (trimmed).
+     */
+    public static String displayGame(String value) {
+        if (value == null) return null;
+        String known = match(value, GAMES);
+        return known != null ? known : value.trim();
+    }
+
+    /**
+     * The rank to show for a saved value, with the usual capitals and the
+     * tier kept: "silver" is "Silver", "gold ii" is "Gold II", "gold   2"
+     * in Valorant is "Gold 2". An unknown value is shown as it was saved.
+     */
+    public static String displayRank(String value, String game) {
+        if (value == null) return null;
+        String v = value.trim().replaceAll("\\s+", " ");
+        if (v.isEmpty()) return v;
+        String choice = rankChoiceFor(v, displayGame(game));
+        if (choice != null) return choice;
+        for (String c : allRankChoices()) {
+            if (c.equalsIgnoreCase(v)) return c;
+        }
+        for (String r : allRanks()) {
+            if (r.equalsIgnoreCase(v)) return r;
+        }
+        return v;
+    }
+
+    /**
      * Finds the option that matches a value typed in an older version of
      * the app, ignoring case, and also matching the start of the text
      * (for example "gold 2" matches "Gold", "lol" matches League).
