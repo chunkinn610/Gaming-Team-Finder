@@ -46,6 +46,10 @@ import java.util.ArrayList;
 
 public class SearchPlayerActivity extends AppCompatActivity {
 
+    /** Open on the Teams tab (Home "Find teams"). */
+    public static final String EXTRA_OPEN_TEAMS = "OPEN_TEAMS_TAB";
+
+
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
 
@@ -107,7 +111,7 @@ public class SearchPlayerActivity extends AppCompatActivity {
         // Switch tabs and swap their selected colors
         tabPlayers.setOnClickListener(v -> showTab(false));
         tabTeams.setOnClickListener(v -> showTab(true));
-        showTab(false);
+        showTab(getIntent().getBooleanExtra(EXTRA_OPEN_TEAMS, false));
 
         // Filter (players only for now)
         buttonFilterView = buttonFilter;
