@@ -70,7 +70,7 @@ public class HomeActivity extends AppCompatActivity {
 
     private ListenerRegistration messageUnreadListener;
 
-    // Unread friend chat messages and unread team chat replies (asker side)
+    // Unread friend chat messages and unread team chat messages (both sides)
     private long friendChatUnread = 0;
     private long teamChatAskerUnread = 0;
     private TeamChatBadges teamChatBadges;
@@ -441,7 +441,8 @@ public class HomeActivity extends AppCompatActivity {
         teamChatBadges.start(currentUser == null ? null : currentUser.getUid());
     }
 
-    // Messages badge: friend chats plus team chat replies you have not read
+    // Messages badge: friend chats plus every unread team chat message,
+    // matching what Messages shows (Friends tab + Teams tab)
     private void renderMessageBadge() {
 
         String text = TeamUnreadCounts.badgeText(friendChatUnread + teamChatAskerUnread);

@@ -16,12 +16,18 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Friends | Teams switch on the Messages screen. The Teams tab lists the
- * team chats the player started with "Message owner". Owners read their
- * team chats in the team inbox on Team Details instead.
+ * Friends | Teams switch on the Messages screen. The Teams tab shows
+ * every team chat of the player in one list, newest first:
+ *  - players who asked about a team you own ("Your team · <team>")
+ *  - team owners you messaged ("Owner of <team>")
+ * The team inbox on Team Details still shows the owner's chats too.
  */
 public final class MessagesTeamsTab {
 
@@ -32,8 +38,14 @@ public final class MessagesTeamsTab {
     private final View teamsList;
     private final LinearLayout teamsContainer;
 
-    private ListenerRegistration listener;
-    private boolean showingTeams = false;
+    private ListenerRegistration askerListener;
+    private ListenerRegistration ownerListener;
+
+    private List<TeamChat> askerChats = new ArrayList<>();
+    private List<TeamChat> ownerChats = new ArrayList<>();
+    private boolean askerLoaded = false;
+    private boolean ownerLoaded = false;
+    private final Map<String, String> ownerNames = new HashMap<>();
 
     public MessagesTeamsTab(@NonNull Activity activity) {
         this.activity = activity;
@@ -59,27 +71,36 @@ public final class MessagesTeamsTab {
         }
 
         String uid = user.getUid();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        listener = TeamChatRepository.listenAskerChats(
-                FirebaseFirestore.getInstance(),
-                uid,
-                chats -> {
-                    if (!activity.isFinishing() && !activity.isDestroyed()) {
-                        showChats(chats, uid);
-                    }
-                }
-        );
+        askerLoaded = false;
+        ownerLoaded = false;
+
+        askerListener = TeamChatRepository.listenAskerChats(db, uid, chats -> {
+            askerChats = chats;
+            askerLoaded = true;
+            render(uid);
+        });
+
+        ownerListener = TeamChatRepository.listenOwnerChats(db, uid, chats -> {
+            ownerChats = chats;
+            ownerLoaded = true;
+            render(uid);
+        });
     }
 
     public void stop() {
-        if (listener != null) {
-            listener.remove();
-            listener = null;
+        if (askerListener != null) {
+            askerListener.remove();
+            askerListener = null;
+        }
+        if (ownerListener != null) {
+            ownerListener.remove();
+            ownerListener = null;
         }
     }
 
     private void select(boolean teams) {
-        showingTeams = teams;
         friendsList.setVisibility(teams ? View.GONE : View.VISIBLE);
         teamsList.setVisibility(teams ? View.VISIBLE : View.GONE);
         style(tabFriends, !teams);
@@ -96,29 +117,76 @@ public final class MessagesTeamsTab {
                 selected ? R.color.gtf_on_primary : R.color.gtf_text_muted));
     }
 
-    private void showChats(List<TeamChat> chats, String uid) {
+    private void render(String uid) {
 
-        long unread = TeamUnreadCounts.askerUnreadTotal(chats, uid);
+        if (activity.isFinishing() || activity.isDestroyed()
+                || !askerLoaded || !ownerLoaded) {
+            return;
+        }
+
+        long unread = TeamUnreadCounts.askerUnreadTotal(askerChats, uid);
+        for (Long count : TeamUnreadCounts.ownerUnreadByTeam(ownerChats, uid).values()) {
+            unread += count;
+        }
         tabTeams.setText(unread > 0 ? "Teams (" + TeamUnreadCounts.badgeText(unread) + ")" : "Teams");
 
         teamsContainer.removeAllViews();
 
-        if (chats.isEmpty()) {
-            showMessage("No team chats yet. Open a team you are not in and tap Message owner.");
+        if (askerChats.isEmpty() && ownerChats.isEmpty()) {
+            showMessage("No team chats yet. Players who message your team show up here, "
+                    + "and so do teams you message with Message owner.");
             return;
         }
 
-        for (TeamChat chat : chats) {
-            teamsContainer.addView(TeamChatRow.create(
-                    activity,
-                    chat,
-                    uid,
-                    chat.teamName,
-                    "Team owner",
-                    v -> TeamChatLauncher.openAsAsker(
-                            activity, chat.teamId, chat.teamName, chat.ownerUid, null)
-            ));
+        // One list, newest first: chats about your teams and chats you started
+        List<TeamChat> all = new ArrayList<>(ownerChats);
+        all.addAll(askerChats);
+        Collections.sort(all, (a, b) -> {
+            if (a.updatedAt == null && b.updatedAt == null) return 0;
+            if (a.updatedAt == null) return 1;
+            if (b.updatedAt == null) return -1;
+            return b.updatedAt.compareTo(a.updatedAt);
+        });
+
+        for (TeamChat chat : all) {
+            if (chat.isOwner(uid)) {
+                // Someone asked about your team
+                teamsContainer.addView(TeamChatRow.create(
+                        activity, chat, uid,
+                        chat.askerName,
+                        "Your team · " + chat.teamName,
+                        v -> TeamChatLauncher.openAsOwner(activity, chat)
+                ));
+            } else {
+                // You asked this team's owner
+                String ownerName = ownerName(chat.ownerUid, uid);
+                teamsContainer.addView(TeamChatRow.create(
+                        activity, chat, uid,
+                        ownerName,
+                        "Owner of " + chat.teamName,
+                        v -> TeamChatLauncher.openAsAsker(
+                                activity, chat.teamId, chat.teamName, chat.ownerUid, ownerName)
+                ));
+            }
         }
+    }
+
+    // Owner names are not stored in the chat, so load them once
+    private String ownerName(String ownerUid, String uid) {
+        String name = ownerNames.get(ownerUid);
+        if (name != null) {
+            return name;
+        }
+        ownerNames.put(ownerUid, "Team owner");
+        FirebaseFirestore.getInstance().collection("users").document(ownerUid).get()
+                .addOnSuccessListener(document -> {
+                    String loaded = document.getString("displayName");
+                    if (loaded != null && !loaded.trim().isEmpty()) {
+                        ownerNames.put(ownerUid, loaded.trim());
+                        render(uid);
+                    }
+                });
+        return "Team owner";
     }
 
     private void showMessage(String message) {
