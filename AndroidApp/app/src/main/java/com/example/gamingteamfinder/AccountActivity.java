@@ -36,7 +36,7 @@ public class AccountActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_account);
-        BottomNavBar.attach(this, BottomNavBar.Tab.PROFILE);
+        BottomNavBar.attachUnder(this, BottomNavBar.Tab.PROFILE);
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {
