@@ -107,4 +107,16 @@ public class GameOptionsTest {
         assertEquals("", GameOptions.savedRoleFor("Duelist", GameOptions.LEAGUE));
         assertEquals("flex", GameOptions.savedRoleFor("flex", GameOptions.VALORANT));
     }
+
+    @Test
+    public void rankChoiceForNormalisesSavedValues() {
+        assertEquals("Gold II", GameOptions.rankChoiceFor("gold ii", GameOptions.LEAGUE));
+        assertEquals("Gold 2", GameOptions.rankChoiceFor(" gold   2 ", GameOptions.VALORANT));
+        assertEquals("Challenger", GameOptions.rankChoiceFor("CHALLENGER", GameOptions.LEAGUE));
+        // No tier, or another game's rank: no choice, so no extra item in the list
+        assertNull(GameOptions.rankChoiceFor("silver", GameOptions.LEAGUE));
+        assertNull(GameOptions.rankChoiceFor("Silver", GameOptions.VALORANT));
+        assertNull(GameOptions.rankChoiceFor("Radiant", GameOptions.LEAGUE));
+        assertNull(GameOptions.rankChoiceFor(null, GameOptions.LEAGUE));
+    }
 }
