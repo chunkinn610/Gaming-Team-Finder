@@ -81,7 +81,7 @@ public class FriendsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_friends);
-        BottomNavBar.attachUnder(this, BottomNavBar.Tab.PROFILE);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
