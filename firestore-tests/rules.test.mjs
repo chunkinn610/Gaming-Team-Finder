@@ -216,5 +216,70 @@ await t('reported player cannot read report', getDoc(doc(db(A),'reports/ccc_aaa'
 await t('nobody can list reports', getDocs(collection(db(C),'reports')), false);
 await t('reporter cannot delete report', deleteDoc(doc(db(C),'reports/ccc_aaa')), false);
 
+// ---------- team chats (Message owner) ----------
+{
+const O='own1', Q='ask1', M='mem1', X='strg';
+await env.withSecurityRulesDisabled(async c=>{ const d=c.firestore();
+  await setDoc(doc(d,'teams/tc1'),{teamId:'tc1',ownerId:O,memberIds:[O,M],teamName:'TC',maxPlayers:5,currentPlayers:2,status:'open'});
+  await setDoc(doc(d,'teams/tc2'),{teamId:'tc2',ownerId:O,memberIds:[O],teamName:'TC2',maxPlayers:5,currentPlayers:1,status:'open'});
+});
+const newChat = (team, asker, o={}) => ({teamId:team,teamName:'TC',ownerUid:O,askerUid:asker,askerName:'Q',ownerUnreadCount:0,askerUnreadCount:0,askerStreak:0,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),...o});
+// send = message + chat summary in one batch (app flow)
+let n=0;
+async function send(user, chatId, text, patch){ const d=db(user); const id='m'+(++n);
+  let cur; await env.withSecurityRulesDisabled(async c=>{ cur=(await getDoc(doc(c.firestore(),'teamChats/'+chatId))).data(); });
+  const isAsker = user===cur.askerUid;
+  const upd = isAsker
+    ? {askerStreak:cur.askerStreak+1, ownerUnreadCount:cur.ownerUnreadCount+1, askerUnreadCount:0}
+    : {askerStreak:0, askerUnreadCount:cur.askerUnreadCount+1, ownerUnreadCount:0};
+  const b=writeBatch(d);
+  b.set(doc(d,`teamChats/${chatId}/messages/${id}`),{senderUid:user,text,createdAt:serverTimestamp()});
+  b.update(doc(d,'teamChats/'+chatId),{lastMessage:text,lastMessageId:id,lastSenderUid:user,updatedAt:serverTimestamp(),...upd,...(patch||{})});
+  await b.commit();
+}
+await t('team chat: asker gets missing chat by id', getDoc(doc(db(Q),'teamChats/tc1_ask1')), true);
+await t('team chat: stranger gets missing chat denied', getDoc(doc(db(X),'teamChats/tc1_ask1')), false);
+await t('team chat: open as someone else denied', setDoc(doc(db(X),'teamChats/tc1_ask1'),newChat('tc1',Q)), false);
+await t('team chat: wrong owner denied', setDoc(doc(db(Q),'teamChats/tc1_ask1'),newChat('tc1',Q,{ownerUid:X})), false);
+await t('team chat: owner opens own team denied', setDoc(doc(db(O),'teamChats/tc1_own1'),newChat('tc1',O)), false);
+await t('team chat: member opens denied', setDoc(doc(db(M),'teamChats/tc1_mem1'),newChat('tc1',M)), false);
+await t('team chat: missing team denied', setDoc(doc(db(Q),'teamChats/nope_ask1'),newChat('nope',Q)), false);
+await t('team chat: open with unread > 0 denied', setDoc(doc(db(Q),'teamChats/tc1_ask1'),newChat('tc1',Q,{ownerUnreadCount:5})), false);
+await t('team chat: open extra field denied', setDoc(doc(db(Q),'teamChats/tc1_ask1'),newChat('tc1',Q,{x:1})), false);
+await t('team chat: asker opens chat', setDoc(doc(db(Q),'teamChats/tc1_ask1'),newChat('tc1',Q)), true);
+await t('team chat: owner gets chat', getDoc(doc(db(O),'teamChats/tc1_ask1')), true);
+await t('team chat: stranger gets chat denied', getDoc(doc(db(X),'teamChats/tc1_ask1')), false);
+await t('team chat: asker message 1', send(Q,'tc1_ask1','hi, can I join?'), true);
+await t('team chat: asker message 2', send(Q,'tc1_ask1','I am gold'), true);
+await t('team chat: asker message 3', send(Q,'tc1_ask1','please?'), true);
+await t('team chat: asker message 4 denied (limit)', send(Q,'tc1_ask1','hello??'), false);
+await t('team chat: message without summary denied', setDoc(doc(db(Q),'teamChats/tc1_ask1/messages/zz'),{senderUid:Q,text:'x',createdAt:serverTimestamp()}), false);
+await t('team chat: summary reset streak without message denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerStreak:0}), false);
+await t('team chat: owner raises asker unread by hand denied', updateDoc(doc(db(O),'teamChats/tc1_ask1'),{askerUnreadCount:9}), false);
+await t('team chat: owner replies', send(O,'tc1_ask1','sure, add me'), true);
+await t('team chat: asker can send again after reply', send(Q,'tc1_ask1','thanks!'), true);
+await t('team chat: message as other sender denied', (async()=>{ const d=db(Q); const b=writeBatch(d);
+  b.set(doc(d,'teamChats/tc1_ask1/messages/fake'),{senderUid:O,text:'x',createdAt:serverTimestamp()});
+  b.update(doc(d,'teamChats/tc1_ask1'),{lastMessage:'x',lastMessageId:'fake',lastSenderUid:Q,updatedAt:serverTimestamp(),askerStreak:2,ownerUnreadCount:2,askerUnreadCount:0}); await b.commit();})(), false);
+await t('team chat: 1001 chars denied', send(Q,'tc1_ask1','x'.repeat(1001)), false);
+await t('team chat: owner marks read', updateDoc(doc(db(O),'teamChats/tc1_ask1'),{ownerUnreadCount:0,ownerLastReadAt:serverTimestamp()}), true);
+await t('team chat: mark read to 3 denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerUnreadCount:3}), false);
+await t('team chat: change owner denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{ownerUid:Q}), false);
+await t('team chat: asker reads messages', getDocs(collection(db(Q),'teamChats/tc1_ask1/messages')), true);
+await t('team chat: owner reads messages', getDocs(collection(db(O),'teamChats/tc1_ask1/messages')), true);
+await t('team chat: stranger reads messages denied', getDocs(collection(db(X),'teamChats/tc1_ask1/messages')), false);
+await t('team chat: asker lists own chats', getDocs(query(collection(db(Q),'teamChats'),where('askerUid','==',Q))), true);
+await t('team chat: owner lists team inbox', getDocs(query(collection(db(O),'teamChats'),where('teamId','==','tc1'),where('ownerUid','==',O))), true);
+await t('team chat: stranger lists all denied', getDocs(collection(db(X),'teamChats')), false);
+await env.withSecurityRulesDisabled(async c=>{ await setDoc(doc(c.firestore(),'blocks/own1_ask1'),{blockerUid:O,blockedUid:Q}); });
+await t('team chat: blocked asker cannot send', send(Q,'tc1_ask1','why?'), false);
+await t('team chat: owner cannot send to blocked asker', send(O,'tc1_ask1','bye'), false);
+await t('team chat: blocked asker cannot open other team chat', setDoc(doc(db(Q),'teamChats/tc2_ask1'),newChat('tc2',Q)), false);
+await t('team chat: blocked asker still marks read', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerUnreadCount:0,askerLastReadAt:serverTimestamp()}), true);
+await env.withSecurityRulesDisabled(async c=>{ await deleteDoc(doc(c.firestore(),'blocks/own1_ask1')); await deleteDoc(doc(c.firestore(),'teams/tc1')); });
+await t('team chat: send after team deleted denied', send(Q,'tc1_ask1','still there?'), false);
+await t('team chat: read after team deleted ok', getDocs(collection(db(Q),'teamChats/tc1_ask1/messages')), true);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup(); process.exit(fail?1:0);

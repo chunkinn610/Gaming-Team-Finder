@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- "Message owner" chat between a team owner and a player who asked. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gtf_bg">
+
+    <!-- Header: back, name, team, menu -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
+        android:background="@color/gtf_surface">
+
+        <ImageButton
+            android:id="@+id/buttonTeamChatBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
+            android:src="@drawable/ic_arrow_back"
+            android:background="@drawable/bg_circle_surface_alt"
+            android:scaleType="centerInside"
+            app:tint="@color/gtf_text"
+            android:contentDescription="Back" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/textTeamChatTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/gtf_text"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/textTeamChatSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp"
+                android:textColor="@color/gtf_text_muted"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/buttonTeamChatMenu"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_more_vert"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="centerInside"
+            app:tint="@color/gtf_text"
+            android:contentDescription="More options" />
+    </LinearLayout>
+
+    <!-- Messages -->
+    <ScrollView
+        android:id="@+id/teamChatScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/teamChatContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp" />
+    </ScrollView>
+
+    <!-- Explains why sending is off (limit, block, team deleted) -->
+    <TextView
+        android:id="@+id/textTeamChatNotice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:gravity="center"
+        android:textSize="13sp"
+        android:textColor="@color/gtf_text_muted"
+        android:background="@color/gtf_surface_alt"
+        android:visibility="gone" />
+
+    <!-- Message box -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:background="@color/gtf_surface">
+
+        <EditText
+            android:id="@+id/editTeamChatMessage"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:hint="Type a message..."
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="1000"
+            android:singleLine="true"
+            android:textSize="15sp"
+            android:textColor="@color/gtf_text"
+            android:textColorHint="@color/gtf_text_muted"
+            android:background="@drawable/bg_input_pill" />
+
+        <Button
+            android:id="@+id/buttonTeamChatSend"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:layout_marginStart="10dp"
+            android:minWidth="76dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="Send"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textColor="@color/text_on_primary_button"
+            android:background="@drawable/bg_button_primary_pill"
+            app:backgroundTint="@null" />
+    </LinearLayout>
+
+</LinearLayout>
