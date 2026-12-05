@@ -36,7 +36,87 @@ public final class GameOptions {
             "Duelist", "Initiator", "Controller", "Sentinel", "Flex"
     );
 
+    // Tiers inside a rank, written the way each game shows them.
+    private static final List<String> LEAGUE_TIERS = Arrays.asList("IV", "III", "II", "I");
+    private static final List<String> VALORANT_TIERS = Arrays.asList("1", "2", "3");
+
+    // Top ranks have no tiers.
+    private static final List<String> NO_TIER_RANKS =
+            Arrays.asList("Unranked", "Master", "Grandmaster", "Challenger", "Radiant");
+
     private GameOptions() {
+    }
+
+    /**
+     * Rank choices for Edit Profile: the rank and its tier in one value,
+     * lowest first, for example "Gold II" (League) or "Gold 2" (Valorant).
+     * Search Players still filters on the main rank, because
+     * {@link #match} reads "Gold II" as "Gold".
+     */
+    public static List<String> rankChoicesFor(String game) {
+        List<String> tiers;
+        if (LEAGUE.equals(game)) tiers = LEAGUE_TIERS;
+        else if (VALORANT.equals(game)) tiers = VALORANT_TIERS;
+        else return Collections.emptyList();
+
+        List<String> choices = new ArrayList<>();
+        for (String rank : ranksFor(game)) {
+            if (NO_TIER_RANKS.contains(rank)) {
+                choices.add(rank);
+                continue;
+            }
+            for (String tier : tiers) {
+                choices.add(rank + " " + tier);
+            }
+        }
+        return Collections.unmodifiableList(choices);
+    }
+
+    /**
+     * Which rank to keep selected after the player switches game
+     * (the saved profile itself is always shown as it is):
+     * a choice of this game, or an older value of this game typed by hand
+     * (for example "Gold" or "gold 2"), is kept so it is not lost.
+     * A rank of the other game, such as "Radiant" or "Gold 2" after
+     * switching to League, is dropped (returns "").
+     */
+    public static String savedRankFor(String value, String game) {
+        return savedValueFor(value, rankChoicesFor(game), ranksFor(game),
+                allRankChoices(), allRanks());
+    }
+
+    /** Same as {@link #savedRankFor} for the Preferred Role. */
+    public static String savedRoleFor(String value, String game) {
+        return savedValueFor(value, rolesFor(game), rolesFor(game), allRoles(), allRoles());
+    }
+
+    private static List<String> allRankChoices() {
+        List<String> all = new ArrayList<>(rankChoicesFor(LEAGUE));
+        all.addAll(rankChoicesFor(VALORANT));
+        return all;
+    }
+
+    private static String savedValueFor(
+            String value,
+            List<String> gameChoices,
+            List<String> gameMain,
+            List<String> allChoices,
+            List<String> allMain
+    ) {
+        if (value == null || value.trim().isEmpty()) return "";
+        String v = value.trim();
+        if (exact(v, gameChoices)) return v;
+        if (exact(v, allChoices)) return "";          // a choice of the other game
+        if (match(v, gameMain) != null) return v;     // older value of this game
+        if (match(v, allMain) != null) return "";     // older value of the other game
+        return v;                                     // free text we don't know: keep it
+    }
+
+    private static boolean exact(String value, List<String> options) {
+        for (String option : options) {
+            if (option.equalsIgnoreCase(value)) return true;
+        }
+        return false;
     }
 
     /** Ranks for the game, or an empty list when no game is chosen. */

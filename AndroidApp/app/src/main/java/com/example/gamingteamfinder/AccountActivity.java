@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -19,6 +20,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.gamingteamfinder.home.HomeCardText;
+import com.example.gamingteamfinder.profile.ProfileText;
+import com.example.gamingteamfinder.settings.EmailMask;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
@@ -32,7 +36,7 @@ public class AccountActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_account);
-        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
+        BottomNavBar.attach(this, BottomNavBar.Tab.PROFILE);
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {
@@ -69,10 +73,43 @@ public class AccountActivity extends AppCompatActivity {
             finish();
         });
 
+        showSignedInUser();
+
         // Open custom Log Out dialog
         findViewById(R.id.accountLogout).setOnClickListener(v -> {
             showLogoutDialog();
         });
+    }
+
+    /** Fills the header card: initials, name, masked email, verified chip, Riot ID. */
+    private void showSignedInUser() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+
+        ((TextView) findViewById(R.id.textAccountEmail)).setText(EmailMask.mask(user.getEmail()));
+        findViewById(R.id.textAccountVerified)
+                .setVisibility(user.isEmailVerified() ? View.VISIBLE : View.GONE);
+
+        FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(user.getUid())
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    String name = ProfileText.displayNameOrDefault(doc.getString("displayName"));
+                    ((TextView) findViewById(R.id.textAccountAvatar))
+                            .setText(HomeCardText.initials(name));
+                    ((TextView) findViewById(R.id.textAccountName)).setText(name);
+
+                    String riotId = doc.getString("riotId");
+                    if (riotId != null && !riotId.trim().isEmpty()) {
+                        ((TextView) findViewById(R.id.textAccountRiotId)).setText(riotId.trim());
+                    }
+                });
     }
 
     private void showLogoutDialog() {

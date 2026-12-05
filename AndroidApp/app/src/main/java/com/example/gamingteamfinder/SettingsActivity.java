@@ -15,7 +15,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.gamingteamfinder.home.HomeCardText;
 import com.example.gamingteamfinder.messages.safety.BlockedPlayersActivity;
+import com.example.gamingteamfinder.profile.ProfileText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.example.gamingteamfinder.settings.ThemeMode;
 import com.example.gamingteamfinder.settings.ThemeModeStore;
 
@@ -27,7 +32,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings);
-        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
+        BottomNavBar.attach(this, BottomNavBar.Tab.PROFILE);
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {
@@ -80,6 +85,10 @@ public class SettingsActivity extends AppCompatActivity {
         textDisplayMode.setText(ThemeModeStore.get(this).label);
         findViewById(R.id.settingsDisplay).setOnClickListener(v -> showDisplayPicker());
 
+        // Profile card: name and Riot ID, opens Edit Profile
+        findViewById(R.id.settingsProfileCard).setOnClickListener(v ->
+                startActivity(new Intent(this, EditProfileActivity.class)));
+
         // Open the list of blocked players
         findViewById(R.id.settingsBlockedPlayers).setOnClickListener(v ->
                 startActivity(new Intent(
@@ -87,6 +96,37 @@ public class SettingsActivity extends AppCompatActivity {
                         BlockedPlayersActivity.class
                 ))
         );
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadProfileCard();
+    }
+
+    private void loadProfileCard() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(user.getUid())
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    String name = ProfileText.displayNameOrDefault(doc.getString("displayName"));
+                    String riotId = doc.getString("riotId");
+                    ((TextView) findViewById(R.id.textSettingsAvatar))
+                            .setText(HomeCardText.initials(name));
+                    ((TextView) findViewById(R.id.textSettingsName)).setText(name);
+                    ((TextView) findViewById(R.id.textSettingsSubtitle)).setText(
+                            riotId == null || riotId.trim().isEmpty()
+                                    ? "Edit profile"
+                                    : riotId.trim() + " · Edit profile");
+                });
     }
 
     private void showDisplayPicker() {
