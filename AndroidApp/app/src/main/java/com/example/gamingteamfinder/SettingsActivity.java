@@ -32,7 +32,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_settings);
-        BottomNavBar.attachUnder(this, BottomNavBar.Tab.PROFILE);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main), (v, insets) -> {
