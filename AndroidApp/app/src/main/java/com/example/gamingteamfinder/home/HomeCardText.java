@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.home;
 
+import com.example.gamingteamfinder.profile.GameOptions;
 import com.example.gamingteamfinder.profile.ProfileText;
 
 /**
@@ -36,10 +37,16 @@ public final class HomeCardText {
         return ProfileText.isPlaceholder(value) ? null : value.trim();
     }
 
-    /** "Valorant · Diamond 1", only the part that is set, or "" when neither is set. */
+    /**
+     * "Valorant · Diamond 1", only the part that is set, or "" when neither
+     * is set. Older saved values are tidied: "lol" · "silver" shows as
+     * "League of Legends · Silver".
+     */
     public static String gameAndRank(String game, String rank) {
         String g = chipOrNull(game);
         String r = chipOrNull(rank);
+        if (r != null) r = GameOptions.displayRank(r, g);
+        if (g != null) g = GameOptions.displayGame(g);
         if (g != null && r != null) {
             return g + " · " + r;
         }

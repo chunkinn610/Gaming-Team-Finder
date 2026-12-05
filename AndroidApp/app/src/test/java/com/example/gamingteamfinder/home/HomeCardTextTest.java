@@ -37,4 +37,13 @@ public class HomeCardTextTest {
         assertEquals("Gold II", HomeCardText.gameAndRank(null, "Gold II"));
         assertEquals("", HomeCardText.gameAndRank(null, " "));
     }
+
+    @Test
+    public void gameAndRank_tidiesOldSavedValues() {
+        assertEquals("League of Legends · Silver", HomeCardText.gameAndRank("lol", "silver"));
+        assertEquals("League of Legends · Gold II", HomeCardText.gameAndRank("LoL", "gold  ii"));
+        assertEquals("Valorant · Gold 2", HomeCardText.gameAndRank("valorant", "gold 2"));
+        assertEquals("Valorant · Radiant", HomeCardText.gameAndRank("Valorant", "radiant"));
+        assertEquals("Minecraft · Pro", HomeCardText.gameAndRank("Minecraft", "Pro"));
+    }
 }
