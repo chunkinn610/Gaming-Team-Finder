@@ -60,7 +60,7 @@ public class NotificationsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
-        BottomNavBar.attach(this, BottomNavBar.Tab.HOME);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         mAuth = FirebaseAuth.getInstance();
         repository = new NotificationsRepository();

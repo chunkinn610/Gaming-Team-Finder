@@ -65,7 +65,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_player_detail);
-        BottomNavBar.attach(this, BottomNavBar.Tab.PLAYERS);
+        BottomNavBar.attach(this, BottomNavBar.Tab.NONE);
 
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
