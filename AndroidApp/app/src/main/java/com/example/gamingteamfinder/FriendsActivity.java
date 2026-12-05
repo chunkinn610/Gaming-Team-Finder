@@ -5,6 +5,14 @@ import com.example.gamingteamfinder.navigation.BottomNavBar;
 import androidx.core.content.ContextCompat;
 
 import com.example.gamingteamfinder.profile.ProfileText;
+import com.example.gamingteamfinder.friends.FriendRequestsSection;
+import com.example.gamingteamfinder.friends.FriendRow;
+import com.example.gamingteamfinder.friends.FriendSearch;
+
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
+import android.widget.PopupMenu;
 
 import android.content.Intent;
 import android.graphics.Color;
@@ -46,6 +54,15 @@ public class FriendsActivity extends AppCompatActivity {
     private LinearLayout offlineFriendsContainer;
 
     private TextView textOnlineHeader;
+    private TextView textOfflineHeader;
+    private LinearLayout friendsMessageContainer;
+    private EditText editSearchFriends;
+    private TextView tabFriends;
+    private TextView tabRequestsLabel;
+    private View tabRequests;
+    private View friendsSection;
+    private View requestsSection;
+    private FriendRequestsSection friendRequestsSection;
     private final List<ListenerRegistration> friendStatusListeners =
             new ArrayList<>();
 
@@ -59,77 +76,81 @@ public class FriendsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_friends);
-        BottomNavBar.bindLfgButton(this);
+        BottomNavBar.attach(this, BottomNavBar.Tab.PROFILE);
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        Button buttonBack =
-                findViewById(R.id.buttonBack);
+        textOnlineHeader = findViewById(R.id.textOnlineHeader);
+        textOfflineHeader = findViewById(R.id.textOfflineHeader);
+        onlineFriendsContainer = findViewById(R.id.onlineFriendsContainer);
+        offlineFriendsContainer = findViewById(R.id.offlineFriendsContainer);
+        friendsMessageContainer = findViewById(R.id.friendsMessageContainer);
+        editSearchFriends = findViewById(R.id.editSearchFriends);
+        tabFriends = findViewById(R.id.tabFriends);
+        tabRequests = findViewById(R.id.tabRequests);
+        tabRequestsLabel = findViewById(R.id.tabRequestsLabel);
+        friendsSection = findViewById(R.id.friendsSection);
+        requestsSection = findViewById(R.id.requestsSection);
 
-        textOnlineHeader =
-                findViewById(R.id.textOnlineHeader);
+        friendRequestsSection = new FriendRequestsSection(
+                this,
+                findViewById(R.id.friendRequestsContainer),
+                findViewById(R.id.textRequestsEmpty),
+                findViewById(R.id.textRequestsBadge)
+        );
 
-        onlineFriendsContainer =
-                findViewById(R.id.onlineFriendsContainer);
+        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
 
-        offlineFriendsContainer =
-                findViewById(R.id.offlineFriendsContainer);
+        findViewById(R.id.buttonAddFriend).setOnClickListener(v ->
+                startActivity(new Intent(this, SearchPlayerActivity.class)));
 
-        // Bottom navigation
-        ImageButton buttonHome =
-                findViewById(R.id.buttonHome);
+        tabFriends.setOnClickListener(v -> showRequestsTab(false));
+        tabRequests.setOnClickListener(v -> showRequestsTab(true));
 
-        ImageButton buttonSearch =
-                findViewById(R.id.buttonSearch);
+        editSearchFriends.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
-        ImageButton buttonMessages =
-                findViewById(R.id.buttonMessages);
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
 
-        ImageButton buttonProfile =
-                findViewById(R.id.buttonProfile);
-
-        buttonBack.setOnClickListener(v -> finish());
-
-        buttonHome.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    FriendsActivity.this,
-                    HomeActivity.class
-            );
-
-            startActivity(intent);
+            @Override
+            public void afterTextChanged(Editable s) {
+                applySearch();
+            }
         });
+    }
 
-        buttonSearch.setOnClickListener(v -> {
+    private void showRequestsTab(boolean requests) {
+        friendsSection.setVisibility(requests ? View.GONE : View.VISIBLE);
+        requestsSection.setVisibility(requests ? View.VISIBLE : View.GONE);
 
-            Intent intent = new Intent(
-                    FriendsActivity.this,
-                    SearchPlayerActivity.class
-            );
+        tabFriends.setBackgroundResource(requests ? 0 : R.drawable.bg_tab_selected);
+        tabRequests.setBackgroundResource(requests ? R.drawable.bg_tab_selected : 0);
 
-            startActivity(intent);
-        });
+        int selected = ContextCompat.getColor(this, R.color.gtf_on_primary);
+        int muted = ContextCompat.getColor(this, R.color.gtf_text_muted);
+        tabFriends.setTextColor(requests ? muted : selected);
+        tabRequestsLabel.setTextColor(requests ? selected : muted);
+    }
 
-        buttonMessages.setOnClickListener(v -> {
+    /** Hides rows whose name does not match the search box, then tidies both cards. */
+    private void applySearch() {
+        String query = editSearchFriends.getText().toString();
+        applySearch(onlineFriendsContainer, query);
+        applySearch(offlineFriendsContainer, query);
+        updateOnlineHeader();
+    }
 
-            Intent intent = new Intent(
-                    FriendsActivity.this,
-                    MessagesActivity.class
-            );
-
-            startActivity(intent);
-        });
-
-        buttonProfile.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    FriendsActivity.this,
-                    ProfileActivity.class
-            );
-
-            startActivity(intent);
-        });
+    private void applySearch(LinearLayout card, String query) {
+        for (int i = 0; i < card.getChildCount(); i++) {
+            View row = card.getChildAt(i);
+            row.setVisibility(FriendSearch.matches(FriendRow.nameOf(row), query)
+                    ? View.VISIBLE : View.GONE);
+        }
     }
 
     @Override
@@ -137,11 +158,18 @@ public class FriendsActivity extends AppCompatActivity {
         super.onResume();
 
         loadFriendsList();
+
+        FirebaseUser user = mAuth.getCurrentUser();
+        if (user != null) {
+            friendRequestsSection.start(user.getUid());
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+
+        friendRequestsSection.stop();
 
         if (friendsListListener != null) {
             friendsListListener.remove();
@@ -178,10 +206,7 @@ public class FriendsActivity extends AppCompatActivity {
 
         friendOnlineStates.clear();
 
-        onlineFriendsContainer.removeAllViews();
-        offlineFriendsContainer.removeAllViews();
-
-        textOnlineHeader.setText("Online (0)");
+        clearFriendRows();
 
         friendsListListener = db.collection("friends")
                 .whereArrayContains("members", currentUid)
@@ -197,10 +222,7 @@ public class FriendsActivity extends AppCompatActivity {
                     friendOnlineStates.clear();
                     activeFriendUids.clear();
 
-                    onlineFriendsContainer.removeAllViews();
-                    offlineFriendsContainer.removeAllViews();
-
-                    textOnlineHeader.setText("Online (0)");
+                    clearFriendRows();
 
                     if (error != null || friendSnapshots == null) {
                         TextView errorText = new TextView(this);
@@ -212,7 +234,7 @@ public class FriendsActivity extends AppCompatActivity {
                         errorText.setTextColor(ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger));
                         errorText.setTextSize(14);
 
-                        offlineFriendsContainer.addView(errorText);
+                        friendsMessageContainer.addView(errorText);
                         return;
                     }
 
@@ -324,13 +346,6 @@ public class FriendsActivity extends AppCompatActivity {
                                                                     )
                                                             );
 
-                                                    String role =
-                                                            getValue(
-                                                                    userDocument.getString(
-                                                                            "role"
-                                                                    )
-                                                            );
-
 
                                                     Boolean onlineValue =
                                                             userDocument.getBoolean(
@@ -364,7 +379,6 @@ public class FriendsActivity extends AppCompatActivity {
                                                                 displayName,
                                                                 game,
                                                                 rank,
-                                                                role,
                                                                 true
                                                         );
 
@@ -376,7 +390,6 @@ public class FriendsActivity extends AppCompatActivity {
                                                                 displayName,
                                                                 game,
                                                                 rank,
-                                                                role,
                                                                 false
                                                         );
                                                     }
@@ -409,344 +422,61 @@ public class FriendsActivity extends AppCompatActivity {
             String displayName,
             String game,
             String rank,
-            String role,
             boolean isOnline
     ) {
+        View row = FriendRow.create(this, container, friendUid, displayName, game, rank,
+                isOnline, new FriendRow.Actions() {
+                    @Override
+                    public void onOpenProfile(String uid) {
+                        Intent intent = new Intent(FriendsActivity.this, PlayerDetailActivity.class);
+                        intent.putExtra("PLAYER_UID", uid);
+                        intent.putExtra("FROM_FRIENDS", true);
+                        startActivity(intent);
+                    }
 
-        LinearLayout friendRow =
-                new LinearLayout(this);
+                    @Override
+                    public void onMessage(String uid, String name) {
+                        Intent intent = new Intent(FriendsActivity.this, ConversationActivity.class);
+                        intent.putExtra("FRIEND_UID", uid);
+                        intent.putExtra("FRIEND_NAME", name);
+                        startActivity(intent);
+                    }
 
-        friendRow.setTag(
-                friendUid
-        );
+                    @Override
+                    public void onMore(View anchor, String uid, String name) {
+                        showFriendMenu(anchor, uid, name);
+                    }
+                });
 
-        friendRow.setOrientation(
-                LinearLayout.HORIZONTAL
-        );
+        row.setVisibility(FriendSearch.matches(displayName,
+                editSearchFriends.getText().toString()) ? View.VISIBLE : View.GONE);
 
-        friendRow.setGravity(
-                Gravity.CENTER_VERTICAL
-        );
+        container.addView(row);
+    }
 
-        friendRow.setPadding(
-                dp(8),
-                dp(12),
-                dp(8),
-                dp(12)
-        );
-
-        LinearLayout.LayoutParams rowParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        rowParams.setMargins(
-                0,
-                0,
-                0,
-                dp(4)
-        );
-
-        friendRow.setLayoutParams(rowParams);
-
-
-        // Avatar
-        TextView avatar =
-                new TextView(this);
-
-        LinearLayout.LayoutParams avatarParams =
-                new LinearLayout.LayoutParams(
-                        dp(64),
-                        dp(64)
-                );
-
-        avatarParams.setMargins(
-                0,
-                0,
-                dp(16),
-                0
-        );
-
-        avatar.setLayoutParams(
-                avatarParams
-        );
-
-        avatar.setGravity(
-                Gravity.CENTER
-        );
-
-        avatar.setText(
-                getInitials(displayName)
-        );
-
-        avatar.setTextSize(20);
-
-        avatar.setTypeface(
-                null,
-                Typeface.BOLD
-        );
-
-        avatar.setTextColor(
-                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text)
-        );
-
-        avatar.setBackgroundResource(
-                R.drawable.friend_avatar_background
-        );
-
-
-        // Info
-        LinearLayout infoSection =
-                new LinearLayout(this);
-
-        infoSection.setOrientation(
-                LinearLayout.VERTICAL
-        );
-
-        infoSection.setLayoutParams(
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1
-                )
-        );
-
-
-        TextView nameText =
-                new TextView(this);
-
-        nameText.setText(
-                displayName
-        );
-
-        nameText.setTextSize(18);
-
-        nameText.setTypeface(
-                null,
-                Typeface.BOLD
-        );
-
-        nameText.setTextColor(
-                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text)
-        );
-
-
-        TextView gameText =
-                new TextView(this);
-
-        gameText.setText(
-                game + " · " + rank + " · " + role
-        );
-
-        gameText.setTextSize(14);
-
-        gameText.setTextColor(
-                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text_muted)
-        );
-
-        gameText.setPadding(
-                0,
-                dp(3),
-                0,
-                0
-        );
-
-
-        TextView statusText =
-                new TextView(this);
-
-        if (isOnline) {
-
-            statusText.setText("● Online");
-
-            statusText.setTextColor(
-                    ContextCompat.getColor(FriendsActivity.this, R.color.gtf_success)
-            );
-
-        } else {
-
-            statusText.setText("● Offline");
-
-            statusText.setTextColor(
-                    ContextCompat.getColor(FriendsActivity.this, R.color.gtf_text_muted)
-            );
-        }
-
-        statusText.setTextSize(12);
-
-        statusText.setPadding(
-                0,
-                dp(4),
-                0,
-                0
-        );
-
-
-        infoSection.addView(nameText);
-        infoSection.addView(gameText);
-        infoSection.addView(statusText);
-        LinearLayout actionRow =
-                new LinearLayout(this);
-
-        actionRow.setOrientation(
-                LinearLayout.HORIZONTAL
-        );
-
-        LinearLayout.LayoutParams actionRowParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        actionRowParams.setMargins(
-                0,
-                dp(8),
-                0,
-                0
-        );
-
-        actionRow.setLayoutParams(actionRowParams);
-
-
-        // View Profile button
-        Button viewProfileButton =
-                new Button(this);
-
-        viewProfileButton.setText("Profile");
-        viewProfileButton.setTextSize(12);
-        viewProfileButton.setAllCaps(false);
-
-        LinearLayout.LayoutParams profileParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        dp(42),
-                        1
-                );
-
-        profileParams.setMargins(
-                0,
-                0,
-                dp(6),
-                0
-        );
-
-        viewProfileButton.setLayoutParams(
-                profileParams
-        );
-
-        viewProfileButton.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    FriendsActivity.this,
-                    PlayerDetailActivity.class
-            );
-
-            intent.putExtra(
-                    "PLAYER_UID",
-                    friendUid
-            );
-
-            intent.putExtra(
-                    "FROM_FRIENDS",
-                    true
-            );
-
-            startActivity(intent);
+    private void showFriendMenu(View anchor, String friendUid, String displayName) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(0, 1, 0, "View Profile");
+        menu.getMenu().add(0, 2, 1, "Remove Friend");
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) {
+                Intent intent = new Intent(this, PlayerDetailActivity.class);
+                intent.putExtra("PLAYER_UID", friendUid);
+                intent.putExtra("FROM_FRIENDS", true);
+                startActivity(intent);
+            } else {
+                confirmRemoveFriend(friendUid, displayName);
+            }
+            return true;
         });
+        menu.show();
+    }
 
-
-        // Chat button
-        Button chatButton =
-                new Button(this);
-
-        chatButton.setText("Message");
-        chatButton.setTextSize(12);
-        chatButton.setAllCaps(false);
-
-        LinearLayout.LayoutParams chatParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        dp(42),
-                        1
-                );
-
-        chatParams.setMargins(
-                dp(6),
-                0,
-                0,
-                0
-        );
-
-        chatButton.setLayoutParams(
-                chatParams
-        );
-
-        chatButton.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    FriendsActivity.this,
-                    ConversationActivity.class
-            );
-
-            intent.putExtra(
-                    "FRIEND_UID",
-                    friendUid
-            );
-
-            intent.putExtra(
-                    "FRIEND_NAME",
-                    displayName
-            );
-
-            startActivity(intent);
-        });
-
-
-        actionRow.addView(viewProfileButton);
-        actionRow.addView(chatButton);
-
-        infoSection.addView(actionRow);
-
-// Remove Friend button
-        Button removeFriendButton = new Button(this);
-
-        removeFriendButton.setText("Remove Friend");
-        removeFriendButton.setTextSize(12);
-        removeFriendButton.setAllCaps(false);
-
-        removeFriendButton.setTextColor(
-                ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger)
-        );
-
-        removeFriendButton.setBackgroundTintList(
-                ColorStateList.valueOf(
-                        ContextCompat.getColor(FriendsActivity.this, R.color.gtf_danger_soft)
-                )
-        );
-
-        LinearLayout.LayoutParams removeParams =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(42)
-                );
-
-        removeParams.topMargin = dp(8);
-        removeFriendButton.setLayoutParams(removeParams);
-
-        removeFriendButton.setOnClickListener(v -> {
-            confirmRemoveFriend(friendUid, displayName);
-        });
-
-        infoSection.addView(removeFriendButton);
-
-        friendRow.addView(avatar);
-        friendRow.addView(infoSection);
-
-
-
-
-        container.addView(friendRow);
+    private void clearFriendRows() {
+        onlineFriendsContainer.removeAllViews();
+        offlineFriendsContainer.removeAllViews();
+        friendsMessageContainer.removeAllViews();
+        updateOnlineHeader();
     }
 
     private void showFriendWarning(
@@ -772,7 +502,7 @@ public class FriendsActivity extends AppCompatActivity {
                 dp(12)
         );
 
-        offlineFriendsContainer.addView(warningText);
+        friendsMessageContainer.addView(warningText);
     }
 
     private void showNoFriends() {
@@ -781,7 +511,7 @@ public class FriendsActivity extends AppCompatActivity {
                 new TextView(this);
 
         noFriends.setText(
-                "No friends yet."
+                "No friends yet. Tap + to find players."
         );
 
         noFriends.setTextSize(16);
@@ -797,7 +527,7 @@ public class FriendsActivity extends AppCompatActivity {
                 0
         );
 
-        offlineFriendsContainer.addView(
+        friendsMessageContainer.addView(
                 noFriends
         );
     }
@@ -934,7 +664,8 @@ public class FriendsActivity extends AppCompatActivity {
 
             // Show empty message if no friends remain
             if (onlineFriendsContainer.getChildCount() == 0
-                    && offlineFriendsContainer.getChildCount() == 0) {
+                    && offlineFriendsContainer.getChildCount() == 0
+                    && friendsMessageContainer.getChildCount() == 0) {
 
                 showNoFriends();
             }
@@ -957,18 +688,15 @@ public class FriendsActivity extends AppCompatActivity {
 
     private void updateOnlineHeader() {
 
-        int onlineCount = 0;
-
-        for (Boolean isOnline
-                : friendOnlineStates.values()) {
-
-            if (Boolean.TRUE.equals(isOnline)) {
-                onlineCount++;
-            }
-        }
+        FriendRow.refreshCard(onlineFriendsContainer);
+        FriendRow.refreshCard(offlineFriendsContainer);
 
         textOnlineHeader.setText(
-                "Online (" + onlineCount + ")"
+                "Online — " + onlineFriendsContainer.getChildCount()
+        );
+
+        textOfflineHeader.setText(
+                "Offline — " + offlineFriendsContainer.getChildCount()
         );
     }
 
@@ -984,6 +712,11 @@ public class FriendsActivity extends AppCompatActivity {
 
         removeFriendRowFromContainer(
                 offlineFriendsContainer,
+                friendUid
+        );
+
+        removeFriendRowFromContainer(
+                friendsMessageContainer,
                 friendUid
         );
     }

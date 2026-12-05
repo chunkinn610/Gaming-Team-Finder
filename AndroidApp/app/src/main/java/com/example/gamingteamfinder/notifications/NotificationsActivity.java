@@ -6,8 +6,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,11 +13,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.gamingteamfinder.HomeActivity;
-import com.example.gamingteamfinder.MessagesActivity;
 import com.example.gamingteamfinder.PlayerDetailActivity;
-import com.example.gamingteamfinder.ProfileActivity;
 import com.example.gamingteamfinder.R;
-import com.example.gamingteamfinder.SearchPlayerActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -42,7 +37,8 @@ public class NotificationsActivity extends AppCompatActivity {
     private NotificationsRepository repository;
 
     private TextView textLoading;
-    private TextView textEmptyState;
+    private View textEmptyState;
+    private TextView textNotificationsCount;
     private TextView friendRequestsHeader;
     private LinearLayout friendRequestsContainer;
     private TextView teamRequestsHeader;
@@ -62,13 +58,14 @@ public class NotificationsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
-        BottomNavBar.bindLfgButton(this);
+        BottomNavBar.attach(this, BottomNavBar.Tab.HOME);
 
         mAuth = FirebaseAuth.getInstance();
         repository = new NotificationsRepository();
 
         textLoading = findViewById(R.id.textLoading);
         textEmptyState = findViewById(R.id.textEmptyState);
+        textNotificationsCount = findViewById(R.id.textNotificationsCount);
         friendRequestsHeader = findViewById(R.id.friendRequestsHeader);
         friendRequestsContainer = findViewById(R.id.friendRequestsContainer);
         teamRequestsHeader = findViewById(R.id.teamRequestsHeader);
@@ -90,25 +87,7 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     private void setUpNavigation() {
-        ImageButton buttonHome = findViewById(R.id.buttonHome);
-        ImageButton buttonSearch = findViewById(R.id.buttonSearch);
-        ImageButton buttonMessages = findViewById(R.id.buttonMessages);
-        ImageButton buttonProfile = findViewById(R.id.buttonProfile);
-        Button buttonBack = findViewById(R.id.buttonBack);
-
-        buttonHome.setOnClickListener(v ->
-                startActivity(new Intent(this, HomeActivity.class)));
-
-        buttonSearch.setOnClickListener(v ->
-                startActivity(new Intent(this, SearchPlayerActivity.class)));
-
-        buttonMessages.setOnClickListener(v ->
-                startActivity(new Intent(this, MessagesActivity.class)));
-
-        buttonProfile.setOnClickListener(v ->
-                startActivity(new Intent(this, ProfileActivity.class)));
-
-        buttonBack.setOnClickListener(v -> {
+        findViewById(R.id.buttonBack).setOnClickListener(v -> {
             Intent intent = new Intent(this, HomeActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
                     | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -366,8 +345,12 @@ public class NotificationsActivity extends AppCompatActivity {
         int friendCount = countVisible(friendRequestsContainer);
         int teamCount = countVisible(teamRequestsContainer);
 
-        friendRequestsHeader.setText("Friend Requests (" + friendCount + ")");
-        teamRequestsHeader.setText("Team Join Requests (" + teamCount + ")");
+        friendRequestsHeader.setText("Friend requests (" + friendCount + ")");
+        teamRequestsHeader.setText("Team join requests (" + teamCount + ")");
+
+        int total = friendCount + teamCount;
+        textNotificationsCount.setText(total == 1 ? "1 new" : total + " new");
+        textNotificationsCount.setVisibility(total > 0 ? View.VISIBLE : View.GONE);
 
         friendRequestsHeader.setVisibility(friendCount > 0 ? View.VISIBLE : View.GONE);
         friendRequestsContainer.setVisibility(friendCount > 0 ? View.VISIBLE : View.GONE);

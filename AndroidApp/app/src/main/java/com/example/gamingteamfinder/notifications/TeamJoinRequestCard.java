@@ -6,6 +6,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.example.gamingteamfinder.home.HomeCardText;
 import com.google.firebase.firestore.DocumentReference;
 
 /**
@@ -25,6 +26,7 @@ public class TeamJoinRequestCard {
     private final String requesterId;
 
     private final LinearLayout root;
+    private final TextView avatar;
     private final TextView messageText;
     private final Button denyButton;
     private final Button profileButton;
@@ -46,12 +48,12 @@ public class TeamJoinRequestCard {
 
         root = NotificationCardStyle.newCard(context);
 
-        messageText = new TextView(context);
-        messageText.setText("Loading...");
-        messageText.setTextSize(17);
-        messageText.setTextColor(NotificationCardStyle.titleColor(context));
-        messageText.setPadding(0, 0, 0, NotificationCardStyle.dp(context, 12));
-        root.addView(messageText);
+        avatar = NotificationCardStyle.newAvatar(context);
+        LinearLayout text = NotificationCardStyle.addHeader(context, root, avatar);
+
+        messageText = NotificationCardStyle.newTitle(context, "Loading...");
+        text.addView(messageText);
+        text.addView(NotificationCardStyle.newSubtitle(context, "Team join request"));
 
         LinearLayout buttonRow = NotificationCardStyle.newButtonRow(context);
 
@@ -74,6 +76,7 @@ public class TeamJoinRequestCard {
 
     public void setPlayerName(String name) {
         playerName = name;
+        avatar.setText(HomeCardText.initials(name));
         updateMessage();
     }
 
