@@ -13,11 +13,13 @@ object TeamChatEntry {
 
     @JvmStatic
     fun openOwnerChat(activity: Activity, teamId: String, ownerId: String) {
-        TeamChatLauncher.openAsAsker(activity, teamId, null, ownerId, null)
+        if (TeamScreenLinks.backToChat(activity, TeamScreenLinks.CHAT_OWNER)) return
+        TeamChatLauncher.openAsAsker(activity, teamId, null, ownerId, null, true)
     }
 
     @JvmStatic
     fun openGroupChat(activity: Activity, teamId: String, teamName: String?) {
-        TeamGroupChatLauncher.open(activity, teamId, teamName)
+        if (TeamScreenLinks.backToChat(activity, TeamScreenLinks.CHAT_GROUP)) return
+        TeamGroupChatLauncher.open(activity, teamId, teamName, true)
     }
 }

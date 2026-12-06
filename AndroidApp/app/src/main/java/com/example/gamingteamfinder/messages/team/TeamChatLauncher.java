@@ -3,6 +3,8 @@ package com.example.gamingteamfinder.messages.team;
 import android.content.Context;
 import android.content.Intent;
 
+import com.example.gamingteamfinder.teams.TeamScreenLinks;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -29,11 +31,24 @@ public final class TeamChatLauncher {
             @NonNull String ownerUid,
             @Nullable String ownerName
     ) {
+        openAsAsker(context, teamId, teamName, ownerUid, ownerName, false);
+    }
+
+    /** Same, telling the chat whether Team Details opened it (see TeamScreenLinks). */
+    public static void openAsAsker(
+            @NonNull Context context,
+            @NonNull String teamId,
+            @Nullable String teamName,
+            @NonNull String ownerUid,
+            @Nullable String ownerName,
+            boolean fromTeamDetails
+    ) {
         Intent intent = new Intent(context, TeamChatActivity.class);
         intent.putExtra(EXTRA_TEAM_ID, teamId);
         intent.putExtra(EXTRA_TEAM_NAME, teamName);
         intent.putExtra(EXTRA_OWNER_UID, ownerUid);
         intent.putExtra(EXTRA_OTHER_NAME, ownerName);
+        intent.putExtra(TeamScreenLinks.EXTRA_FROM_TEAM_DETAILS, fromTeamDetails);
         context.startActivity(intent);
     }
 
