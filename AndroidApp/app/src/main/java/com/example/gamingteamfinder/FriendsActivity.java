@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import androidx.core.content.ContextCompat;
@@ -801,34 +802,8 @@ public class FriendsActivity extends AppCompatActivity {
         return value;
     }
 
-    private String getInitials(
-            String displayName
-    ) {
-
-        if (displayName == null
-                || displayName.trim().isEmpty()
-                || ProfileText.isPlaceholder(displayName)) {
-
-            return "?";
-        }
-
-        String[] parts =
-                displayName.trim().split("\\s+");
-
-        if (parts.length >= 2) {
-
-            return parts[0]
-                    .substring(0, 1)
-                    .toUpperCase()
-
-                    + parts[1]
-                    .substring(0, 1)
-                    .toUpperCase();
-        }
-
-        return displayName
-                .substring(0, 1)
-                .toUpperCase();
+    private String getInitials(String displayName) {
+        return AvatarInitials.ofPlayer(displayName);
     }
 
     private int dp(int value) {
