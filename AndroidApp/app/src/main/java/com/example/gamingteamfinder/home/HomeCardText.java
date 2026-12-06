@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.home;
 
+import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.profile.GameOptions;
 import com.example.gamingteamfinder.profile.ProfileText;
 
@@ -22,14 +23,7 @@ public final class HomeCardText {
 
     /** One or two capital letters for an avatar, or "?" when there is no name. */
     public static String initials(String displayName) {
-        if (isBlank(displayName)) {
-            return "?";
-        }
-        String[] parts = displayName.trim().split("\\s+");
-        if (parts.length >= 2) {
-            return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
-        }
-        return parts[0].substring(0, 1).toUpperCase();
+        return AvatarInitials.of(displayName);
     }
 
     /** Text for a chip, or null when the value is empty or "Not set yet" and the chip should be hidden. */
