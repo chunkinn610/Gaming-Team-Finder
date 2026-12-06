@@ -118,23 +118,6 @@ public final class TeamChatRepository {
                 );
     }
 
-    /** Chats sent to one team the player owns (team inbox). */
-    public static ListenerRegistration listenTeamInbox(
-            @NonNull FirebaseFirestore db,
-            @NonNull String teamId,
-            @NonNull String ownerUid,
-            @NonNull ChatsListener listener
-    ) {
-        return db.collection(COLLECTION)
-                .whereEqualTo("teamId", teamId)
-                .whereEqualTo("ownerUid", ownerUid)
-                .addSnapshotListener((snapshot, error) ->
-                        listener.onChats(error != null || snapshot == null
-                                ? new ArrayList<>()
-                                : sorted(snapshot.getDocuments()))
-                );
-    }
-
     public static ListenerRegistration listenMessages(
             @NonNull FirebaseFirestore db,
             @NonNull String chatId,

@@ -37,8 +37,8 @@ import java.util.List;
 
 /**
  * "Message owner" chat. The same screen is used by the player who asked
- * (from Team Details or Messages > Teams) and by the team owner (from the
- * team inbox). No friendship is needed.
+ * (from Team Details or Messages > Teams) and by the team owner (from
+ * Messages > Teams). No friendship is needed.
  */
 public class TeamChatActivity extends AppCompatActivity {
 
