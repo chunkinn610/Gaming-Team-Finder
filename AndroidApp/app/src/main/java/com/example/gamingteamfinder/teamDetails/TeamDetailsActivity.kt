@@ -36,6 +36,9 @@ class TeamDetailsActivity : AppCompatActivity() {
     private var membersListener: ListenerRegistration? = null
     private var groupChatBadge: TeamGroupUnreadWatcher? = null
 
+    /** True once the team has been shown, to tell "deleted" from "not found". */
+    private var teamLoaded = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_team_details)
@@ -72,9 +75,12 @@ class TeamDetailsActivity : AppCompatActivity() {
                 }
 
                 if (document == null || !document.exists()) {
-                    Toast.makeText(this, "Team not found", Toast.LENGTH_SHORT).show()
+                    // Deleted by the owner while open, or never existed:
+                    // close the screen so its buttons cannot be used any more.
+                    showTeamGone(if (teamLoaded) "This team was deleted." else "Team not found.")
                     return@addSnapshotListener
                 }
+                teamLoaded = true
 
                 val name = document.getString("teamName") ?: "Unnamed Team"
                 val game = document.getString("game") ?: "Unknown"
@@ -348,6 +354,18 @@ class TeamDetailsActivity : AppCompatActivity() {
         imageView.setImageResource(
             TeamLogoHelper.getDrawableId(this, logoId)
         )
+    }
+
+    private fun showTeamGone(message: String) {
+        if (isFinishing || isDestroyed) return
+        teamListener?.remove()
+        membersListener?.remove()
+        teamListener = null
+        membersListener = null
+        groupChatBadge?.stop()
+        groupChatBadge = null
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     override fun onDestroy() {
