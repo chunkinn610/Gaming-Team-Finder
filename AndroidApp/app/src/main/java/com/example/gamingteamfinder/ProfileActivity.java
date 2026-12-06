@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import com.example.gamingteamfinder.profile.ProfileText;
@@ -247,21 +248,7 @@ public class ProfileActivity extends AppCompatActivity {
             return;
         }
 
-        String[] parts = displayName.trim().split("\\s+");
-
-        String initials;
-
-        if (parts.length >= 2) {
-
-            initials =
-                    parts[0].substring(0, 1).toUpperCase()
-                            + parts[1].substring(0, 1).toUpperCase();
-
-        } else {
-
-            initials =
-                    displayName.substring(0, 1).toUpperCase();
-        }
+        String initials = AvatarInitials.of(displayName);
 
         textAvatar.setText(initials);
     }

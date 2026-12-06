@@ -27,6 +27,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.messages.ChatDayId;
 import com.example.gamingteamfinder.messages.ChatErrors;
 import com.example.gamingteamfinder.messages.FriendshipSince;
@@ -1526,38 +1527,8 @@ public class ConversationActivity extends AppCompatActivity {
     }
 
 
-    private String getInitials(
-            String displayName
-    ) {
-
-        if (displayName == null
-                || displayName.trim().isEmpty()) {
-
-            return "?";
-        }
-
-
-        String[] parts =
-                displayName
-                        .trim()
-                        .split("\\s+");
-
-
-        if (parts.length >= 2) {
-
-            return parts[0]
-                    .substring(0, 1)
-                    .toUpperCase()
-
-                    + parts[1]
-                    .substring(0, 1)
-                    .toUpperCase();
-        }
-
-
-        return displayName
-                .substring(0, 1)
-                .toUpperCase();
+    private String getInitials(String displayName) {
+        return AvatarInitials.of(displayName);
     }
 
 

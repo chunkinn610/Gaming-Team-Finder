@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.messages.FriendshipSince;
 import com.example.gamingteamfinder.messages.team.MessagesTeamsTab;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
@@ -1003,35 +1004,8 @@ public class MessagesActivity extends AppCompatActivity {
     }
 
 
-    private String getInitials(
-            String displayName
-    ) {
-
-        if (displayName == null
-                || displayName.trim().isEmpty()) {
-
-            return "?";
-        }
-
-        String[] parts =
-                displayName
-                        .trim()
-                        .split("\\s+");
-
-        if (parts.length >= 2) {
-
-            return parts[0]
-                    .substring(0, 1)
-                    .toUpperCase()
-
-                    + parts[1]
-                    .substring(0, 1)
-                    .toUpperCase();
-        }
-
-        return displayName
-                .substring(0, 1)
-                .toUpperCase();
+    private String getInitials(String displayName) {
+        return AvatarInitials.of(displayName);
     }
 
     private String formatMessageTime(
