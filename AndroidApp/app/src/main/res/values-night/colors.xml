@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Dark theme: Midnight Violet (Figma option A). Used by values-night. -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 
     <!-- App palette. Use these instead of hex values in layouts and code. -->
     <color name="gtf_bg">#0F0E1A</color>
@@ -19,7 +17,6 @@
     <color name="gtf_text_muted">#A7A3C9</color>
     <color name="gtf_success">#34D399</color>
     <color name="gtf_danger">#FB7185</color>
-    <color name="gtf_danger_soft">#3A1F2A</color>
     <color name="gtf_auth_gradient_start">#2E2858</color>
     <color name="gtf_auth_gradient_end">#0F0E1A</color>
 </resources>

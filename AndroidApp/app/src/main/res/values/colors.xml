@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Light theme: Daylight Blue (Figma option C) -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 
     <!-- App palette. Use these instead of hex values in layouts and code. -->
     <color name="gtf_bg">#F4F6FB</color>
@@ -19,7 +17,6 @@
     <color name="gtf_text_muted">#6B7280</color>
     <color name="gtf_success">#10B981</color>
     <color name="gtf_danger">#EF4444</color>
-    <color name="gtf_danger_soft">#FDECEC</color>
     <color name="gtf_auth_gradient_start">#DBE7FE</color>
     <color name="gtf_auth_gradient_end">#F4F6FB</color>
 </resources>
