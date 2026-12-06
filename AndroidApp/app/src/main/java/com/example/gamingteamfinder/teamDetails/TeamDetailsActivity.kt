@@ -1,6 +1,7 @@
 
 package com.example.gamingteamfinder.teamDetails
 
+import com.example.gamingteamfinder.utils.FriendlyErrors
 import com.example.gamingteamfinder.navigation.BottomNavBar
 
 import android.os.Bundle
@@ -68,7 +69,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                 if (error != null) {
                     Toast.makeText(
                         this,
-                        "Failed to load team: ${error.message}",
+                        FriendlyErrors.message("Couldn't load the team.", error),
                         Toast.LENGTH_LONG
                     ).show()
                     return@addSnapshotListener
@@ -179,7 +180,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                 if (error != null) {
                     Toast.makeText(
                         this,
-                        "Failed to load members: ${error.message}",
+                        FriendlyErrors.message("Couldn't load the members.", error),
                         Toast.LENGTH_LONG
                     ).show()
                     return@addSnapshotListener
@@ -300,7 +301,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                         finish()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't leave: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't leave the team.", it), Toast.LENGTH_LONG).show()
                     }
             }
             .show()
@@ -317,7 +318,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                         Toast.makeText(this, "$name was removed", Toast.LENGTH_SHORT).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't remove: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't remove $name.", it), Toast.LENGTH_LONG).show()
                     }
             }
             .show()
@@ -340,7 +341,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                         finish()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't delete team: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't delete the team.", it), Toast.LENGTH_LONG).show()
                         loadTeam(teamId)
                         loadMembers(teamId)
                     }

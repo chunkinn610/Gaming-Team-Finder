@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.notifications;
 
+import com.example.gamingteamfinder.utils.FriendlyErrors;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
 import android.content.Intent;
@@ -347,9 +348,24 @@ public class NotificationsActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     card.setButtonsEnabled(true);
                     Toast.makeText(this,
-                            "Could not process request: " + e.getMessage(),
+                            joinRequestError(e),
                             Toast.LENGTH_LONG).show();
                 });
+    }
+
+    // Plain words for the checks in respondToTeamJoinRequest
+    private static String joinRequestError(Exception e) {
+        String code = FriendlyErrors.firestoreCode(e);
+        if ("FAILED_PRECONDITION".equals(code)) {
+            return "Couldn't accept: the team is already full.";
+        }
+        if ("ABORTED".equals(code)) {
+            return "This request was already handled.";
+        }
+        if ("ALREADY_EXISTS".equals(code)) {
+            return "This player is already in the team.";
+        }
+        return FriendlyErrors.message("Couldn't answer the request.", e);
     }
 
     // ---------------------------------------------------------------

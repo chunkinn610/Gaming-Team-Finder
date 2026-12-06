@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.utils.FriendlyErrors;
 import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
@@ -714,7 +715,7 @@ public class FriendsActivity extends AppCompatActivity {
 
             Toast.makeText(
                     FriendsActivity.this,
-                    "Failed to remove friend: " + e.getMessage(),
+                    FriendlyErrors.message("Couldn't remove this friend.", e),
                     Toast.LENGTH_LONG
             ).show();
         });

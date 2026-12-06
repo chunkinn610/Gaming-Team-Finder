@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.utils.FriendlyErrors;
 import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
 
@@ -527,7 +528,7 @@ public class PlayerDetailActivity extends AppCompatActivity {
 
                                                         Toast.makeText(
                                                                 PlayerDetailActivity.this,
-                                                                "Failed: " + e.getMessage(),
+                                                                FriendlyErrors.message("Couldn't accept the friend request.", e),
                                                                 Toast.LENGTH_LONG
                                                         ).show();
                                                     });
