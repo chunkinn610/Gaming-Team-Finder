@@ -143,6 +143,9 @@ public class VerifyResetOtpActivity extends AppCompatActivity {
         textBackToResetEmail.setOnClickListener(v ->
                 attemptBackToForgotPassword()
         );
+        findViewById(R.id.buttonOtpBack).setOnClickListener(v ->
+                attemptBackToForgotPassword()
+        );
 
         // Handle Android system Back button / gesture
         getOnBackPressedDispatcher().addCallback(
