@@ -104,6 +104,8 @@ public class ResetPasswordActivity extends AppCompatActivity {
         // Back to Log in
         findViewById(R.id.buttonResetBackToLogin)
                 .setOnClickListener(v -> showBackToLoginConfirmation());
+        findViewById(R.id.buttonResetBack)
+                .setOnClickListener(v -> showBackToLoginConfirmation());
 
         // Show the same warning when pressing Android Back
         getOnBackPressedDispatcher().addCallback(
