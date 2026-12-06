@@ -79,6 +79,8 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         // Back to Login
         findViewById(R.id.textReturnToLogin)
                 .setOnClickListener(v -> finish());
+        findViewById(R.id.buttonForgotBack)
+                .setOnClickListener(v -> finish());
 
         // Send OTP
         buttonSendOtp.setOnClickListener(v ->
