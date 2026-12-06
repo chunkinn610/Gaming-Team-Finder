@@ -33,7 +33,7 @@ import java.util.Map;
 
 /**
  * Group chat for one team: the owner and all members. Opened from the
- * message icon on Team Details, the team inbox (owner) or Messages > Teams.
+ * message icon on Team Details or from Messages > Teams.
  */
 public class TeamGroupChatActivity extends AppCompatActivity {
 

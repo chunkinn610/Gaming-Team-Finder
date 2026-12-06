@@ -37,7 +37,7 @@ public final class TeamChatLauncher {
         context.startActivity(intent);
     }
 
-    /** Owner opens one asker's chat from the team inbox. */
+    /** Owner opens one asker's chat from Messages > Teams. */
     public static void openAsOwner(
             @NonNull Context context,
             @NonNull TeamChat chat
@@ -48,18 +48,6 @@ public final class TeamChatLauncher {
         intent.putExtra(EXTRA_OWNER_UID, chat.ownerUid);
         intent.putExtra(EXTRA_ASKER_UID, chat.askerUid);
         intent.putExtra(EXTRA_OTHER_NAME, chat.askerName);
-        context.startActivity(intent);
-    }
-
-    /** Message icon at the top right of Team Details (owner only). */
-    public static void openInbox(
-            @NonNull Context context,
-            @NonNull String teamId,
-            @Nullable String teamName
-    ) {
-        Intent intent = new Intent(context, TeamInboxActivity.class);
-        intent.putExtra(EXTRA_TEAM_ID, teamId);
-        intent.putExtra(EXTRA_TEAM_NAME, teamName);
         context.startActivity(intent);
     }
 }

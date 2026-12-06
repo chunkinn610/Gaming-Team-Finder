@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat;
 import com.example.gamingteamfinder.R;
 
 /**
- * One row in the team inbox (owner) or in Messages > Teams (asker).
+ * One chat row in Messages > Teams.
  */
 public final class TeamChatRow {
 
