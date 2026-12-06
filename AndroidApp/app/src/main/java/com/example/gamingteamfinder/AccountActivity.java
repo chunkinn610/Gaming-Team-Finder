@@ -75,6 +75,13 @@ public class AccountActivity extends AppCompatActivity {
 
         showSignedInUser();
 
+        findViewById(R.id.accountChangeEmail).setOnClickListener(v ->
+                startActivity(new Intent(this,
+                        com.example.gamingteamfinder.account.ChangeEmailActivity.class)));
+        findViewById(R.id.accountChangePassword).setOnClickListener(v ->
+                startActivity(new Intent(this,
+                        com.example.gamingteamfinder.account.ChangePasswordActivity.class)));
+
         // Open custom Log Out dialog
         findViewById(R.id.accountLogout).setOnClickListener(v -> {
             showLogoutDialog();
