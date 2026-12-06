@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Log in (group D option 1): back circle, small logo, title, form in a card. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,176 +9,212 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingLeft="36dp"
-        android:paddingRight="36dp"
-        android:paddingTop="80dp"
-        android:paddingBottom="40dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
         <TextView
             android:id="@+id/buttonBackToWelcome"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="← Back"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/gtf_primary"
-            android:gravity="start"
-            android:paddingTop="8dp"
-            android:paddingBottom="12dp"
-            android:translationY="-10dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_surface_alt"
             android:clickable="true"
-            android:focusable="true" />
+            android:contentDescription="Back"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="←"
+            android:textColor="@color/gtf_text"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/imageLoginLogo"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
-            android:src="@drawable/gtf_welcome_logo"
-            android:scaleType="fitCenter"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
             android:adjustViewBounds="true"
             android:contentDescription="Gaming Team Finder Logo"
-            android:layout_marginBottom="12dp" />
-
+            android:scaleType="fitCenter"
+            android:src="@drawable/gtf_welcome_logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="User Login"
-            android:textSize="20sp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:text="Welcome back"
             android:textColor="@color/gtf_text"
-            android:layout_marginBottom="32dp" />
+            android:textSize="26sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Email"
-            android:textStyle="bold"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="20dp"
+            android:text="Log in to find your team"
             android:textColor="@color/gtf_text_muted"
-            android:layout_marginBottom="6dp" />
+            android:textSize="14sp" />
 
-        <EditText
-            android:id="@+id/editEmail"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="Enter your email"
-            android:inputType="textEmailAddress"
-            android:padding="14dp"
-            android:background="@color/gtf_surface"
-            android:layout_marginBottom="18dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Password"
-            android:textStyle="bold"
-            android:textColor="@color/gtf_text_muted"
-            android:layout_marginBottom="6dp" />
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:boxBackgroundMode="none"
-            app:hintEnabled="false"
-            app:endIconMode="password_toggle"
-            app:endIconTint="@color/gtf_text_muted">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/editPassword"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:hint="Enter your password"
-                android:inputType="textPassword"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:background="@color/gtf_surface"
-                android:textColor="@color/gtf_text"
-                android:textColorHint="@color/gtf_text_muted" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-
-        <!-- Remember Me and Forgot Password -->
+        <!-- Form card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:layout_marginBottom="24dp">
+            android:padding="18dp">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="Email"
+                android:textColor="@color/gtf_text_muted"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/editEmail"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_field"
+                android:hint="you@example.com"
+                android:inputType="textEmailAddress"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/gtf_text"
+                android:textColorHint="@color/gtf_text_muted"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="Password"
+                android:textColor="@color/gtf_text_muted"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:boxBackgroundMode="none"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/gtf_text_muted"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_field"
+                    android:hint="Enter your password"
+                    android:inputType="textPassword"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="@color/gtf_text"
+                    android:textColorHint="@color/gtf_text_muted"
+                    android:textSize="15sp" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Remember me and Forgot password -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <CheckBox
                     android:id="@+id/checkRememberMe"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:buttonTint="@color/gtf_primary"
                     android:text="Remember me"
-                    android:textColor="@color/gtf_text_muted" />
+                    android:textColor="@color/gtf_text_muted"
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/textForgotPassword"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/clickable_text_background"
                     android:clickable="true"
                     android:focusable="true"
                     android:padding="4dp"
-                    android:background="@drawable/clickable_text_background"
-                    android:text="Forgot Password?"
-                    android:textColor="@color/gtf_text_muted"
+                    android:text="Forgot password?"
+                    android:textColor="@color/gtf_primary"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
 
-            <!-- Remember Me Warning -->
             <TextView
                 android:id="@+id/textRememberWarning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Without Remember Me, you'll need to sign in again the next time you open the app. Tap LOGIN again to continue."
-                android:textSize="12sp"
-                android:textColor="@color/gtf_accent"
+                android:layout_marginTop="6dp"
                 android:lineSpacingExtra="3dp"
+                android:text="Without Remember me, you'll need to log in again the next time you open the app. Tap Log in again to continue."
+                android:textColor="@color/gtf_accent"
+                android:textSize="12sp"
                 android:visibility="gone" />
+
+            <Button
+                android:id="@+id/buttonLogin"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_button_primary_selector"
+                android:text="Log in"
+                android:textAllCaps="false"
+                android:textColor="@color/text_on_primary_button"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="@null" />
 
         </LinearLayout>
 
-
-        <Button
-            android:id="@+id/buttonLogin"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="LOGIN"
-            android:textStyle="bold"
-            android:textColor="@color/gtf_on_primary"
-            android:backgroundTint="@color/gtf_primary"
-            android:layout_marginBottom="28dp" />
-
-        <TextView
+        <!-- Sign up link -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Don't have an account?"
-            android:textColor="@color/gtf_text_muted"
-            android:layout_marginBottom="8dp" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/buttonCreateAccount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Create Account"
-            android:clickable="true"
-            android:focusable="true"
-            android:padding="4dp"
-            android:background="@drawable/clickable_text_background"
-            android:textStyle="bold"
-            android:textColor="@color/gtf_primary"
-            android:backgroundTint="#00FFFFFF" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Don't have an account?"
+                android:textColor="@color/gtf_text_muted"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/buttonCreateAccount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:background="@drawable/clickable_text_background"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="6dp"
+                android:text="Sign up"
+                android:textAllCaps="false"
+                android:textColor="@color/gtf_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:backgroundTint="@null" />
+        </LinearLayout>
 
     </LinearLayout>
 

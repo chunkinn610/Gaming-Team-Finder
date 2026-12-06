@@ -1,120 +1,190 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- Welcome (group D option 1): logo, tagline, email as the main button,
+     Riot and Google faded with a "Coming soon" chip (they have no sign-in yet). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/login_background"
     android:fillViewport="true">
 
-
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingLeft="22dp"
-        android:paddingRight="22dp"
-        android:paddingTop="35dp"
-        android:paddingBottom="35dp">
+        android:gravity="center"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingTop="48dp"
+        android:paddingBottom="32dp">
 
+        <ImageView
+            android:id="@+id/imageLogo"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="Gaming Team Finder Logo"
+            android:scaleType="centerInside"
+            android:src="@drawable/gtf_welcome_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="Find your squad.\nPlay together."
+            android:textColor="@color/gtf_text"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="36dp"
+            android:gravity="center"
+            android:text="Teammates for League of Legends and Valorant"
+            android:textColor="@color/gtf_text_muted"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonEmailLogin"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="20dp"
+            android:backgroundTint="@color/gtf_primary"
+            android:text="Continue with email"
+            android:textAllCaps="false"
+            android:textColor="@color/gtf_on_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/email_icon"
+            app:iconGravity="textStart"
+            app:iconPadding="10dp"
+            app:iconSize="22dp"
+            app:iconTint="@null" />
+
+        <!-- OR divider -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingLeft="28dp"
-            android:paddingRight="28dp"
-            android:paddingTop="35dp"
-            android:paddingBottom="35dp">
+            android:layout_marginBottom="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/imageLogo"
-                android:layout_width="220dp"
-                android:layout_height="wrap_content"
-                android:src="@drawable/gtf_welcome_logo"
-                android:scaleType="centerInside"
-                android:adjustViewBounds="true"
-                android:contentDescription="Gaming Team Finder Logo"
-                android:layout_marginBottom="26dp" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="@color/gtf_border" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Find your squad.\nPlay Together."
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/gtf_text"
-                android:gravity="center"
-                android:textAlignment="center"
-                android:layout_marginBottom="42dp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="OR"
+                android:textColor="@color/gtf_text_muted"
+                android:textSize="12sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="@color/gtf_border" />
+        </LinearLayout>
+
+        <!-- Riot: not available yet -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonRiotLogin"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="Sign in with Riot account"
+                android:layout_height="54dp"
+                android:alpha="0.55"
+                android:backgroundTint="@color/gtf_surface"
+                android:enabled="false"
+                android:gravity="start|center_vertical"
+                android:paddingStart="18dp"
+                android:text="Sign in with Riot"
                 android:textAllCaps="false"
-                android:textStyle="bold"
                 android:textColor="@color/gtf_text"
-                android:textSize="13sp"
-                android:backgroundTint="@color/gtf_primary_soft"
-                android:layout_marginBottom="14dp"
-
-                app:cornerRadius="26dp"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:cornerRadius="14dp"
                 app:icon="@drawable/riot_logo"
+                app:iconGravity="start"
+                app:iconPadding="12dp"
                 app:iconSize="22dp"
-                app:iconPadding="10dp"
-                app:iconGravity="textStart"
-                app:iconTint="@null" />
+                app:iconTint="@null"
+                app:strokeColor="@color/gtf_border"
+                app:strokeWidth="1dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="OR"
-                android:textSize="12sp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="14dp"
+                android:background="@drawable/bg_chip"
+                android:elevation="4dp"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="Coming soon"
                 android:textColor="@color/gtf_text_muted"
-                android:layout_marginBottom="14dp" />
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <!-- Google: not available yet -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonGoogleLogin"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="54dp"
+                android:alpha="0.55"
+                android:backgroundTint="@color/gtf_surface"
+                android:enabled="false"
+                android:gravity="start|center_vertical"
+                android:paddingStart="18dp"
                 android:text="Sign in with Google"
                 android:textAllCaps="false"
-                android:textStyle="bold"
                 android:textColor="@color/gtf_text"
-                android:textSize="13sp"
-                android:backgroundTint="@color/gtf_primary_soft"
-                android:layout_marginBottom="14dp"
-
-                app:cornerRadius="26dp"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:cornerRadius="14dp"
                 app:icon="@drawable/google_g"
+                app:iconGravity="start"
+                app:iconPadding="12dp"
                 app:iconSize="22dp"
-                app:iconPadding="10dp"
-                app:iconGravity="textStart"
-                app:iconTint="@null" />
+                app:iconTint="@null"
+                app:strokeColor="@color/gtf_border"
+                app:strokeWidth="1dp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonEmailLogin"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="Create account with e-mail"
-                android:textAllCaps="false"
-                android:textStyle="bold"
-                android:textColor="@color/gtf_text"
-                android:textSize="13sp"
-                android:backgroundTint="@color/gtf_primary_soft"
-
-                app:cornerRadius="26dp"
-                app:icon="@drawable/email_icon"
-                app:iconSize="22dp"
-                app:iconPadding="10dp"
-                app:iconGravity="textStart"
-                app:iconTint="@null" />
-
-        </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="14dp"
+                android:background="@drawable/bg_chip"
+                android:elevation="4dp"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="Coming soon"
+                android:textColor="@color/gtf_text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
     </LinearLayout>
 
