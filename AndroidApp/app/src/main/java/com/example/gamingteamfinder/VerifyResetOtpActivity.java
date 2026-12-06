@@ -251,6 +251,10 @@ public class VerifyResetOtpActivity extends AppCompatActivity {
                         // Pass the verified server quota when available
                         intent.putExtra("otp_remaining", remaining);
                         intent.putExtra("otp_max_requests", maxRequests);
+                        intent.putExtra(
+                                com.example.gamingteamfinder.account.ChangePasswordActivity.EXTRA_SIGNED_IN,
+                                getIntent().getBooleanExtra(
+                                        com.example.gamingteamfinder.account.ChangePasswordActivity.EXTRA_SIGNED_IN, false));
 
                         startActivity(intent);
                         finish();

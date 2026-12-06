@@ -104,6 +104,9 @@ public class ResetPasswordActivity extends AppCompatActivity {
         // Back to Log in
         findViewById(R.id.buttonResetBackToLogin)
                 .setOnClickListener(v -> showBackToLoginConfirmation());
+        if (isSignedInFlow()) {
+            findViewById(R.id.buttonResetBackToLogin).setVisibility(View.GONE);
+        }
         findViewById(R.id.buttonResetBack)
                 .setOnClickListener(v -> showBackToLoginConfirmation());
 
@@ -148,6 +151,27 @@ public class ResetPasswordActivity extends AppCompatActivity {
 
     private void showBackToLoginConfirmation() {
 
+        // Signed-in player (came from Change password): leave the reset, stay signed in
+        if (isSignedInFlow()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Leave password reset?")
+                    .setMessage(
+                            "If you leave now, you will need to "
+                                    + "request a new OTP and verify it again "
+                                    + "to reset your password."
+                    )
+                    .setNegativeButton(
+                            "Stay Here",
+                            (dialog, which) -> dialog.dismiss()
+                    )
+                    .setPositiveButton(
+                            "Leave",
+                            (dialog, which) -> finish()
+                    )
+                    .show();
+            return;
+        }
+
         new AlertDialog.Builder(this)
                 .setTitle("Return to Login?")
                 .setMessage(
@@ -166,6 +190,11 @@ public class ResetPasswordActivity extends AppCompatActivity {
                 .show();
     }
 
+
+    private boolean isSignedInFlow() {
+        return getIntent().getBooleanExtra(
+                com.example.gamingteamfinder.account.ChangePasswordActivity.EXTRA_SIGNED_IN, false);
+    }
 
     // Validate the temporary OTP reset session
     private boolean hasValidResetSession() {
