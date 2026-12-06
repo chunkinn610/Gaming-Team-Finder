@@ -79,6 +79,11 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         // Back to Login
         findViewById(R.id.textReturnToLogin)
                 .setOnClickListener(v -> finish());
+        // Opened from Change password: the player is signed in, so no "Back to log in"
+        if (getIntent().getBooleanExtra(
+                com.example.gamingteamfinder.account.ChangePasswordActivity.EXTRA_SIGNED_IN, false)) {
+            findViewById(R.id.textReturnToLogin).setVisibility(View.GONE);
+        }
         findViewById(R.id.buttonForgotBack)
                 .setOnClickListener(v -> finish());
 
@@ -244,6 +249,10 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                                 "reset_email",
                                 email
                         );
+                        intent.putExtra(
+                                com.example.gamingteamfinder.account.ChangePasswordActivity.EXTRA_SIGNED_IN,
+                                getIntent().getBooleanExtra(
+                                        com.example.gamingteamfinder.account.ChangePasswordActivity.EXTRA_SIGNED_IN, false));
 
                         startActivity(intent);
 

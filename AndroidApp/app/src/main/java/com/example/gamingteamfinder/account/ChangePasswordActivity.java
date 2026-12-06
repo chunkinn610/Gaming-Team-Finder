@@ -28,6 +28,12 @@ import com.google.firebase.auth.FirebaseUser;
  */
 public class ChangePasswordActivity extends AppCompatActivity {
 
+    /**
+     * Set on the Forgot password flow when a signed-in player opens it from here.
+     * Those screens then hide "Back to log in", which only makes sense when signed out.
+     */
+    public static final String EXTRA_SIGNED_IN = "reset_from_signed_in";
+
     private EditText editCurrent;
     private EditText editNew;
     private EditText editConfirm;
@@ -63,6 +69,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         findViewById(R.id.textChangePasswordForgot).setOnClickListener(v -> {
             Intent intent = new Intent(this, ForgotPasswordActivity.class);
             intent.putExtra("prefill_email", user.getEmail());
+            intent.putExtra(EXTRA_SIGNED_IN, true);
             startActivity(intent);
         });
     }
