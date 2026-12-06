@@ -685,7 +685,7 @@ public class ConversationActivity extends AppCompatActivity {
 
                                                         Toast.makeText(
                                                                 ConversationActivity.this,
-                                                                "Failed to update day: " + e.getMessage(),
+                                                                ChatErrors.sendFailure(e),
                                                                 Toast.LENGTH_LONG
                                                         ).show();
 

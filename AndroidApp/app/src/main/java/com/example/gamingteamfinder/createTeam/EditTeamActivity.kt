@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.createTeam
 
+import com.example.gamingteamfinder.utils.FriendlyErrors
 import com.example.gamingteamfinder.navigation.BottomNavBar
 
 
@@ -132,7 +133,7 @@ class EditTeamActivity : AppCompatActivity() {
                 findViewById<Button>(R.id.buttonCreateTeam).isEnabled = true
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Unable to load team: ${it.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, FriendlyErrors.message("Couldn't load the team.", it), Toast.LENGTH_LONG).show()
                 finish()
             }
     }
@@ -268,11 +269,11 @@ class EditTeamActivity : AppCompatActivity() {
                 finish()
             }.addOnFailureListener {
                 saveButton.isEnabled = true
-                Toast.makeText(this, "Update failed: ${it.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, FriendlyErrors.message("Couldn't save the team.", it), Toast.LENGTH_LONG).show()
             }
         }.addOnFailureListener {
             saveButton.isEnabled = true
-            Toast.makeText(this, "Unable to verify ownership: ${it.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, FriendlyErrors.message("Couldn't check that you own this team.", it), Toast.LENGTH_LONG).show()
         }
     }
 }

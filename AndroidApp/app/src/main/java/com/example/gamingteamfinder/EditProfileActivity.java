@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder;
 
+import com.example.gamingteamfinder.utils.FriendlyErrors;
 import com.example.gamingteamfinder.home.HomeCardText;
 import com.example.gamingteamfinder.profile.GameOptions;
 import com.example.gamingteamfinder.profile.OptionSpinner;
@@ -256,7 +257,7 @@ public class EditProfileActivity extends AppCompatActivity {
 
                     Toast.makeText(
                             EditProfileActivity.this,
-                            "Failed to save profile: " + e.getMessage(),
+                            FriendlyErrors.message("Couldn't save your profile.", e),
                             Toast.LENGTH_LONG
                     ).show();
                 });
