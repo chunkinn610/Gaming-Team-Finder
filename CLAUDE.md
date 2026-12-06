@@ -150,11 +150,11 @@ App code: `AndroidApp/app/src/main/java/com/example/gamingteamfinder/`, layouts 
 | Auth and sign-up | `WelcomeActivity`, `EmailLoginActivity`, `SignUpActivity`, `VerifyEmailActivity`, `RegistrationChangeEmailActivity` |
 | Password reset (OTP) | `ForgotPasswordActivity`, `VerifyResetOtpActivity`, `ResetPasswordActivity`, `OtpApiClient`, `OtpRateLimitStore`, `OtpRequestHistory` |
 | Home | `HomeActivity` |
-| Profile and player search | `ProfileActivity`, `EditProfileActivity`, `ProfileData`, `SearchPlayerActivity`, `PlayerDetailActivity`, `LeagueRegions` |
+| Profile and player search | `ProfileActivity`, `EditProfileActivity`, `SearchPlayerActivity`, `PlayerDetailActivity`, `LeagueRegions` |
 | Friends | `FriendsActivity` |
 | Notifications | `NotificationsActivity` |
 | Messages | `MessagesActivity`, `ConversationActivity` |
-| Teams and LFG | `createTeam/` (`CreateTeamActivity`, `EditTeamActivity`, `TeamLogos`), `teamDetails/TeamDetailsActivity`, `teams/` (`TeamJoinButton`, `TeamMembershipRepository`, `TeamMemberRow`, `RankButtons`), `teams/lfg/` (`LfgActivity`, `LfgPost`, `LfgPostRepository`, `LfgPostCard`, `CreateLfgPostDialog`) |
+| Teams and LFG | `createTeam/` (`CreateTeamActivity`, `EditTeamActivity`), `teamDetails/TeamDetailsActivity`, `teams/` (`TeamJoinButton`, `TeamMembershipRepository`, `TeamMemberRow`, `RankButtons`), `teams/lfg/` (`LfgActivity`, `LfgPost`, `LfgPostRepository`, `LfgPostCard`, `CreateLfgPostDialog`) |
 | Settings and account | `SettingsActivity`, `AccountActivity` |
 | Helpers | `utils/` (`TeamLogoHelper`, `TeamScheduleFormatter`) |
 
