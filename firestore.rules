@@ -498,6 +498,56 @@ service cloud.firestore {
     }
 
     // ==========================================
+    // TEAM GROUP CHATS COLLECTION
+    // teamGroupChats/{teamId}/messages/{messageId}
+    // teamGroupChats/{teamId}/reads/{uid}
+    // One group chat per team for the owner and all members.
+    // Access follows the team's memberIds (the owner is in it), so a
+    // player who leaves or is removed loses access right away.
+    // ==========================================
+
+    function isTeamGroupMember(teamId) {
+      return request.auth != null
+        && exists(teamPath(teamId))
+        && request.auth.uid in get(teamPath(teamId)).data.memberIds;
+    }
+
+    match /teamGroupChats/{teamId} {
+
+      match /messages/{messageId} {
+
+        // G1. Read messages: only players in the team right now.
+        allow read: if isTeamGroupMember(teamId);
+
+        // G2. Send a message: a team player, as yourself, 1-1000
+        //     characters, only senderUid/text/createdAt, server time.
+        //     Messages cannot be edited or deleted.
+        allow create:
+          if isTeamGroupMember(teamId)
+          && request.resource.data.keys().hasOnly(["senderUid", "text", "createdAt"])
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && isValidMessageText(request.resource.data.text);
+      }
+
+      match /reads/{uid} {
+
+        // G3. Read your own "last read" time (for unread counts).
+        allow get:
+          if request.auth != null && request.auth.uid == uid;
+
+        // G4. Save your own "last read" time: a team player, only the
+        //     lastReadAt field, set to the current server time.
+        allow create, update:
+          if request.auth != null
+          && request.auth.uid == uid
+          && isTeamGroupMember(teamId)
+          && request.resource.data.keys().hasOnly(["lastReadAt"])
+          && request.resource.data.lastReadAt == request.time;
+      }
+    }
+
+    // ==========================================
     // BLOCKS COLLECTION
     // blocks/{blockerUid}_{blockedUid}
     // ==========================================
