@@ -292,6 +292,14 @@ public class ResetPasswordActivity extends AppCompatActivity {
 
     private void openLogin(boolean passwordChanged) {
 
+        // A changed password ends the old sign-in: sign out on purpose
+        // (matters when a signed-in player came here from Change password).
+        if (passwordChanged) {
+            com.example.gamingteamfinder.account.SignOutToLogin
+                    .afterPasswordChange(this, resetEmail);
+            return;
+        }
+
         Intent intent = new Intent(
                 ResetPasswordActivity.this,
                 EmailLoginActivity.class
