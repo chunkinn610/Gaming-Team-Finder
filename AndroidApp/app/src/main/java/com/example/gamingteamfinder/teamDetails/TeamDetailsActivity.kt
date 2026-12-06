@@ -1,6 +1,7 @@
 
 package com.example.gamingteamfinder.teamDetails
 
+import com.example.gamingteamfinder.utils.FriendlyErrors
 import com.example.gamingteamfinder.navigation.BottomNavBar
 
 import android.os.Bundle
@@ -36,6 +37,9 @@ class TeamDetailsActivity : AppCompatActivity() {
     private var membersListener: ListenerRegistration? = null
     private var groupChatBadge: TeamGroupUnreadWatcher? = null
 
+    /** True once the team has been shown, to tell "deleted" from "not found". */
+    private var teamLoaded = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_team_details)
@@ -65,16 +69,19 @@ class TeamDetailsActivity : AppCompatActivity() {
                 if (error != null) {
                     Toast.makeText(
                         this,
-                        "Failed to load team: ${error.message}",
+                        FriendlyErrors.message("Couldn't load the team.", error),
                         Toast.LENGTH_LONG
                     ).show()
                     return@addSnapshotListener
                 }
 
                 if (document == null || !document.exists()) {
-                    Toast.makeText(this, "Team not found", Toast.LENGTH_SHORT).show()
+                    // Deleted by the owner while open, or never existed:
+                    // close the screen so its buttons cannot be used any more.
+                    showTeamGone(if (teamLoaded) "This team was deleted." else "Team not found.")
                     return@addSnapshotListener
                 }
+                teamLoaded = true
 
                 val name = document.getString("teamName") ?: "Unnamed Team"
                 val game = document.getString("game") ?: "Unknown"
@@ -173,7 +180,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                 if (error != null) {
                     Toast.makeText(
                         this,
-                        "Failed to load members: ${error.message}",
+                        FriendlyErrors.message("Couldn't load the members.", error),
                         Toast.LENGTH_LONG
                     ).show()
                     return@addSnapshotListener
@@ -294,7 +301,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                         finish()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't leave: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't leave the team.", it), Toast.LENGTH_LONG).show()
                     }
             }
             .show()
@@ -311,7 +318,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                         Toast.makeText(this, "$name was removed", Toast.LENGTH_SHORT).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't remove: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't remove $name.", it), Toast.LENGTH_LONG).show()
                     }
             }
             .show()
@@ -334,7 +341,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                         finish()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't delete team: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't delete the team.", it), Toast.LENGTH_LONG).show()
                         loadTeam(teamId)
                         loadMembers(teamId)
                     }
@@ -348,6 +355,18 @@ class TeamDetailsActivity : AppCompatActivity() {
         imageView.setImageResource(
             TeamLogoHelper.getDrawableId(this, logoId)
         )
+    }
+
+    private fun showTeamGone(message: String) {
+        if (isFinishing || isDestroyed) return
+        teamListener?.remove()
+        membersListener?.remove()
+        teamListener = null
+        membersListener = null
+        groupChatBadge?.stop()
+        groupChatBadge = null
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     override fun onDestroy() {

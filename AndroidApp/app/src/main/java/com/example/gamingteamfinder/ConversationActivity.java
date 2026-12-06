@@ -30,6 +30,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.messages.ChatDayId;
 import com.example.gamingteamfinder.messages.ChatErrors;
+import com.example.gamingteamfinder.messages.ChatTimeline;
 import com.example.gamingteamfinder.messages.FriendshipSince;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
@@ -77,6 +78,12 @@ public class ConversationActivity extends AppCompatActivity {
     private Timestamp conversationUpdatedAt;
     private boolean hasRenderedMessage = false;
     private int messageLoadVersion = 0;
+
+    // Messages already loaded, by day document id
+    private final Map<String, java.util.List<com.google.firebase.firestore.DocumentSnapshot>> loadedDayMessages =
+            new HashMap<>();
+    private final Map<String, Integer> latestDayRequest = new HashMap<>();
+    private int dayRequestCounter = 0;
     private boolean isConversationVisible = false;
 
     @Override
@@ -678,7 +685,7 @@ public class ConversationActivity extends AppCompatActivity {
 
                                                         Toast.makeText(
                                                                 ConversationActivity.this,
-                                                                "Failed to update day: " + e.getMessage(),
+                                                                ChatErrors.sendFailure(e),
                                                                 Toast.LENGTH_LONG
                                                         ).show();
 
@@ -729,15 +736,12 @@ public class ConversationActivity extends AppCompatActivity {
 
         messageListenerStarted = true;
 
-
+        // A day document changes every time a message is sent that day,
+        // so only the days that changed need their messages loaded again.
         messageListenerRegistration =
                 db.collection("conversations")
                         .document(conversationId)
                         .collection("days")
-                        .orderBy(
-                                "date",
-                                Query.Direction.ASCENDING
-                        )
                         .addSnapshotListener((daySnapshots, error) -> {
 
                     if (error != null
@@ -746,70 +750,124 @@ public class ConversationActivity extends AppCompatActivity {
                         return;
                     }
 
-
                     // Every refresh gets a new version
                     int currentLoadVersion =
                             ++messageLoadVersion;
 
+                    java.util.Set<String> currentDays =
+                            new java.util.HashSet<>();
 
-                    conversationContainer.removeAllViews();
+                    java.util.List<com.google.firebase.firestore.DocumentSnapshot> daysToLoad =
+                            new java.util.ArrayList<>();
 
-                    hasRenderedMessage = false;
+                    for (com.google.firebase.firestore.DocumentSnapshot day
+                            : daySnapshots.getDocuments()) {
 
+                        currentDays.add(day.getId());
 
-                    if (daySnapshots.isEmpty()) {
-
-                        conversationContainer.addView(
-                                textStartConversation
-                        );
-
-                        return;
+                        if (!loadedDayMessages.containsKey(day.getId())) {
+                            daysToLoad.add(day);
+                        }
                     }
 
+                    for (com.google.firebase.firestore.DocumentChange change
+                            : daySnapshots.getDocumentChanges()) {
 
-                    loadDayMessages(
-                            daySnapshots.getDocuments(),
-                            0,
+                        com.google.firebase.firestore.DocumentSnapshot day =
+                                change.getDocument();
+
+                        if (change.getType()
+                                != com.google.firebase.firestore.DocumentChange.Type.REMOVED
+                                && loadedDayMessages.containsKey(day.getId())) {
+
+                            daysToLoad.add(day);
+                        }
+                    }
+
+                    loadedDayMessages.keySet().retainAll(currentDays);
+
+                    loadChangedDays(
+                            daysToLoad,
                             currentLoadVersion
                     );
-
                 });
     }
 
-    private void loadDayMessages(
-            java.util.List<com.google.firebase.firestore.DocumentSnapshot> dayDocuments,
-            int index,
+    private void loadChangedDays(
+            java.util.List<com.google.firebase.firestore.DocumentSnapshot> days,
             int loadVersion
     ) {
 
-        // Stop an old load if a newer refresh already started
-        if (loadVersion != messageLoadVersion) {
-            return;
-        }
+        java.util.List<com.google.android.gms.tasks.Task<com.google.firebase.firestore.QuerySnapshot>> tasks =
+                new java.util.ArrayList<>();
 
+        java.util.List<Integer> requestNumbers =
+                new java.util.ArrayList<>();
 
-        if (index >= dayDocuments.size()) {
+        for (com.google.firebase.firestore.DocumentSnapshot day : days) {
 
-            if (!hasRenderedMessage) {
+            int requestNumber = ++dayRequestCounter;
+            latestDayRequest.put(day.getId(), requestNumber);
+            requestNumbers.add(requestNumber);
 
-                conversationContainer.addView(
-                        textStartConversation
-                );
-            }
-
-            updateSeenReceipt();
-
-            messagesScrollView.post(() ->
-                    messagesScrollView.fullScroll(
-                            ScrollView.FOCUS_DOWN
-                    )
+            tasks.add(
+                    day.getReference()
+                            .collection("messages")
+                            .orderBy(
+                                    "createdAt",
+                                    Query.Direction.ASCENDING
+                            )
+                            .get()
             );
-
-            markConversationAsRead();
-
-            return;
         }
 
+        com.google.android.gms.tasks.Tasks.whenAllComplete(tasks)
+                .addOnCompleteListener(done -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    for (int i = 0; i < days.size(); i++) {
+
+                        com.google.android.gms.tasks.Task<com.google.firebase.firestore.QuerySnapshot> task =
+                                tasks.get(i);
+
+                        String dayId = days.get(i).getId();
+                        Integer latest = latestDayRequest.get(dayId);
+
+                        // Keep what was loaded before if this day failed,
+                        // and never let an older load replace a newer one
+                        if (task.isSuccessful()
+                                && task.getResult() != null
+                                && latest != null
+                                && latest.equals(requestNumbers.get(i))) {
+
+                            loadedDayMessages.put(
+                                    dayId,
+                                    task.getResult().getDocuments()
+                            );
+                        }
+                    }
+
+                    // A newer refresh started while this one was loading
+                    if (loadVersion != messageLoadVersion) {
+                        return;
+                    }
+
+                    renderMessages();
+                });
+    }
+
+    private static java.util.Date sentAt(
+            com.google.firebase.firestore.DocumentSnapshot message
+    ) {
+        Timestamp createdAt = message.getTimestamp("createdAt");
+        return createdAt == null ? null : createdAt.toDate();
+    }
+
+    // Show every loaded message in the order it was sent
+    private void renderMessages() {
 
         FirebaseUser currentUser =
                 mAuth.getCurrentUser();
@@ -818,141 +876,72 @@ public class ConversationActivity extends AppCompatActivity {
             return;
         }
 
+        String currentSender =
+                currentUser.getUid().compareTo(friendUid) < 0
+                        ? "user1"
+                        : "user2";
 
-        String currentUid =
-                currentUser.getUid();
+        java.util.List<com.google.firebase.firestore.DocumentSnapshot> visibleMessages =
+                new java.util.ArrayList<>();
 
+        for (java.util.List<com.google.firebase.firestore.DocumentSnapshot> dayMessages
+                : loadedDayMessages.values()) {
 
-        String currentSender;
+            for (com.google.firebase.firestore.DocumentSnapshot document : dayMessages) {
 
-        if (currentUid.compareTo(friendUid) < 0) {
+                // Hide messages from an earlier friendship
+                if (document.getString("text") != null
+                        && !FriendshipSince.isBeforeFriendship(
+                        document.getTimestamp("createdAt"),
+                        friendsSince)) {
 
-            currentSender = "user1";
-
-        } else {
-
-            currentSender = "user2";
+                    visibleMessages.add(document);
+                }
+            }
         }
 
+        conversationContainer.removeAllViews();
+        hasRenderedMessage = false;
 
-        com.google.firebase.firestore.DocumentSnapshot dayDocument =
-                dayDocuments.get(index);
+        java.util.Date previous = null;
 
+        for (com.google.firebase.firestore.DocumentSnapshot document
+                : ChatTimeline.sortByTime(visibleMessages, ConversationActivity::sentAt)) {
 
-        dayDocument
-                .getReference()
-                .collection("messages")
-                .orderBy(
-                        "createdAt",
-                        Query.Direction.ASCENDING
+            java.util.Date time = sentAt(document);
+
+            if (ChatTimeline.startsNewDay(previous, time, java.util.TimeZone.getDefault())) {
+                addDateSeparator(document.getTimestamp("createdAt"));
+            }
+
+            if (time != null) {
+                previous = time;
+            }
+
+            addMessageBubble(
+                    document.getString("text"),
+                    currentSender.equals(document.getString("sender")),
+                    document.getTimestamp("createdAt")
+            );
+
+            hasRenderedMessage = true;
+        }
+
+        if (!hasRenderedMessage) {
+            conversationContainer.addView(
+                    textStartConversation
+            );
+        }
+
+        updateSeenReceipt();
+
+        messagesScrollView.post(() ->
+                messagesScrollView.fullScroll(
+                        ScrollView.FOCUS_DOWN
                 )
-                .get()
-                .addOnSuccessListener(messageSnapshots -> {
+        );
 
-                    // A newer refresh started while this request was loading
-                    if (loadVersion != messageLoadVersion) {
-                        return;
-                    }
-
-
-                    // Hide messages from an earlier friendship
-                    java.util.List<com.google.firebase.firestore.DocumentSnapshot> visibleMessages =
-                            new java.util.ArrayList<>();
-
-                    for (com.google.firebase.firestore.DocumentSnapshot document
-                            : messageSnapshots.getDocuments()) {
-
-                        if (!FriendshipSince.isBeforeFriendship(
-                                document.getTimestamp("createdAt"),
-                                friendsSince)) {
-
-                            visibleMessages.add(document);
-                        }
-                    }
-
-
-                    if (!visibleMessages.isEmpty()) {
-
-                        Timestamp firstTimestamp = null;
-
-
-                        for (com.google.firebase.firestore.DocumentSnapshot document
-                                : visibleMessages) {
-
-                            Timestamp createdAt =
-                                    document.getTimestamp("createdAt");
-
-                            if (createdAt != null) {
-
-                                firstTimestamp = createdAt;
-                                break;
-                            }
-                        }
-
-
-                        if (firstTimestamp != null) {
-
-                            addDateSeparator(
-                                    firstTimestamp
-                            );
-                        }
-
-
-                        for (com.google.firebase.firestore.DocumentSnapshot document
-                                : visibleMessages) {
-
-                            String sender =
-                                    document.getString("sender");
-
-                            String text =
-                                    document.getString("text");
-
-                            Timestamp createdAt =
-                                    document.getTimestamp("createdAt");
-
-
-                            if (text == null) {
-                                continue;
-                            }
-
-
-                            boolean isMine =
-                                    currentSender.equals(sender);
-
-
-                            addMessageBubble(
-                                    text,
-                                    isMine,
-                                    createdAt
-                            );
-
-
-                            hasRenderedMessage = true;
-                        }
-                    }
-
-
-                    loadDayMessages(
-                            dayDocuments,
-                            index + 1,
-                            loadVersion
-                    );
-
-                })
-                .addOnFailureListener(e -> {
-
-                    if (loadVersion != messageLoadVersion) {
-                        return;
-                    }
-
-
-                    loadDayMessages(
-                            dayDocuments,
-                            index + 1,
-                            loadVersion
-                    );
-
-                });
+        markConversationAsRead();
     }
 
     private void addMessageBubble(

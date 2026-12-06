@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.teams
 
+import com.example.gamingteamfinder.utils.FriendlyErrors
 import android.widget.Button
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
@@ -94,7 +95,7 @@ object TeamJoinButton {
             ).show()
         }.addOnFailureListener { e ->
             button.isEnabled = true
-            Toast.makeText(context, "Couldn't send request: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, FriendlyErrors.message("Couldn't send the join request.", e), Toast.LENGTH_LONG).show()
         }
     }
 }

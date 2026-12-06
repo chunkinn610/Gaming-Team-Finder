@@ -1,6 +1,5 @@
 package com.example.gamingteamfinder.messages.team.group;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -19,7 +18,7 @@ import androidx.core.content.ContextCompat;
 import com.example.gamingteamfinder.R;
 import com.example.gamingteamfinder.messages.team.ChatBubbles;
 import com.example.gamingteamfinder.messages.team.TeamChatMessage;
-import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
+import com.example.gamingteamfinder.teams.TeamScreenLinks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -78,11 +77,8 @@ public class TeamGroupChatActivity extends AppCompatActivity {
         buttonSend = findViewById(R.id.buttonGroupChatSend);
 
         findViewById(R.id.buttonGroupChatBack).setOnClickListener(v -> finish());
-        findViewById(R.id.buttonGroupChatViewTeam).setOnClickListener(v -> {
-            Intent intent = new Intent(this, TeamDetailsActivity.class);
-            intent.putExtra("TEAM_ID", teamId);
-            startActivity(intent);
-        });
+        findViewById(R.id.buttonGroupChatViewTeam).setOnClickListener(v ->
+                TeamScreenLinks.openTeamFromChat(this, teamId, TeamScreenLinks.CHAT_GROUP));
         buttonSend.setOnClickListener(v -> send());
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();

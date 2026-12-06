@@ -18,10 +18,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.example.gamingteamfinder.teams.TeamScreenLinks;
 import com.example.gamingteamfinder.PlayerDetailActivity;
 import com.example.gamingteamfinder.R;
 import com.example.gamingteamfinder.friends.FriendRequestHelper;
-import com.example.gamingteamfinder.teamDetails.TeamDetailsActivity;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
 import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
@@ -211,9 +211,7 @@ public class TeamChatActivity extends AppCompatActivity {
             if (isOwnerView) {
                 openProfile();
             } else {
-                Intent intent = new Intent(this, TeamDetailsActivity.class);
-                intent.putExtra("TEAM_ID", teamId);
-                startActivity(intent);
+                TeamScreenLinks.openTeamFromChat(this, teamId, TeamScreenLinks.CHAT_OWNER);
             }
         });
 

@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.teams.lfg
 
+import com.example.gamingteamfinder.utils.FriendlyErrors
 import com.example.gamingteamfinder.navigation.BottomNavBar
 
 import android.app.AlertDialog
@@ -80,7 +81,7 @@ class LfgActivity : AppCompatActivity() {
                 render()
             },
             onError = { error ->
-                emptyText.text = "Couldn't load posts: ${error.message}"
+                emptyText.text = FriendlyErrors.message("Couldn't load posts.", error)
                 emptyText.visibility = View.VISIBLE
             }
         )
@@ -201,7 +202,7 @@ class LfgActivity : AppCompatActivity() {
                         Toast.makeText(this, "Post ended", Toast.LENGTH_SHORT).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Couldn't end post: ${it.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, FriendlyErrors.message("Couldn't end your post.", it), Toast.LENGTH_LONG).show()
                     }
             }
             .show()

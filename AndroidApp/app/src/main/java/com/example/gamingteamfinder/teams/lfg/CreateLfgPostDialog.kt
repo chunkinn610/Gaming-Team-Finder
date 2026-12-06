@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.teams.lfg
 
+import com.example.gamingteamfinder.utils.FriendlyErrors
 import android.app.AlertDialog
 import android.content.Context
 import android.view.LayoutInflater
@@ -56,7 +57,7 @@ object CreateLfgPostDialog {
                     onPublished()
                 }.addOnFailureListener {
                     postButton.isEnabled = true
-                    Toast.makeText(context, "Couldn't publish: ${it.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, FriendlyErrors.message("Couldn't publish your post.", it), Toast.LENGTH_LONG).show()
                 }
             }
         }
