@@ -19,7 +19,8 @@ import java.util.Map;
 /**
  * Team chat unread counts for Home:
  *  - a red number on each team tile in My Teams: unread team group chat
- *    messages (the same number as the chat icon on Team Details)
+ *    messages, plus (teams you own) unread Message owner messages from
+ *    players outside the team
  *  - Messages badge: every unread team message, which all show in
  *    Messages > Teams: group chats plus Message owner chats (as the
  *    player who asked and as the owner)
@@ -36,6 +37,7 @@ public final class TeamChatBadges {
     private final TeamGroupWatchers groupWatchers;
 
     private final Map<String, View> tiles = new HashMap<>();
+    private Map<String, Long> ownerUnreadByTeam = new HashMap<>();
     private long ownerUnreadTotal = 0;
     private long askerUnreadTotal = 0;
 
@@ -59,6 +61,7 @@ public final class TeamChatBadges {
         stop();
 
         if (uid == null) {
+            ownerUnreadByTeam = new HashMap<>();
             ownerUnreadTotal = 0;
             askerUnreadTotal = 0;
             applyTiles();
@@ -67,10 +70,12 @@ public final class TeamChatBadges {
         }
 
         ownerRegistration = TeamChatRepository.listenOwnerChats(db, uid, chats -> {
+            ownerUnreadByTeam = TeamUnreadCounts.ownerUnreadByTeam(chats, uid);
             ownerUnreadTotal = 0;
-            for (Long count : TeamUnreadCounts.ownerUnreadByTeam(chats, uid).values()) {
+            for (Long count : ownerUnreadByTeam.values()) {
                 ownerUnreadTotal += count;
             }
+            applyTiles();
             notifyTotal();
         });
 
@@ -134,7 +139,8 @@ public final class TeamChatBadges {
     }
 
     private void applyTile(String teamId, View tile) {
-        long count = groupWatchers.unread(teamId);
+        Long outside = ownerUnreadByTeam.get(teamId);
+        long count = groupWatchers.unread(teamId) + (outside == null ? 0 : outside);
         MyTeamTile.setUnreadCount(tile, (int) Math.min(count, Integer.MAX_VALUE));
     }
 }

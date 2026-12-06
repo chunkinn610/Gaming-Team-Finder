@@ -1,6 +1,7 @@
 package com.example.gamingteamfinder.messages.team;
 
 import android.app.Activity;
+import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -32,11 +33,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Friends | Teams switch on the Messages screen. The Teams tab shows one
- * list, newest first:
- *  - one team group chat row for every team you are in (owner or member)
- *  - Message owner chats: players outside your team who asked you
- *    ("Your team · <team>") and owners you asked ("Owner of <team>")
+ * Friends | Teams switch on the Messages screen. The Teams tab has three
+ * sections, each newest first (empty ones are hidden):
+ *  - "Team chats": one group chat for every team you are in
+ *  - "Team owners you messaged" (Message owner, as the player who asked)
+ *  - "Messages from players outside your team" (Message owner, as owner)
  * Private chats with players go through the Friends tab.
  */
 public final class MessagesTeamsTab {
@@ -203,17 +204,32 @@ public final class MessagesTeamsTab {
             return;
         }
 
-        List<Entry> entries = new ArrayList<>();
-
-        // Team group chats
+        // Team chats: one group chat per team you are in
+        List<Entry> groups = new ArrayList<>();
         for (Map.Entry<String, String> team : teamNames.entrySet()) {
-            entries.add(groupRow(team.getKey(), team.getValue(), uid));
+            groups.add(groupRow(team.getKey(), team.getValue(), uid));
         }
+        addSection("Team chats", groups);
+
+        // Owners you asked with Message owner
+        List<Entry> asked = new ArrayList<>();
+        for (TeamChat chat : askerChats) {
+            String ownerName = ownerName(chat.ownerUid, uid);
+            asked.add(new Entry(chat.updatedAt, TeamChatRow.create(
+                    activity, chat, uid,
+                    ownerName,
+                    "Owner of " + chat.teamName,
+                    v -> TeamChatLauncher.openAsAsker(
+                            activity, chat.teamId, chat.teamName, chat.ownerUid, ownerName)
+            )));
+        }
+        addSection("Team owners you messaged", asked);
 
         // Players outside your team who used Message owner on your team
+        List<Entry> outside = new ArrayList<>();
         for (TeamChat chat : ownerChats) {
             if (chat.isOwner(uid)) {
-                entries.add(new Entry(chat.updatedAt, TeamChatRow.create(
+                outside.add(new Entry(chat.updatedAt, TeamChatRow.create(
                         activity, chat, uid,
                         chat.askerName,
                         "Your team · " + chat.teamName,
@@ -221,17 +237,13 @@ public final class MessagesTeamsTab {
                 )));
             }
         }
+        addSection("Messages from players outside your team", outside);
+    }
 
-        // Owners you asked with Message owner
-        for (TeamChat chat : askerChats) {
-            String ownerName = ownerName(chat.ownerUid, uid);
-            entries.add(new Entry(chat.updatedAt, TeamChatRow.create(
-                    activity, chat, uid,
-                    ownerName,
-                    "Owner of " + chat.teamName,
-                    v -> TeamChatLauncher.openAsAsker(
-                            activity, chat.teamId, chat.teamName, chat.ownerUid, ownerName)
-            )));
+    /** A small title and its rows, newest first. Empty sections are hidden. */
+    private void addSection(String title, List<Entry> entries) {
+        if (entries.isEmpty()) {
+            return;
         }
 
         Collections.sort(entries, (a, b) -> {
@@ -240,6 +252,15 @@ public final class MessagesTeamsTab {
             if (b.time == null) return -1;
             return b.time.compareTo(a.time);
         });
+
+        TextView header = new TextView(activity);
+        header.setText(title);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        header.setTypeface(Typeface.DEFAULT_BOLD);
+        header.setTextColor(ContextCompat.getColor(activity, R.color.gtf_text_muted));
+        int top = teamsContainer.getChildCount() == 0 ? 0 : TeamChatRow.dp(activity, 12);
+        header.setPadding(TeamChatRow.dp(activity, 4), top, 0, TeamChatRow.dp(activity, 8));
+        teamsContainer.addView(header);
 
         for (Entry entry : entries) {
             teamsContainer.addView(entry.view);
