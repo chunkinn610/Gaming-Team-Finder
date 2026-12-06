@@ -71,4 +71,22 @@ public class AccountFormRulesTest {
         assertEquals(AccountFormRules.NEED_CURRENT_PASSWORD,
                 AccountFormRules.checkEmailChange("old@mail.com", "new@mail.com", " "));
     }
+
+    @Test
+    public void fieldOf_mapsEachErrorToItsBox() {
+        assertEquals(AccountFormRules.Field.CURRENT_PASSWORD,
+                AccountFormRules.fieldOf(AccountFormRules.NEED_CURRENT_PASSWORD));
+        assertEquals(AccountFormRules.Field.NEW_PASSWORD,
+                AccountFormRules.fieldOf(AccountFormRules.NEW_PASSWORD_LENGTH));
+        assertEquals(AccountFormRules.Field.NEW_PASSWORD,
+                AccountFormRules.fieldOf(AccountFormRules.SAME_AS_CURRENT_PASSWORD));
+        assertEquals(AccountFormRules.Field.CONFIRM_PASSWORD,
+                AccountFormRules.fieldOf(AccountFormRules.PASSWORDS_DO_NOT_MATCH));
+        assertEquals(AccountFormRules.Field.NEW_EMAIL,
+                AccountFormRules.fieldOf(AccountFormRules.INVALID_EMAIL));
+        assertEquals(AccountFormRules.Field.NEW_EMAIL,
+                AccountFormRules.fieldOf(AccountFormRules.SAME_AS_CURRENT_EMAIL));
+        assertNull(AccountFormRules.fieldOf("Something else"));
+        assertNull(AccountFormRules.fieldOf(null));
+    }
 }

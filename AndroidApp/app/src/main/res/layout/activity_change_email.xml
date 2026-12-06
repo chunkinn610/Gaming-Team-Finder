@@ -111,6 +111,14 @@
                 android:textColorHint="@color/gtf_text_muted"
                 android:textSize="15sp" />
             <TextView
+                android:id="@+id/textChangeEmailNewError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/gtf_danger"
+                android:textSize="12sp"
+                android:visibility="gone" />
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -141,6 +149,14 @@
                     android:textColorHint="@color/gtf_text_muted"
                     android:textSize="15sp" />
             </com.google.android.material.textfield.TextInputLayout>
+            <TextView
+                android:id="@+id/textChangeEmailPasswordError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/gtf_danger"
+                android:textSize="12sp"
+                android:visibility="gone" />
             <TextView
                 android:id="@+id/textChangeEmailError"
                 android:layout_width="match_parent"

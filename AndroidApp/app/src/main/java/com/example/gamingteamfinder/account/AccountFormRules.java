@@ -24,7 +24,31 @@ public final class AccountFormRules {
 
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
+    /** Which input an error belongs under, so the screen can show it in red below that box. */
+    public enum Field { CURRENT_PASSWORD, NEW_PASSWORD, CONFIRM_PASSWORD, NEW_EMAIL }
+
     private AccountFormRules() {
+    }
+
+    /** The input box an error from this class belongs to (null for unknown messages). */
+    public static Field fieldOf(String error) {
+        if (error == null) {
+            return null;
+        }
+        switch (error) {
+            case NEED_CURRENT_PASSWORD:
+                return Field.CURRENT_PASSWORD;
+            case NEW_PASSWORD_LENGTH:
+            case SAME_AS_CURRENT_PASSWORD:
+                return Field.NEW_PASSWORD;
+            case PASSWORDS_DO_NOT_MATCH:
+                return Field.CONFIRM_PASSWORD;
+            case INVALID_EMAIL:
+            case SAME_AS_CURRENT_EMAIL:
+                return Field.NEW_EMAIL;
+            default:
+                return null;
+        }
     }
 
     public static String checkPasswordChange(String current, String next, String confirm) {
