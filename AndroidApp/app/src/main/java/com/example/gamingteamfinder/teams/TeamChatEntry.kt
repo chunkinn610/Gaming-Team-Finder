@@ -2,11 +2,12 @@ package com.example.gamingteamfinder.teams
 
 import android.app.Activity
 import com.example.gamingteamfinder.messages.team.TeamChatLauncher
+import com.example.gamingteamfinder.messages.team.group.TeamGroupChatLauncher
 
 /**
- * Where Team Details opens the team chat: [openOwnerChat] starts or opens
- * the chat between the viewer and the team owner, [openTeamInbox] shows
- * the owner every chat that came from this team.
+ * Where Team Details opens team chats: [openOwnerChat] starts or opens
+ * the chat between a player outside the team and the team owner,
+ * [openGroupChat] opens the team group chat (owner and members).
  */
 object TeamChatEntry {
 
@@ -16,7 +17,7 @@ object TeamChatEntry {
     }
 
     @JvmStatic
-    fun openTeamInbox(activity: Activity, teamId: String) {
-        TeamChatLauncher.openInbox(activity, teamId, null)
+    fun openGroupChat(activity: Activity, teamId: String, teamName: String?) {
+        TeamGroupChatLauncher.open(activity, teamId, teamName)
     }
 }

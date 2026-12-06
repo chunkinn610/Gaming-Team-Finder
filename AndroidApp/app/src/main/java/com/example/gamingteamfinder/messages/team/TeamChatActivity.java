@@ -1,7 +1,6 @@
 package com.example.gamingteamfinder.messages.team;
 
 import android.content.Intent;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -34,11 +33,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * "Message owner" chat. The same screen is used by the player who asked
@@ -80,9 +75,6 @@ public class TeamChatActivity extends AppCompatActivity {
 
     private ListenerRegistration chatListener;
     private ListenerRegistration messagesListener;
-
-    private final SimpleDateFormat timeFormat =
-            new SimpleDateFormat("h:mm a", Locale.getDefault());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -202,10 +194,10 @@ public class TeamChatActivity extends AppCompatActivity {
         String team = teamName == null || teamName.trim().isEmpty() ? "Team" : teamName.trim();
 
         titleView.setText(name);
-        avatarView.setText(initials(name));
+        avatarView.setText(ChatBubbles.initials(name));
         subtitleView.setText(isOwnerView ? "Asked about your team " + team : "Owner of " + team);
 
-        bannerTeamView.setText(initials(team));
+        bannerTeamView.setText(ChatBubbles.initials(team));
         bannerTextView.setText(isOwnerView
                 ? "Message about your team " + team + ". You are not friends yet."
                 : "Chat from the team " + team + ". You are not friends yet.");
@@ -254,17 +246,6 @@ public class TeamChatActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> banner.setVisibility(View.VISIBLE));
-    }
-
-    private static String initials(String name) {
-        String[] parts = name.trim().split("\\s+");
-        if (parts.length == 0 || parts[0].isEmpty()) {
-            return "?";
-        }
-        if (parts.length == 1) {
-            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase(Locale.ROOT);
-        }
-        return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase(Locale.ROOT);
     }
 
     private void loadNames() {
@@ -452,120 +433,17 @@ public class TeamChatActivity extends AppCompatActivity {
         for (TeamChatMessage message : messages) {
 
             // "Today", "Yesterday" or the date, once per day
-            String day = dayLabel(message.createdAt);
+            String day = ChatBubbles.dayLabel(message.createdAt);
             if (!day.equals(lastDay)) {
-                container.addView(dayChip(day));
+                container.addView(ChatBubbles.dayChip(this, day));
                 lastDay = day;
             }
 
-            container.addView(bubble(message, myUid.equals(message.senderUid)));
+            container.addView(ChatBubbles.bubble(this, message.text, message.createdAt,
+                    myUid.equals(message.senderUid), null));
         }
 
         scrollView.post(() -> scrollView.fullScroll(ScrollView.FOCUS_DOWN));
-    }
-
-    // Same look as the friends chat: own messages on the right in the
-    // accent color, received ones on the left on the card color, up to
-    // 75% of the screen wide, time under each message on the same side.
-    private View bubble(TeamChatMessage message, boolean mine) {
-
-        LinearLayout group = new LinearLayout(this);
-        group.setOrientation(LinearLayout.VERTICAL);
-
-        LinearLayout.LayoutParams groupParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        groupParams.gravity = mine ? Gravity.END : Gravity.START;
-        groupParams.setMargins(mine ? dp(60) : 0, dp(5), mine ? 0 : dp(60), dp(7));
-        group.setLayoutParams(groupParams);
-
-        TextView text = new TextView(this);
-        text.setText(message.text);
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        text.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.75f));
-        text.setPadding(dp(14), dp(10), dp(14), dp(10));
-
-        GradientDrawable background = new GradientDrawable();
-        float round = dp(18);
-        float small = dp(4);
-        background.setCornerRadii(mine
-                ? new float[]{round, round, round, round, small, small, round, round}
-                : new float[]{round, round, round, round, round, round, small, small});
-
-        if (mine) {
-            background.setColor(ContextCompat.getColor(this, R.color.gtf_primary));
-            text.setTextColor(ContextCompat.getColor(this, R.color.gtf_on_primary));
-        } else {
-            background.setColor(ContextCompat.getColor(this, R.color.gtf_surface));
-            background.setStroke(dp(1), ContextCompat.getColor(this, R.color.gtf_border));
-            text.setTextColor(ContextCompat.getColor(this, R.color.gtf_text));
-        }
-        text.setBackground(background);
-
-        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        textParams.gravity = mine ? Gravity.END : Gravity.START;
-        group.addView(text, textParams);
-
-        if (message.createdAt != null) {
-            TextView time = new TextView(this);
-            time.setText(timeFormat.format(message.createdAt));
-            time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-            time.setTextColor(ContextCompat.getColor(this, R.color.gtf_text_muted));
-            time.setPadding(dp(6), dp(2), dp(6), 0);
-
-            LinearLayout.LayoutParams timeParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            timeParams.gravity = mine ? Gravity.END : Gravity.START;
-            group.addView(time, timeParams);
-        }
-
-        return group;
-    }
-
-    private View dayChip(String label) {
-        TextView chip = new TextView(this);
-        chip.setText(label);
-        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        chip.setTextColor(ContextCompat.getColor(this, R.color.gtf_text_muted));
-        chip.setBackgroundResource(R.drawable.bg_chip);
-        chip.setPadding(dp(12), dp(4), dp(12), dp(4));
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        params.gravity = Gravity.CENTER_HORIZONTAL;
-        params.setMargins(0, dp(8), 0, dp(8));
-        chip.setLayoutParams(params);
-        return chip;
-    }
-
-    private String dayLabel(@Nullable Date date) {
-        if (date == null) {
-            return "Today";
-        }
-        Calendar day = Calendar.getInstance();
-        day.setTime(date);
-        Calendar today = Calendar.getInstance();
-        if (sameDay(day, today)) {
-            return "Today";
-        }
-        today.add(Calendar.DAY_OF_YEAR, -1);
-        if (sameDay(day, today)) {
-            return "Yesterday";
-        }
-        return new SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(date);
-    }
-
-    private static boolean sameDay(Calendar a, Calendar b) {
-        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR)
-                && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
     }
 
     private int dp(int value) {

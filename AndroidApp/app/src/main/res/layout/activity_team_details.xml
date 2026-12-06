@@ -47,7 +47,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/gtf_text" />
 
-            <!-- Team inbox, owner only -->
+            <!-- Team group chat, owner and members -->
             <FrameLayout
                 android:id="@+id/layoutTeamMessages"
                 android:layout_width="48dp"
@@ -64,7 +64,7 @@
                     android:background="@drawable/bg_circle_primary_soft"
                     android:scaleType="centerInside"
                     app:tint="@color/gtf_primary"
-                    android:contentDescription="Team messages" />
+                    android:contentDescription="Team chat" />
 
                 <TextView
                     android:id="@+id/textTeamMessagesBadge"

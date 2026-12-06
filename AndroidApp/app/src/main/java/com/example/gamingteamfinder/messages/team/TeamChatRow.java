@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.example.gamingteamfinder.R;
@@ -33,6 +34,30 @@ public final class TeamChatRow {
             @NonNull String viewerUid,
             @NonNull String title,
             @NonNull String subtitle,
+            @NonNull View.OnClickListener onClick
+    ) {
+        String preview = chat.lastMessage.isEmpty() ? "No messages yet" : chat.lastMessage;
+        if (viewerUid.equals(chat.lastSenderUid)) {
+            preview = "You: " + preview;
+        }
+        // Owner side: "New" when the owner has not replied yet
+        String label = chat.isOwner(viewerUid) && chat.isWaitingForOwner() ? "New" : null;
+
+        return createRow(context, title, subtitle, preview, chat.unreadFor(viewerUid), label, onClick);
+    }
+
+    /**
+     * Any chat row: avatar, title, small subtitle, last message preview,
+     * an optional label (for example "New") and the unread number.
+     */
+    @NonNull
+    public static View createRow(
+            @NonNull Context context,
+            @NonNull String title,
+            @NonNull String subtitle,
+            @NonNull String preview,
+            long unread,
+            @Nullable String labelText,
             @NonNull View.OnClickListener onClick
     ) {
 
@@ -85,13 +110,7 @@ public final class TeamChatRow {
         subtitleView.setSingleLine(true);
         text.addView(subtitleView);
 
-        long unread = chat.unreadFor(viewerUid);
-
         TextView last = new TextView(context);
-        String preview = chat.lastMessage.isEmpty() ? "No messages yet" : chat.lastMessage;
-        if (viewerUid.equals(chat.lastSenderUid)) {
-            preview = "You: " + preview;
-        }
         last.setText(preview);
         last.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         last.setTextColor(color(context, unread > 0 ? R.color.gtf_text : R.color.gtf_text_muted));
@@ -102,9 +121,8 @@ public final class TeamChatRow {
         last.setEllipsize(android.text.TextUtils.TruncateAt.END);
         text.addView(last);
 
-        // Owner side: "New" when the owner has not replied yet
-        if (chat.isOwner(viewerUid) && chat.isWaitingForOwner()) {
-            row.addView(label(context, "New"));
+        if (labelText != null) {
+            row.addView(label(context, labelText));
         }
 
         if (unread > 0) {
