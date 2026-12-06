@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,6 +35,7 @@ public final class SystemBarInsets implements Application.ActivityLifecycleCallb
         }
         if (content.getTag(com.example.gamingteamfinder.R.id.tagSystemBarInsets) == null) {
             content.setTag(com.example.gamingteamfinder.R.id.tagSystemBarInsets, Boolean.TRUE);
+            extendRootBackground(content);
             ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
                 Insets bars = insets.getInsets(
                         WindowInsetsCompat.Type.systemBars()
@@ -44,6 +47,29 @@ public final class SystemBarInsets implements Application.ActivityLifecycleCallb
         }
         matchStatusBarIcons(activity);
         ViewCompat.requestApplyInsets(content);
+    }
+
+    /**
+     * The content view is padded below the status bar, so a screen's own background
+     * (for example the sign-in gradient) would stop there and leave a plain strip
+     * under the clock. Moving the screen root's background onto the content view
+     * lets it run behind the status and navigation bars too.
+     */
+    private static void extendRootBackground(View content) {
+        if (!(content instanceof ViewGroup) || content.getBackground() != null) {
+            return;
+        }
+        ViewGroup group = (ViewGroup) content;
+        if (group.getChildCount() == 0) {
+            return;
+        }
+        View root = group.getChildAt(0);
+        Drawable background = root.getBackground();
+        if (background == null) {
+            return;
+        }
+        root.setBackground(null);
+        content.setBackground(background);
     }
 
     /** Dark icons on the light theme, light icons on the dark theme (follows Settings > Display). */
