@@ -19,7 +19,7 @@ import com.example.gamingteamfinder.utils.TeamLogoHelper;
  * One team in the Home "My Teams" row: round logo (with a ring when you own
  * the team), the team name and an Owner / Member chip. A red unread badge
  * sits on the logo; it stays hidden until {@link #setUnreadCount} is called
- * with a number above 0 (the team inbox count, filled in by the Messages area).
+ * with a number above 0 (unread team group chat messages, filled in by the Messages area).
  */
 public final class MyTeamTile {
 

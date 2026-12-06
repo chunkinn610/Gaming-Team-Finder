@@ -333,9 +333,9 @@ public class HomeActivity extends AppCompatActivity {
     ) {
         View teamItem = MyTeamTile.create(this, teamName, logoId, isOwner);
 
-        // Owned teams show how many team chat messages are unread
-        if (isOwner && teamChatBadges != null) {
-            teamChatBadges.addOwnedTile(teamId, teamItem);
+        // Every team tile shows how many team chat messages are unread
+        if (teamChatBadges != null) {
+            teamChatBadges.addTeamTile(teamId, teamItem);
         }
 
         // Open Team Details when tapped

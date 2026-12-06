@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, runTransaction, writeBatch, arrayUnion, arrayRemove, increment, deleteField, serverTimestamp, collection, addDoc, Timestamp, getDocs, query, where } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, runTransaction, writeBatch, arrayUnion, arrayRemove, increment, deleteField, serverTimestamp, collection, addDoc, Timestamp, getDocs, query, where, orderBy, limit } from 'firebase/firestore';
 import fs from 'fs';
 const env = await initializeTestEnvironment({ projectId: 'demo-gtf', firestore: { rules: fs.readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 } });
 const A='aaa', B='bbb', C='ccc';
@@ -279,6 +279,48 @@ await t('team chat: blocked asker still marks read', updateDoc(doc(db(Q),'teamCh
 await env.withSecurityRulesDisabled(async c=>{ await deleteDoc(doc(c.firestore(),'blocks/own1_ask1')); await deleteDoc(doc(c.firestore(),'teams/tc1')); });
 await t('team chat: send after team deleted denied', send(Q,'tc1_ask1','still there?'), false);
 await t('team chat: read after team deleted ok', getDocs(collection(db(Q),'teamChats/tc1_ask1/messages')), true);
+}
+
+// ---------- team group chats ----------
+{
+const O='gown', M='gmem', X='gout';
+await env.withSecurityRulesDisabled(async c=>{ const d=c.firestore();
+  await setDoc(doc(d,'teams/gt1'),{teamId:'gt1',ownerId:O,memberIds:[O,M],teamName:'GT',maxPlayers:5,currentPlayers:2,status:'open'});
+});
+const msgs = (u,t='gt1') => collection(db(u),`teamGroupChats/${t}/messages`);
+const gmsg = (u,o={}) => ({senderUid:u,text:'gg',createdAt:serverTimestamp(),...o});
+await t('group chat: owner sends', addDoc(msgs(O),gmsg(O)), true);
+await t('group chat: member sends', addDoc(msgs(M),gmsg(M,{text:'hi team'})), true);
+await t('group chat: outsider sends denied', addDoc(msgs(X),gmsg(X)), false);
+await t('group chat: send as someone else denied', addDoc(msgs(M),gmsg(O)), false);
+await t('group chat: 1001 chars denied', addDoc(msgs(M),gmsg(M,{text:'x'.repeat(1001)})), false);
+await t('group chat: empty text denied', addDoc(msgs(M),gmsg(M,{text:''})), false);
+await t('group chat: extra field denied', addDoc(msgs(M),gmsg(M,{senderName:'M'})), false);
+await t('group chat: client time denied', addDoc(msgs(M),gmsg(M,{createdAt:Timestamp.now()})), false);
+await t('group chat: member reads latest messages', getDocs(query(msgs(M),orderBy('createdAt','desc'),limit(50))), true);
+await t('group chat: owner reads messages', getDocs(msgs(O)), true);
+await t('group chat: outsider reads denied', getDocs(msgs(X)), false);
+let gid; await env.withSecurityRulesDisabled(async c=>{ gid=(await getDocs(collection(c.firestore(),'teamGroupChats/gt1/messages'))).docs[0].id; });
+await t('group chat: edit message denied', updateDoc(doc(db(M),`teamGroupChats/gt1/messages/${gid}`),{text:'edited'}), false);
+await t('group chat: delete message denied', deleteDoc(doc(db(O),`teamGroupChats/gt1/messages/${gid}`)), false);
+const rd = (u,who=u) => doc(db(u),`teamGroupChats/gt1/reads/${who}`);
+await t('group chat: member saves last read', setDoc(rd(M),{lastReadAt:serverTimestamp()}), true);
+await t('group chat: member updates last read', setDoc(rd(M),{lastReadAt:serverTimestamp()}), true);
+await t('group chat: member reads own last read', getDoc(rd(M)), true);
+await t('group chat: read other last read denied', getDoc(rd(O,M)), false);
+await t('group chat: write other last read denied', setDoc(rd(O,M),{lastReadAt:serverTimestamp()}), false);
+await t('group chat: last read with client time denied', setDoc(rd(M),{lastReadAt:Timestamp.now()}), false);
+await t('group chat: last read extra field denied', setDoc(rd(M),{lastReadAt:serverTimestamp(),x:1}), false);
+await t('group chat: outsider saves last read denied', setDoc(rd(X),{lastReadAt:serverTimestamp()}), false);
+await env.withSecurityRulesDisabled(async c=>{ await updateDoc(doc(c.firestore(),'teams/gt1'),{memberIds:[O],currentPlayers:1}); });
+await t('group chat: removed member reads denied', getDocs(msgs(M)), false);
+await t('group chat: removed member sends denied', addDoc(msgs(M),gmsg(M)), false);
+await t('group chat: owner still sends', addDoc(msgs(O),gmsg(O)), true);
+await env.withSecurityRulesDisabled(async c=>{ await updateDoc(doc(c.firestore(),'teams/gt1'),{memberIds:[O,M],currentPlayers:2}); });
+await t('group chat: rejoined member reads history', getDocs(msgs(M)), true);
+await env.withSecurityRulesDisabled(async c=>{ await deleteDoc(doc(c.firestore(),'teams/gt1')); });
+await t('group chat: read after team deleted denied', getDocs(msgs(O)), false);
+await t('group chat: send after team deleted denied', addDoc(msgs(O),gmsg(O)), false);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

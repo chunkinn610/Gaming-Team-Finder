@@ -23,7 +23,8 @@ import com.example.gamingteamfinder.createTeam.EditTeamActivity
 import com.example.gamingteamfinder.teams.TeamJoinButton
 import com.example.gamingteamfinder.teams.TeamMemberRow
 import com.example.gamingteamfinder.teams.TeamChatEntry
-import com.example.gamingteamfinder.messages.team.TeamInboxBadge
+import com.example.gamingteamfinder.messages.team.group.TeamGroupChatBadge
+import com.example.gamingteamfinder.messages.team.group.TeamGroupUnreadWatcher
 import com.example.gamingteamfinder.teams.TeamMembershipRepository
 import android.app.AlertDialog
 
@@ -33,7 +34,7 @@ class TeamDetailsActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private var teamListener: ListenerRegistration? = null
     private var membersListener: ListenerRegistration? = null
-    private var inboxBadgeListener: ListenerRegistration? = null
+    private var groupChatBadge: TeamGroupUnreadWatcher? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -156,7 +157,7 @@ class TeamDetailsActivity : AppCompatActivity() {
                 }
 
                 showLeaveAndDelete(teamId, ownerId, document.get("memberIds") as? List<*>)
-                showTeamChatEntry(teamId, ownerId, document.get("memberIds") as? List<*>)
+                showTeamChatEntry(teamId, ownerId, document.get("memberIds") as? List<*>, document.getString("teamName"))
 
                 // Logo loading is added in Step 4
                 showTeamLogo(logoId)
@@ -240,30 +241,34 @@ class TeamDetailsActivity : AppCompatActivity() {
     }
 
     /**
-     * The owner gets the team inbox icon in the top bar. A signed-in player
-     * who is not in the team gets "Message owner" next to Request to Join.
+     * The owner and members get the team group chat icon in the top bar.
+     * A signed-in player who is not in the team gets "Message owner" next
+     * to Request to Join.
      */
-    private fun showTeamChatEntry(teamId: String, ownerId: String?, memberIds: List<*>?) {
+    private fun showTeamChatEntry(teamId: String, ownerId: String?, memberIds: List<*>?, teamName: String?) {
         val currentUid = FirebaseAuth.getInstance().currentUser?.uid
         val isOwner = currentUid != null && currentUid == ownerId
         val isMember = currentUid != null && memberIds?.contains(currentUid) == true
 
-        val inbox = findViewById<View>(R.id.layoutTeamMessages)
-        inboxBadgeListener?.remove()
-        inboxBadgeListener = null
-        if (isOwner) {
-            inbox.visibility = View.VISIBLE
+        val chatIcon = findViewById<View>(R.id.layoutTeamMessages)
+        if (currentUid != null && (isOwner || isMember)) {
+            chatIcon.visibility = View.VISIBLE
             findViewById<View>(R.id.buttonTeamMessages).setOnClickListener {
-                TeamChatEntry.openTeamInbox(this, teamId)
+                TeamChatEntry.openGroupChat(this, teamId, teamName)
             }
-            inboxBadgeListener = TeamInboxBadge.listen(
-                FirebaseFirestore.getInstance(),
-                teamId,
-                currentUid!!,
-                findViewById(R.id.textTeamMessagesBadge)
-            )
+            if (groupChatBadge == null) {
+                groupChatBadge = TeamGroupChatBadge.listen(
+                    FirebaseFirestore.getInstance(),
+                    teamId,
+                    currentUid,
+                    findViewById(R.id.textTeamMessagesBadge)
+                )
+            }
         } else {
-            inbox.visibility = View.GONE
+            chatIcon.visibility = View.GONE
+            groupChatBadge?.stop()
+            groupChatBadge = null
+            findViewById<View>(R.id.textTeamMessagesBadge).visibility = View.GONE
         }
 
         val messageOwner = findViewById<Button>(R.id.buttonMessageOwner)
@@ -348,7 +353,7 @@ class TeamDetailsActivity : AppCompatActivity() {
     override fun onDestroy() {
         teamListener?.remove()
         membersListener?.remove()
-        inboxBadgeListener?.remove()
+        groupChatBadge?.stop()
         super.onDestroy()
     }
 }
