@@ -214,6 +214,10 @@ public final class MessagesTeamsTab {
         // Owners you asked with Message owner
         List<Entry> asked = new ArrayList<>();
         for (TeamChat chat : askerChats) {
+            // Deleted on my side and nothing new since: hidden
+            if (chat.isDeletedFor(uid)) {
+                continue;
+            }
             String ownerName = ownerName(chat.ownerUid, uid);
             asked.add(new Entry(chat.updatedAt, TeamChatRow.create(
                     activity, chat, uid,
@@ -228,7 +232,7 @@ public final class MessagesTeamsTab {
         // Players outside your team who used Message owner on your team
         List<Entry> outside = new ArrayList<>();
         for (TeamChat chat : ownerChats) {
-            if (chat.isOwner(uid)) {
+            if (chat.isOwner(uid) && !chat.isDeletedFor(uid)) {
                 outside.add(new Entry(chat.updatedAt, TeamChatRow.create(
                         activity, chat, uid,
                         chat.askerName,
