@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark theme: Midnight Violet (Figma option A). Used by values-night. -->
+<resources>
+
+    <!-- App palette. Use these instead of hex values in layouts and code. -->
+    <color name="gtf_bg">#0F0E1A</color>
+    <color name="gtf_surface">#1B1930</color>
+    <color name="gtf_surface_alt">#262344</color>
+    <color name="gtf_border">#353160</color>
+    <color name="gtf_primary">#7C5CFF</color>
+    <color name="gtf_primary_soft">#2E2858</color>
+    <color name="gtf_on_primary">#FFFFFF</color>
+    <!-- White overlay for chips and avatars on primary-colored cards -->
+    <color name="gtf_on_primary_soft">#33FFFFFF</color>
+    <color name="gtf_accent">#2DD4BF</color>
+    <color name="gtf_text">#F5F3FF</color>
+    <color name="gtf_text_muted">#A7A3C9</color>
+    <color name="gtf_success">#34D399</color>
+    <color name="gtf_danger">#FB7185</color>
+    <color name="gtf_auth_gradient_start">#2E2858</color>
+    <color name="gtf_auth_gradient_end">#0F0E1A</color>
+</resources>

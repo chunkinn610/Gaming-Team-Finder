@@ -1,0 +1,58 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Shared app colors. The gtf_* colors switch between values/ (light)
+         and values-night/ (dark), so this style serves both modes. -->
+    <style name="Palette.Theme.GamingTeamFinder" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gtf_primary</item>
+        <item name="colorOnPrimary">@color/gtf_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gtf_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/gtf_text</item>
+        <item name="colorSecondary">@color/gtf_accent</item>
+        <item name="colorOnSecondary">@color/gtf_on_primary</item>
+        <item name="colorTertiary">@color/gtf_accent</item>
+        <item name="colorError">@color/gtf_danger</item>
+        <item name="android:colorBackground">@color/gtf_bg</item>
+        <item name="colorOnBackground">@color/gtf_text</item>
+        <item name="colorSurface">@color/gtf_surface</item>
+        <item name="colorOnSurface">@color/gtf_text</item>
+        <item name="colorSurfaceVariant">@color/gtf_surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/gtf_text_muted</item>
+        <item name="colorOutline">@color/gtf_border</item>
+        <item name="android:windowBackground">@color/gtf_bg</item>
+        <item name="android:textColorPrimary">@color/gtf_text</item>
+        <item name="android:textColorSecondary">@color/gtf_text_muted</item>
+        <item name="android:textColorHint">@color/gtf_text_muted</item>
+        <item name="android:statusBarColor">@color/gtf_bg</item>
+        <item name="android:navigationBarColor">@color/gtf_bg</item>
+    </style>
+
+    <!-- Base application theme (light). -->
+    <style name="Base.Theme.GamingTeamFinder" parent="Palette.Theme.GamingTeamFinder">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.GamingTeamFinder" parent="Base.Theme.GamingTeamFinder" />
+
+    <style name="Theme.GamingTeamFinder.Starting"
+        parent="Theme.SplashScreen.IconBackground">
+
+        <!-- Main Splash Screen background -->
+        <item name="windowSplashScreenBackground">
+            #313172
+        </item>
+
+        <!-- Logo background: same as main background -->
+        <item name="windowSplashScreenIconBackgroundColor">
+            #313172
+        </item>
+
+        <!-- GTF Logo -->
+        <item name="windowSplashScreenAnimatedIcon">
+            @drawable/gtf_splash_colorful_safe
+        </item>
+
+        <item name="postSplashScreenTheme">
+            @style/Theme.GamingTeamFinder
+        </item>
+
+    </style>
+</resources>

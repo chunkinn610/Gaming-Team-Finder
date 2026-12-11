@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rank chip in Create/Edit Team: filled when selected (View.isSelected) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gtf_primary" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gtf_surface" />
+            <stroke android:width="1dp" android:color="@color/gtf_border" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light theme: Daylight Blue (Figma option C) -->
+<resources>
+
+    <!-- App palette. Use these instead of hex values in layouts and code. -->
+    <color name="gtf_bg">#F4F6FB</color>
+    <color name="gtf_surface">#FFFFFF</color>
+    <color name="gtf_surface_alt">#EAEFF8</color>
+    <color name="gtf_border">#DCE2EE</color>
+    <color name="gtf_primary">#2563EB</color>
+    <color name="gtf_primary_soft">#DBE7FE</color>
+    <color name="gtf_on_primary">#FFFFFF</color>
+    <!-- White overlay for chips and avatars on primary-colored cards -->
+    <color name="gtf_on_primary_soft">#33FFFFFF</color>
+    <color name="gtf_accent">#F59E0B</color>
+    <color name="gtf_text">#111827</color>
+    <color name="gtf_text_muted">#6B7280</color>
+    <color name="gtf_success">#10B981</color>
+    <color name="gtf_danger">#EF4444</color>
+    <color name="gtf_auth_gradient_start">#DBE7FE</color>
+    <color name="gtf_auth_gradient_end">#F4F6FB</color>
+</resources>

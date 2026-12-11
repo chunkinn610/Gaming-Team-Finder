@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/lfg_chip_background"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="Lasts 2 hours"
+                android:textColor="@color/gtf_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/lfg_chip_background"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="15 min wait to post again"
+                android:textColor="@color/gtf_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Game"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/radioLfgLeague"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radioLfgLeague"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="League of Legends" />
+
+            <RadioButton
+                android:id="@+id/radioLfgValorant"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Valorant" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Mode"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/radioLfgRanked"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radioLfgRanked"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ranked" />
+
+            <RadioButton
+                android:id="@+id/radioLfgCasual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Casual" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Players needed"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spinnerLfgPlayers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <EditText
+            android:id="@+id/editLfgNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Note (optional), e.g. need a jungler, playing at 9 PM"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="150"
+            android:maxLines="3" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Name, rank and role come from your profile."
+            android:textColor="@color/gtf_text_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
