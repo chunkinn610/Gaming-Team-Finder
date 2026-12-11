@@ -1,5 +1,6 @@
 package com.example.gamingteamfinder.teams
 
+import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.firestore.FieldValue
@@ -10,6 +11,8 @@ import com.google.firebase.firestore.FirebaseFirestore
  * The matching security rules are in firestore.rules (teams section).
  */
 object TeamMembershipRepository {
+
+    private const val TAG = "TeamMembership"
 
     private val db: FirebaseFirestore
         get() = FirebaseFirestore.getInstance()
@@ -54,11 +57,26 @@ object TeamMembershipRepository {
     }
 
     /**
-     * Deletes a team with its member documents and join requests.
+     * Deletes a team with its group chat, member documents and join requests.
      * Only the owner may do this.
+     *
+     * The group chat goes first, while the team still exists, because the
+     * rules check that the caller owns the team. If the chat cannot be
+     * deleted (for example the G5-G7 rules are not deployed yet) the team is
+     * still deleted, as before, and the chat stays behind.
      */
     @JvmStatic
     fun deleteTeam(teamId: String): Task<Void?> {
+        return TeamGroupChatCleanup.deleteAll(db, teamId)
+            .continueWithTask<Void?> { cleanup ->
+                if (!cleanup.isSuccessful) {
+                    Log.w(TAG, "Team group chat was not deleted", cleanup.exception)
+                }
+                deleteTeamDocuments(teamId)
+            }
+    }
+
+    private fun deleteTeamDocuments(teamId: String): Task<Void?> {
         val teamRef = db.collection("teams").document(teamId)
         val membersTask = teamRef.collection("members").get()
         val requestsTask = teamRef.collection("joinRequests").get()
