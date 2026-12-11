@@ -22,6 +22,7 @@ import com.example.gamingteamfinder.teams.TeamScreenLinks;
 import com.example.gamingteamfinder.PlayerDetailActivity;
 import com.example.gamingteamfinder.R;
 import com.example.gamingteamfinder.friends.FriendRequestHelper;
+import com.example.gamingteamfinder.messages.ChatDeletion;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
 import com.example.gamingteamfinder.messages.safety.PlayerSafetyDialogs;
@@ -74,6 +75,7 @@ public class TeamChatActivity extends AppCompatActivity {
     private Button buttonSend;
 
     private ListenerRegistration chatListener;
+    private List<TeamChatMessage> loadedMessages = new java.util.ArrayList<>();
     private ListenerRegistration messagesListener;
 
     @Override
@@ -163,10 +165,13 @@ public class TeamChatActivity extends AppCompatActivity {
                 TeamChatRepository.markRead(db, chat, myUid);
             }
             updateSendState();
+            // My delete time may have changed: show the messages again
+            showMessages(loadedMessages);
         });
 
         messagesListener = TeamChatRepository.listenMessages(db, chatId, messages -> {
             if (!isFinishing() && !isDestroyed()) {
+                loadedMessages = messages;
                 showMessages(messages);
             }
         });
@@ -383,6 +388,9 @@ public class TeamChatActivity extends AppCompatActivity {
         menu.getMenu().add(0, 1, 0, "View profile");
         menu.getMenu().add(0, 2, 1, blocked ? "Unblock player" : "Block player");
         menu.getMenu().add(0, 3, 2, "Report player");
+        if (currentChat != null) {
+            menu.getMenu().add(0, 4, 3, "Delete chat");
+        }
 
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
@@ -400,6 +408,9 @@ public class TeamChatActivity extends AppCompatActivity {
                     ReportPlayerDialog.show(this, otherUid(), otherName,
                             ReportRepository.SOURCE_CONVERSATION);
                     return true;
+                case 4:
+                    confirmDeleteChat();
+                    return true;
                 default:
                     return false;
             }
@@ -408,7 +419,45 @@ public class TeamChatActivity extends AppCompatActivity {
         menu.show();
     }
 
-    private void showMessages(List<TeamChatMessage> messages) {
+    // Delete chat, only for me: older messages are hidden on my side,
+    // the other player still sees them
+    private void confirmDeleteChat() {
+        if (currentChat == null) {
+            return;
+        }
+        String name = otherName == null || otherName.trim().isEmpty() ? "The other player" : otherName.trim();
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Delete chat?")
+                .setMessage("The messages will be removed from your side only. "
+                        + name + " will still see them. New messages will still arrive.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (dialog, which) ->
+                        TeamChatRepository.deleteForMe(db, currentChat, myUid,
+                                new TeamChatRepository.ResultCallback() {
+                                    @Override
+                                    public void onSuccess() {
+                                        toast("Chat deleted");
+                                        finish();
+                                    }
+
+                                    @Override
+                                    public void onFailure(@NonNull Exception e) {
+                                        toast("Could not delete the chat. Try again.");
+                                    }
+                                }))
+                .show();
+    }
+
+    private void showMessages(List<TeamChatMessage> allMessages) {
+
+        // Hide messages from before I deleted the chat
+        java.util.Date deletedAt = currentChat == null ? null : currentChat.deletedAtFor(myUid);
+        List<TeamChatMessage> messages = new java.util.ArrayList<>();
+        for (TeamChatMessage message : allMessages) {
+            if (!ChatDeletion.isDeleted(message.createdAt, deletedAt)) {
+                messages.add(message);
+            }
+        }
 
         container.removeAllViews();
 

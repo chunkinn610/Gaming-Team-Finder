@@ -92,4 +92,34 @@ public class TeamChatTest {
         assertTrue(TeamChat.fromFields("x", fields(1, "asker")).isWaitingForOwner());
         assertFalse(TeamChat.fromFields("x", fields(0, "owner")).isWaitingForOwner());
     }
+
+    private static TeamChat withDeletes(long updated, Long askerDel, Long ownerDel) {
+        return new TeamChat("team1_asker", "team1", "T", "owner", "asker", "P", "hi", "owner",
+                new Date(updated), 0, 0, 0,
+                askerDel == null ? null : new Date(askerDel),
+                ownerDel == null ? null : new Date(ownerDel));
+    }
+
+    @Test
+    public void deletedChatIsHiddenOnlyForThatPlayer() {
+        TeamChat chat = withDeletes(100, 200L, null);
+        assertTrue(chat.isDeletedFor("asker"));
+        assertFalse(chat.isDeletedFor("owner"));
+    }
+
+    @Test
+    public void newMessageAfterDeleteShowsChatAgain() {
+        assertFalse(withDeletes(300, 200L, null).isDeletedFor("asker"));
+    }
+
+    @Test
+    public void deletedAtReadFromFields() {
+        Map<String, Object> f = fields(0, "owner");
+        f.put("updatedAt", new Date(100));
+        f.put("ownerDeletedAt", new Date(150));
+        TeamChat chat = TeamChat.fromFields("team1_asker", f);
+        assertEquals(new Date(150), chat.deletedAtFor("owner"));
+        assertNull(chat.deletedAtFor("asker"));
+        assertTrue(chat.isDeletedFor("owner"));
+    }
 }

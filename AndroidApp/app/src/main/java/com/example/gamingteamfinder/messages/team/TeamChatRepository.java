@@ -75,6 +75,11 @@ public final class TeamChatRepository {
         // Timestamps to plain dates for TeamChat.fromFields
         com.google.firebase.Timestamp updated = document.getTimestamp("updatedAt");
         fields.put("updatedAt", updated == null ? null : updated.toDate());
+        for (String field : new String[]{"askerDeletedAt", "ownerDeletedAt"}) {
+            com.google.firebase.Timestamp time = document.getTimestamp(
+                    field, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE);
+            fields.put(field, time == null ? null : time.toDate());
+        }
         return TeamChat.fromFields(document.getId(), fields);
     }
 
@@ -249,6 +254,27 @@ public final class TeamChatRepository {
         updates.put(side + "LastReadAt", FieldValue.serverTimestamp());
 
         chatRef(db, chat.id).update(updates);
+    }
+
+    /**
+     * "Delete chat", only for this player: saves their deletedAt (now) and
+     * clears their unread count. The other player still sees every message.
+     */
+    public static void deleteForMe(
+            @NonNull FirebaseFirestore db,
+            @NonNull TeamChat chat,
+            @NonNull String uid,
+            @NonNull ResultCallback callback
+    ) {
+        String side = chat.isOwner(uid) ? "owner" : "asker";
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put(side + "UnreadCount", 0L);
+        updates.put(side + "DeletedAt", FieldValue.serverTimestamp());
+
+        chatRef(db, chat.id).update(updates)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(callback::onFailure);
     }
 
     private static List<TeamChat> sorted(List<DocumentSnapshot> documents) {

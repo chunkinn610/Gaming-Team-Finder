@@ -128,6 +128,14 @@ await t('conversation create app flow', setDoc(doc(db(A),'conversations/aaa_bbb'
 await t('conversation update by B (app flow)', setDoc(doc(db(B),'conversations/aaa_bbb'),{members:[A,B],user1Uid:A,user1Name:'A',user2Uid:B,user2Name:'B',lastMessageSenderUid:B,user1UnreadCount:increment(1)},{merge:true}), true);
 await t('conversation swap uids', updateDoc(doc(db(B),'conversations/aaa_bbb'),{user1Uid:B,user2Uid:A}), false);
 await t('message as self', addDoc(collection(db(B),'conversations/aaa_bbb/days/d1/messages'),{sender:'user2',text:'hi'}), true);
+// Delete chat (only for me): own deletedAt, server time
+await t('delete chat: own deletedAt', updateDoc(doc(db(A),'conversations/aaa_bbb'),{user1DeletedAt:serverTimestamp(),user1UnreadCount:0}), true);
+await t('delete chat: other player deletedAt denied', updateDoc(doc(db(A),'conversations/aaa_bbb'),{user2DeletedAt:serverTimestamp()}), false);
+await t('delete chat: client time denied', updateDoc(doc(db(B),'conversations/aaa_bbb'),{user2DeletedAt:Timestamp.now()}), false);
+await t('delete chat: send cannot change other deletedAt', setDoc(doc(db(B),'conversations/aaa_bbb'),{lastMessageSenderUid:B,user1UnreadCount:increment(1),user1DeletedAt:serverTimestamp()},{merge:true}), false);
+await env.withSecurityRulesDisabled(async c=>{ await setDoc(doc(c.firestore(),'blocks/aaa_bbb'),{blockerUid:A,blockedUid:B}); });
+await t('delete chat: still works when blocked', updateDoc(doc(db(B),'conversations/aaa_bbb'),{user2DeletedAt:serverTimestamp(),user2UnreadCount:0}), true);
+await env.withSecurityRulesDisabled(async c=>{ await deleteDoc(doc(c.firestore(),'blocks/aaa_bbb')); });
 await t('message as other', addDoc(collection(db(B),'conversations/aaa_bbb/days/d1/messages'),{sender:'user1',text:'hi'}), false);
 // ---------- chat: friends only, message shape ----------
 const long = n => 'x'.repeat(n);
@@ -263,6 +271,10 @@ await t('team chat: message as other sender denied', (async()=>{ const d=db(Q); 
   b.update(doc(d,'teamChats/tc1_ask1'),{lastMessage:'x',lastMessageId:'fake',lastSenderUid:Q,updatedAt:serverTimestamp(),askerStreak:2,ownerUnreadCount:2,askerUnreadCount:0}); await b.commit();})(), false);
 await t('team chat: 1001 chars denied', send(Q,'tc1_ask1','x'.repeat(1001)), false);
 await t('team chat: owner marks read', updateDoc(doc(db(O),'teamChats/tc1_ask1'),{ownerUnreadCount:0,ownerLastReadAt:serverTimestamp()}), true);
+await t('team chat: owner deletes chat for self', updateDoc(doc(db(O),'teamChats/tc1_ask1'),{ownerUnreadCount:0,ownerDeletedAt:serverTimestamp()}), true);
+await t('team chat: asker deletes chat for self', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerUnreadCount:0,askerDeletedAt:serverTimestamp()}), true);
+await t('team chat: delete for other side denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerUnreadCount:0,ownerDeletedAt:serverTimestamp()}), false);
+await t('team chat: delete with client time denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerUnreadCount:0,askerDeletedAt:Timestamp.now()}), false);
 await t('team chat: mark read to 3 denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{askerUnreadCount:3}), false);
 await t('team chat: change owner denied', updateDoc(doc(db(Q),'teamChats/tc1_ask1'),{ownerUid:Q}), false);
 await t('team chat: asker reads messages', getDocs(collection(db(Q),'teamChats/tc1_ask1/messages')), true);

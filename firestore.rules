@@ -283,20 +283,33 @@ service cloud.firestore {
     && request.resource.data.user1Uid == resource.data.user1Uid
     && request.resource.data.user2Uid == resource.data.user2Uid
     && (
-      canChat(resource.data.user1Uid, resource.data.user2Uid)
+      (canChat(resource.data.user1Uid, resource.data.user2Uid)
+        && ownDeletedAtOk(request.auth.uid == resource.data.user1Uid ? "user1" : "user2"))
       || isMarkingOwnRead()
     );
 
   // Only the signed-in member's own unread count (set to 0) and
   // last-read time change.
+  // Also "Delete chat" (only for me): my own deletedAt, set to now, hides
+  // older messages on my side. The other player still sees them.
   function isMarkingOwnRead() {
     let me = request.auth.uid == resource.data.user1Uid ? "user1" : "user2";
     return request.resource.data.diff(resource.data).affectedKeys()
-        .hasOnly([me + "UnreadCount", me + "LastReadAt"])
+        .hasOnly([me + "UnreadCount", me + "LastReadAt", me + "DeletedAt"])
       && (
         !((me + "UnreadCount") in request.resource.data)
         || request.resource.data[me + "UnreadCount"] == 0
-      );
+      )
+      && ownDeletedAtOk(me);
+  }
+
+  // A player's deletedAt can only be set by that player, to the current time.
+  function ownDeletedAtOk(me) {
+    let other = me == "user1" ? "user2" : "user1";
+    let changed = request.resource.data.diff(resource.data).affectedKeys();
+    return !changed.hasAny([other + "DeletedAt"])
+      && (!changed.hasAny([me + "DeletedAt"])
+          || request.resource.data[me + "DeletedAt"] == request.time);
   }
 
 
@@ -410,11 +423,14 @@ service cloud.firestore {
 
     // Marking the chat as read: only your own unread count (to 0)
     // and your own last-read time change.
+    // Also "Delete chat" (only for me): my own deletedAt, set to now.
     function isTeamChatMarkRead() {
       let me = request.auth.uid == resource.data.askerUid ? "asker" : "owner";
-      return request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly([me + "UnreadCount", me + "LastReadAt"])
-        && request.resource.data[me + "UnreadCount"] == 0;
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([me + "UnreadCount", me + "LastReadAt", me + "DeletedAt"])
+        && request.resource.data[me + "UnreadCount"] == 0
+        && (!changed.hasAny([me + "DeletedAt"])
+            || request.resource.data[me + "DeletedAt"] == request.time);
     }
 
     match /teamChats/{chatId} {
