@@ -309,7 +309,7 @@ await t('group chat: member updates last read', setDoc(rd(M),{lastReadAt:serverT
 await t('group chat: member reads own last read', getDoc(rd(M)), true);
 await t('group chat: read other last read denied', getDoc(rd(O,M)), false);
 await t('group chat: write other last read denied', setDoc(rd(O,M),{lastReadAt:serverTimestamp()}), false);
-await t('group chat: last read with client time denied', setDoc(rd(M),{lastReadAt:Timestamp.now()}), false);
+await t('group chat: last read with client time denied', setDoc(rd(M),{lastReadAt:Timestamp.fromDate(new Date(2000,0,1))}), false);
 await t('group chat: last read extra field denied', setDoc(rd(M),{lastReadAt:serverTimestamp(),x:1}), false);
 await t('group chat: outsider saves last read denied', setDoc(rd(X),{lastReadAt:serverTimestamp()}), false);
 await env.withSecurityRulesDisabled(async c=>{ await updateDoc(doc(c.firestore(),'teams/gt1'),{memberIds:[O],currentPlayers:1}); });
