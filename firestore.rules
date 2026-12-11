@@ -512,6 +512,12 @@ service cloud.firestore {
         && request.auth.uid in get(teamPath(teamId)).data.memberIds;
     }
 
+    function isTeamGroupOwner(teamId) {
+      return request.auth != null
+        && exists(teamPath(teamId))
+        && get(teamPath(teamId)).data.ownerId == request.auth.uid;
+    }
+
     match /teamGroupChats/{teamId} {
 
       match /messages/{messageId} {
@@ -528,9 +534,21 @@ service cloud.firestore {
           && request.resource.data.senderUid == request.auth.uid
           && request.resource.data.createdAt == request.time
           && isValidMessageText(request.resource.data.text);
+
+        // G5. Delete a message: only the team owner, while the team still
+        //     exists. The app does this only when the owner deletes the team.
+        allow delete: if isTeamGroupOwner(teamId);
       }
 
       match /reads/{uid} {
+
+        // G6. List all "last read" times of the chat: only the team owner,
+        //     so the app can find them (players who left too) to delete them.
+        allow list: if isTeamGroupOwner(teamId);
+
+        // G7. Delete a "last read" time: only the team owner, while the
+        //     team still exists (when the team is deleted).
+        allow delete: if isTeamGroupOwner(teamId);
 
         // G3. Read your own "last read" time (for unread counts).
         allow get:
