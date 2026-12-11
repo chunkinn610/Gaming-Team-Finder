@@ -5,10 +5,13 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 
+import com.example.gamingteamfinder.account.AutoLogin;
+import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -84,42 +87,46 @@ public class WelcomeActivity extends AppCompatActivity {
                 FirebaseUser updatedUser =
                         mAuth.getCurrentUser();
 
-                if (task.isSuccessful()
-                        && updatedUser != null
-                        && updatedUser.isEmailVerified()) {
+                boolean networkError =
+                        task.getException() instanceof FirebaseNetworkException;
 
-                    // Automatically open Home
-                    Intent intent = new Intent(
-                            WelcomeActivity.this,
-                            HomeActivity.class
-                    );
+                // Offline, the saved session still knows if the email was verified
+                boolean verified = updatedUser != null
+                        && updatedUser.isEmailVerified();
 
-                    intent.setFlags(
-                            Intent.FLAG_ACTIVITY_NEW_TASK |
-                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    );
+                AutoLogin.Result result = AutoLogin.decide(
+                        task.isSuccessful() && updatedUser != null,
+                        networkError,
+                        verified
+                );
 
-                    startActivity(intent);
-                    finish();
+                switch (result) {
+                    case OPEN_HOME_OFFLINE:
+                        Toast.makeText(
+                                WelcomeActivity.this,
+                                "You're offline. Some info may be out of date until you reconnect.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                        openHome();
+                        break;
 
-                } else {
+                    case OPEN_HOME:
+                        openHome();
+                        break;
 
-                    // Disable auto-login for unverified accounts
-                    if (task.isSuccessful()
-                            && updatedUser != null
-                            && !updatedUser.isEmailVerified()) {
-
+                    case SIGN_OUT:
+                        // Disable auto-login for unverified accounts
                         loginPreferences.edit()
                                 .putBoolean("remember_me", false)
                                 .apply();
 
                         mAuth.signOut();
-                    }
+                        showWelcome(buttonEmailLogin);
+                        break;
 
-                    buttonEmailLogin.setEnabled(true);
-
-                    // Verification failed or account is not eligible for auto-login
-                    keepSplashScreen = false;
+                    default:
+                        showWelcome(buttonEmailLogin);
+                        break;
                 }
             });
 
@@ -128,5 +135,25 @@ public class WelcomeActivity extends AppCompatActivity {
             // No saved Firebase session
             keepSplashScreen = false;
         }
+    }
+
+    private void openHome() {
+        Intent intent = new Intent(
+                WelcomeActivity.this,
+                HomeActivity.class
+        );
+
+        intent.setFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+        finish();
+    }
+
+    private void showWelcome(Button buttonEmailLogin) {
+        buttonEmailLogin.setEnabled(true);
+        keepSplashScreen = false;
     }
 }
