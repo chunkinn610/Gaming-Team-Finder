@@ -1,6 +1,8 @@
 package com.example.gamingteamfinder.messages.team.group;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -26,6 +28,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +59,17 @@ public class TeamGroupChatActivity extends AppCompatActivity {
 
     private ListenerRegistration teamListener;
     private ListenerRegistration messagesListener;
+    private ListenerRegistration lastReadListener;
+
+    // Read receipts: only write when others sent something new, and wait a
+    // moment so a burst of messages becomes one write
+    private static final long MARK_READ_DELAY_MS = 1500;
+    private final GroupReadMarker readMarker = new GroupReadMarker();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable markReadTask = this::markReadNow;
+    private boolean markReadPending = false;
+    private boolean lastReadLoaded = false;
+    private Date lastReadAt;
 
     private List<TeamChatMessage> lastMessages = new ArrayList<>();
     private final Map<String, String> names = new HashMap<>();
@@ -131,6 +145,36 @@ public class TeamGroupChatActivity extends AppCompatActivity {
             messagesListener.remove();
             messagesListener = null;
         }
+        if (lastReadListener != null) {
+            lastReadListener.remove();
+            lastReadListener = null;
+        }
+        // Leaving the screen: save a pending read right away
+        if (markReadPending) {
+            handler.removeCallbacks(markReadTask);
+            if (inTeam) {
+                markReadNow();
+            } else {
+                markReadPending = false;
+            }
+        }
+        lastReadLoaded = false;
+    }
+
+    private void maybeMarkRead() {
+        if (!readMarker.shouldMark(lastMessages, myUid, lastReadLoaded, lastReadAt)) {
+            return;
+        }
+        markReadPending = true;
+        handler.removeCallbacks(markReadTask);
+        handler.postDelayed(markReadTask, MARK_READ_DELAY_MS);
+    }
+
+    private void markReadNow() {
+        markReadPending = false;
+        if (myUid != null && teamId != null) {
+            TeamGroupChatRepository.markRead(db, teamId, myUid);
+        }
     }
 
     private void onTeam(DocumentSnapshot document) {
@@ -173,6 +217,17 @@ public class TeamGroupChatActivity extends AppCompatActivity {
 
         updateSendState(null);
 
+        if (lastReadListener == null) {
+            lastReadListener = TeamGroupChatRepository.listenLastRead(db, teamId, myUid, lastRead -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                lastReadLoaded = true;
+                lastReadAt = lastRead;
+                maybeMarkRead();
+            });
+        }
+
         if (messagesListener == null) {
             messagesListener = TeamGroupChatRepository.listenRecentMessages(db, teamId, messages -> {
                 if (isFinishing() || isDestroyed()) {
@@ -180,8 +235,8 @@ public class TeamGroupChatActivity extends AppCompatActivity {
                 }
                 lastMessages = messages;
                 showMessages();
-                // Reading the screen marks everything as read
-                TeamGroupChatRepository.markRead(db, teamId, myUid);
+                // Reading the screen marks new messages from others as read
+                maybeMarkRead();
             });
         }
     }
