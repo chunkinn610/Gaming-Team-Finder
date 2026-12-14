@@ -163,33 +163,6 @@
             app:strokeColor="@color/gtf_border"
             app:strokeWidth="1dp" />
 
-        <!-- Opens the full Google chooser, which has "Add another account" -->
-        <TextView
-            android:id="@+id/buttonGoogleAnotherAccount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:background="?attr/selectableItemBackground"
-            android:minHeight="48dp"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:text="Use another Google account"
-            android:textColor="@color/gtf_primary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <!-- Google's own add-account page has no Cancel button;
-             Android Back closes it and returns here. -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:text="Press Back to return here"
-            android:textColor="@color/gtf_text_muted"
-            android:textSize="12sp" />
-
     </LinearLayout>
 
 </ScrollView>
