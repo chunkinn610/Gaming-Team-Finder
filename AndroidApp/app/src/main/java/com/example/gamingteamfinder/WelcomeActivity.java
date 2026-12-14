@@ -60,14 +60,6 @@ public class WelcomeActivity extends AppCompatActivity {
         buttonGoogleLogin.setOnClickListener(v ->
                 signInWithGoogle(buttonEmailLogin, buttonGoogleLogin));
 
-        // The quick picker only lists accounts already on the phone;
-        // this opens Google's full chooser with "Add another account"
-        findViewById(R.id.buttonGoogleAnotherAccount).setOnClickListener(v -> {
-            setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, false);
-            GoogleSignIn.addAccountAndSignIn(this,
-                    googleCallback(buttonEmailLogin, buttonGoogleLogin));
-        });
-
         // Check saved Remember Me preference
         SharedPreferences loginPreferences =
                 getSharedPreferences(
@@ -203,8 +195,12 @@ public class WelcomeActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled() {
-                // Closing any step returns to Welcome without an error
+                // Closing any step returns to Welcome with a short note
                 setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true);
+                if (!isFinishing() && !isDestroyed()) {
+                    Toast.makeText(WelcomeActivity.this,
+                            "Google sign-in cancelled", Toast.LENGTH_SHORT).show();
+                }
             }
 
             @Override
@@ -226,7 +222,7 @@ public class WelcomeActivity extends AppCompatActivity {
         };
     }
 
-    // Asked before opening Android's "Add account" screen
+    // Fallback when Google reports no account: offer to open its flow again
     private void showNoGoogleAccountDialog(Button buttonEmailLogin, Button buttonGoogleLogin) {
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("No Google account on this device")
@@ -234,7 +230,7 @@ public class WelcomeActivity extends AppCompatActivity {
                 .setNegativeButton("Cancel", (dialog, which) ->
                         setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true))
                 .setPositiveButton("Add account", (dialog, which) ->
-                        GoogleSignIn.addAccountAndSignIn(this,
+                        GoogleSignIn.start(this,
                                 googleCallback(buttonEmailLogin, buttonGoogleLogin)))
                 .setOnCancelListener(dialog ->
                         setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true))

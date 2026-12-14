@@ -19,7 +19,6 @@ import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
 
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.FirebaseNetworkException;
@@ -34,13 +33,12 @@ import com.google.firebase.auth.GoogleAuthProvider;
  * then signs in to Firebase with it.
  *
  * Flow:
- *  1. {@link #start} shows the account picker as a bottom sheet that the
- *     player can close. It never opens Android's "Add account" screen.
- *  2. With no Google account on the phone, {@link Callback#onNoAccount}
- *     lets the screen ask first. {@link #addAccountAndSignIn} then opens
- *     Android's "Add account" screen (Back closes it). The same call backs
- *     "Use another Google account" (full chooser with "Add another account").
- *  3. Closing any step calls {@link Callback#onCancelled}: no error shown.
+ *  1. {@link #start} opens Google's full chooser (accounts on the phone and
+ *     "Add another account"). A first-time player with no Google account on
+ *     the phone gets Google's Sign in / Create account flow.
+ *  2. If Google still reports no account, {@link Callback#onNoAccount} lets
+ *     the screen offer to try again (fallback only).
+ *  3. Closing any step calls {@link Callback#onCancelled}.
  *
  * Accounts (Firebase keeps one account per email):
  *  - New email: a new account is created. Google emails are already
@@ -65,10 +63,10 @@ public final class GoogleSignIn {
     public interface Callback {
         void onSignedIn(@NonNull FirebaseUser user);
 
-        /** The player closed the account picker: nothing to show. */
+        /** The player closed the chooser or Google's sign-in flow. */
         void onCancelled();
 
-        /** No Google account on this phone: ask before opening "Add account". */
+        /** Google reported no account on this phone (fallback). */
         void onNoAccount();
 
         /** A short English message for the player. */
@@ -78,31 +76,12 @@ public final class GoogleSignIn {
     private GoogleSignIn() {
     }
 
-    /** Shows the closable account picker (bottom sheet). */
-    public static void start(@NonNull Activity activity, @NonNull Callback callback) {
-        String webClientId = webClientId(activity);
-
-        if (webClientId == null) {
-            callback.onError("Google sign-in is not set up yet.");
-            return;
-        }
-
-        GetGoogleIdOption pickerOption = new GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(webClientId)
-                .setAutoSelectEnabled(false)
-                .build();
-
-        request(activity, pickerOption, callback);
-    }
-
     /**
-     * Opens Google's full account chooser ("Add another account" included),
-     * or Android's "Add account" screen when the phone has no Google account.
-     * Used by "Use another Google account" and the no-account dialog.
+     * Opens Google's full account chooser: the Google accounts on this phone
+     * plus "Add another account". With no account on the phone, Google opens
+     * its own Sign in / Create account flow. Back closes any step.
      */
-    public static void addAccountAndSignIn(@NonNull Activity activity,
-                                           @NonNull Callback callback) {
+    public static void start(@NonNull Activity activity, @NonNull Callback callback) {
         String webClientId = webClientId(activity);
 
         if (webClientId == null) {
