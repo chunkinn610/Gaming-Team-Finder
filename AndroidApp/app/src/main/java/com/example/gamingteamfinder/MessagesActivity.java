@@ -1,6 +1,7 @@
 package com.example.gamingteamfinder;
 
 import com.example.gamingteamfinder.profile.AvatarInitials;
+import com.example.gamingteamfinder.messages.ChatDeletion;
 import com.example.gamingteamfinder.messages.FriendshipSince;
 import com.example.gamingteamfinder.messages.team.MessagesTeamsTab;
 import com.example.gamingteamfinder.navigation.BottomNavBar;
@@ -167,6 +168,9 @@ public class MessagesActivity extends AppCompatActivity {
                                     Map<String, Long> unreadCounts =
                                             new HashMap<>();
 
+                                    Map<String, Timestamp> deletedTimes =
+                                            new HashMap<>();
+
 
                                     for (QueryDocumentSnapshot document
                                             : conversationSnapshots) {
@@ -288,6 +292,15 @@ public class MessagesActivity extends AppCompatActivity {
                                         }
 
 
+                                        // "Delete chat" (only for me)
+                                        Timestamp myDeletedAt = document.getTimestamp(
+                                                ChatDeletion.field(
+                                                        currentUid.equals(user1Uid) ? "user1" : "user2"));
+                                        if (myDeletedAt != null) {
+                                            deletedTimes.put(otherUid, myDeletedAt);
+                                        }
+
+
                                         unreadCounts.put(
                                                 otherUid,
                                                 unreadCount
@@ -299,6 +312,7 @@ public class MessagesActivity extends AppCompatActivity {
                                             currentUid,
                                             conversationTimes,
                                             unreadCounts,
+                                            deletedTimes,
                                             currentLoadVersion
                                     );
                                 }
@@ -309,6 +323,7 @@ public class MessagesActivity extends AppCompatActivity {
             String currentUid,
             Map<String, Timestamp> conversationTimes,
             Map<String, Long> unreadCounts,
+            Map<String, Timestamp> deletedTimes,
             int loadVersion
     ) {
 
@@ -371,8 +386,11 @@ public class MessagesActivity extends AppCompatActivity {
 
                         // Start of this friendship. A conversation last
                         // updated before it belongs to an earlier friendship.
-                        Timestamp friendsSince =
-                                friendDocument.getTimestamp("createdAt");
+                        // Deleting the chat (only for me) works the same way:
+                        // nothing newer than the delete means a fresh chat.
+                        Timestamp friendsSince = ChatDeletion.later(
+                                friendDocument.getTimestamp("createdAt"),
+                                deletedTimes.get(friendUid));
 
 
                         db.collection("users")

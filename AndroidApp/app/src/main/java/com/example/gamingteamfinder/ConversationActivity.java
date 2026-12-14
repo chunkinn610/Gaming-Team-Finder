@@ -31,6 +31,7 @@ import com.example.gamingteamfinder.profile.AvatarInitials;
 import com.example.gamingteamfinder.messages.ChatDayId;
 import com.example.gamingteamfinder.messages.ChatErrors;
 import com.example.gamingteamfinder.messages.ChatTimeline;
+import com.example.gamingteamfinder.messages.ChatDeletion;
 import com.example.gamingteamfinder.messages.FriendshipSince;
 import com.example.gamingteamfinder.messages.safety.BlockRepository;
 import com.example.gamingteamfinder.messages.safety.BlockStatus;
@@ -73,6 +74,9 @@ public class ConversationActivity extends AppCompatActivity {
     // Start of the current friendship. Messages before it belong to an
     // earlier friendship and are hidden, so the chat starts fresh.
     private Timestamp friendsSince;
+
+    // When I used "Delete chat" (only for me). Older messages are hidden.
+    private Timestamp myDeletedAt;
 
     // updatedAt of the conversation document when it was opened
     private Timestamp conversationUpdatedAt;
@@ -185,6 +189,7 @@ public class ConversationActivity extends AppCompatActivity {
         menu.getMenu().add(0, 1, 0, "View profile");
         menu.getMenu().add(0, 2, 1, "Block player");
         menu.getMenu().add(0, 3, 2, "Report player");
+        menu.getMenu().add(0, 4, 3, "Delete chat");
 
         menu.setOnMenuItemClickListener(item -> {
 
@@ -207,6 +212,12 @@ public class ConversationActivity extends AppCompatActivity {
                 return true;
             }
 
+            if (item.getItemId() == 4) {
+
+                confirmDeleteChat();
+                return true;
+            }
+
             if (item.getItemId() == 3) {
 
                 ReportPlayerDialog.show(
@@ -222,6 +233,60 @@ public class ConversationActivity extends AppCompatActivity {
         });
 
         menu.show();
+    }
+
+    // "user1" or "user2": my side of this conversation (sorted uids)
+    private String mySide() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        return currentUser != null && currentUser.getUid().compareTo(friendUid) < 0
+                ? "user1"
+                : "user2";
+    }
+
+    // Delete chat, only for me: older messages are hidden on my side,
+    // the other player still sees them
+    private void confirmDeleteChat() {
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Delete chat?")
+                .setMessage("The messages will be removed from your side only. "
+                        + (friendName == null || friendName.trim().isEmpty() ? "Your friend" : friendName.trim())
+                        + " will still see them. New messages will still arrive.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (dialog, which) -> deleteChatForMe())
+                .show();
+    }
+
+    private void deleteChatForMe() {
+
+        if (conversationId == null) {
+            goBackToMessages();
+            return;
+        }
+
+        String side = mySide();
+        Map<String, Object> update = new HashMap<>();
+        update.put(ChatDeletion.field(side), FieldValue.serverTimestamp());
+        update.put(side + "UnreadCount", 0L);
+
+        db.collection("conversations")
+                .document(conversationId)
+                .update(update)
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "Chat deleted", Toast.LENGTH_SHORT).show();
+                    goBackToMessages();
+                })
+                .addOnFailureListener(e -> {
+                    if (e instanceof com.google.firebase.firestore.FirebaseFirestoreException
+                            && ((com.google.firebase.firestore.FirebaseFirestoreException) e).getCode()
+                            == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND) {
+                        // No messages yet: nothing to delete
+                        goBackToMessages();
+                        return;
+                    }
+                    Toast.makeText(this, "Could not delete the chat. Try again.",
+                            Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void goBackToMessages() {
@@ -337,6 +402,9 @@ public class ConversationActivity extends AppCompatActivity {
 
                         conversationUpdatedAt =
                                 document.getTimestamp("updatedAt");
+
+                        myDeletedAt = document.getTimestamp(
+                                ChatDeletion.field(mySide()));
 
                         markConversationAsRead();
                         startMessageListener();
@@ -889,11 +957,14 @@ public class ConversationActivity extends AppCompatActivity {
 
             for (com.google.firebase.firestore.DocumentSnapshot document : dayMessages) {
 
-                // Hide messages from an earlier friendship
+                // Hide messages from an earlier friendship, and messages
+                // from before I deleted the chat
+                Timestamp createdAt = document.getTimestamp("createdAt");
                 if (document.getString("text") != null
-                        && !FriendshipSince.isBeforeFriendship(
-                        document.getTimestamp("createdAt"),
-                        friendsSince)) {
+                        && !FriendshipSince.isBeforeFriendship(createdAt, friendsSince)
+                        && !ChatDeletion.isDeleted(
+                        createdAt == null ? null : createdAt.toDate(),
+                        myDeletedAt == null ? null : myDeletedAt.toDate())) {
 
                     visibleMessages.add(document);
                 }
