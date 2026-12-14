@@ -95,6 +95,10 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.play.services.auth)
+    // Google sign-in (Credential Manager)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services.auth)
+    implementation(libs.googleid)
     testImplementation(libs.junit)
 
     androidTestImplementation(libs.espresso.core)
