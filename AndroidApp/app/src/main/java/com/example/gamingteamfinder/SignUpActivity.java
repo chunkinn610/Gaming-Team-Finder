@@ -41,6 +41,11 @@ public class SignUpActivity extends AppCompatActivity {
         // Return to Login screen
         textSignIn.setOnClickListener(v -> finish());
 
+        // Cancel: leave sign up without creating an account and go back
+        // to Welcome (also closes the Log in screen under this one)
+        findViewById(R.id.buttonCancelSignUpForm)
+                .setOnClickListener(v -> backToWelcome());
+
         // Create account
         buttonSignUp.setOnClickListener(v -> createAccount());
     }
@@ -179,5 +184,13 @@ public class SignUpActivity extends AppCompatActivity {
                         ).show();
                     }
                 });
+    }
+
+    private void backToWelcome() {
+        Intent intent = new Intent(this, WelcomeActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 }
