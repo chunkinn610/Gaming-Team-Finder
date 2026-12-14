@@ -60,6 +60,14 @@ public class WelcomeActivity extends AppCompatActivity {
         buttonGoogleLogin.setOnClickListener(v ->
                 signInWithGoogle(buttonEmailLogin, buttonGoogleLogin));
 
+        // The quick picker only lists accounts already on the phone;
+        // this opens Google's full chooser with "Add another account"
+        findViewById(R.id.buttonGoogleAnotherAccount).setOnClickListener(v -> {
+            setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, false);
+            GoogleSignIn.addAccountAndSignIn(this,
+                    googleCallback(buttonEmailLogin, buttonGoogleLogin));
+        });
+
         // Check saved Remember Me preference
         SharedPreferences loginPreferences =
                 getSharedPreferences(

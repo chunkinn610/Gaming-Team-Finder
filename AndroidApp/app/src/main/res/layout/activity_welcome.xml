@@ -163,6 +163,23 @@
             app:strokeColor="@color/gtf_border"
             app:strokeWidth="1dp" />
 
+        <!-- Opens the full Google chooser, which has "Add another account" -->
+        <TextView
+            android:id="@+id/buttonGoogleAnotherAccount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:minHeight="48dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Use another Google account"
+            android:textColor="@color/gtf_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
     </LinearLayout>
 
 </ScrollView>

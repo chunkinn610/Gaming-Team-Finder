@@ -38,7 +38,8 @@ import com.google.firebase.auth.GoogleAuthProvider;
  *     player can close. It never opens Android's "Add account" screen.
  *  2. With no Google account on the phone, {@link Callback#onNoAccount}
  *     lets the screen ask first. {@link #addAccountAndSignIn} then opens
- *     Android's "Add account" screen (Back closes it).
+ *     Android's "Add account" screen (Back closes it). The same call backs
+ *     "Use another Google account" (full chooser with "Add another account").
  *  3. Closing any step calls {@link Callback#onCancelled}: no error shown.
  *
  * Accounts (Firebase keeps one account per email):
@@ -96,8 +97,9 @@ public final class GoogleSignIn {
     }
 
     /**
-     * Opens Android's "Add account" screen, then signs in with the new
-     * account. Only call this after the player chose "Add account".
+     * Opens Google's full account chooser ("Add another account" included),
+     * or Android's "Add account" screen when the phone has no Google account.
+     * Used by "Use another Google account" and the no-account dialog.
      */
     public static void addAccountAndSignIn(@NonNull Activity activity,
                                            @NonNull Callback callback) {
