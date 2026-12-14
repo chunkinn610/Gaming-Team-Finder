@@ -75,6 +75,14 @@ public class TeamChatActivity extends AppCompatActivity {
     private Button buttonSend;
 
     private ListenerRegistration chatListener;
+
+    // Read receipts: write only when I have unread messages, once per new
+    // message, and wait a moment so a burst becomes one write
+    private static final long MARK_READ_DELAY_MS = 1500;
+    private final TeamChatReadMarker readMarker = new TeamChatReadMarker();
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable markReadTask = this::markReadNow;
+    private boolean markReadPending = false;
     private List<TeamChatMessage> loadedMessages = new java.util.ArrayList<>();
     private ListenerRegistration messagesListener;
 
@@ -162,8 +170,8 @@ public class TeamChatActivity extends AppCompatActivity {
                     otherName = chat.askerName;
                     showHeader();
                 }
-                TeamChatRepository.markRead(db, chat, myUid);
             }
+            maybeMarkRead();
             updateSendState();
             // My delete time may have changed: show the messages again
             showMessages(loadedMessages);
@@ -177,8 +185,28 @@ public class TeamChatActivity extends AppCompatActivity {
         });
     }
 
+    private void maybeMarkRead() {
+        if (markReadPending || !readMarker.shouldMark(currentChat, myUid)) {
+            return;
+        }
+        markReadPending = true;
+        handler.postDelayed(markReadTask, MARK_READ_DELAY_MS);
+    }
+
+    private void markReadNow() {
+        markReadPending = false;
+        if (currentChat != null) {
+            TeamChatRepository.markRead(db, currentChat, myUid);
+        }
+    }
+
     @Override
     protected void onStop() {
+        // Leaving the screen: save a pending read right away
+        if (markReadPending) {
+            handler.removeCallbacks(markReadTask);
+            markReadNow();
+        }
         if (chatListener != null) {
             chatListener.remove();
             chatListener = null;
