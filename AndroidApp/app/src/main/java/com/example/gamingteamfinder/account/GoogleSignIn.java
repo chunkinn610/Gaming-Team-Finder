@@ -19,6 +19,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
 
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.FirebaseNetworkException;
@@ -31,6 +32,14 @@ import com.google.firebase.auth.GoogleAuthProvider;
 /**
  * "Continue with Google": picks a Google account with Credential Manager,
  * then signs in to Firebase with it.
+ *
+ * Flow:
+ *  1. {@link #start} shows the account picker as a bottom sheet that the
+ *     player can close. It never opens Android's "Add account" screen.
+ *  2. With no Google account on the phone, {@link Callback#onNoAccount}
+ *     lets the screen ask first. {@link #addAccountAndSignIn} then opens
+ *     Android's "Add account" screen (Back closes it).
+ *  3. Closing any step calls {@link Callback#onCancelled}: no error shown.
  *
  * Accounts (Firebase keeps one account per email):
  *  - New email: a new account is created. Google emails are already
@@ -58,6 +67,9 @@ public final class GoogleSignIn {
         /** The player closed the account picker: nothing to show. */
         void onCancelled();
 
+        /** No Google account on this phone: ask before opening "Add account". */
+        void onNoAccount();
+
         /** A short English message for the player. */
         void onError(@NonNull String message);
     }
@@ -65,6 +77,7 @@ public final class GoogleSignIn {
     private GoogleSignIn() {
     }
 
+    /** Shows the closable account picker (bottom sheet). */
     public static void start(@NonNull Activity activity, @NonNull Callback callback) {
         String webClientId = webClientId(activity);
 
@@ -73,11 +86,39 @@ public final class GoogleSignIn {
             return;
         }
 
-        GetSignInWithGoogleOption googleOption =
-                new GetSignInWithGoogleOption.Builder(webClientId).build();
+        GetGoogleIdOption pickerOption = new GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(webClientId)
+                .setAutoSelectEnabled(false)
+                .build();
+
+        request(activity, pickerOption, callback);
+    }
+
+    /**
+     * Opens Android's "Add account" screen, then signs in with the new
+     * account. Only call this after the player chose "Add account".
+     */
+    public static void addAccountAndSignIn(@NonNull Activity activity,
+                                           @NonNull Callback callback) {
+        String webClientId = webClientId(activity);
+
+        if (webClientId == null) {
+            callback.onError("Google sign-in is not set up yet.");
+            return;
+        }
+
+        request(activity,
+                new GetSignInWithGoogleOption.Builder(webClientId).build(),
+                callback);
+    }
+
+    private static void request(Activity activity,
+                                androidx.credentials.CredentialOption option,
+                                Callback callback) {
 
         GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(googleOption)
+                .addCredentialOption(option)
                 .build();
 
         CredentialManager.create(activity).getCredentialAsync(
@@ -97,12 +138,12 @@ public final class GoogleSignIn {
                             callback.onCancelled();
                             return;
                         }
-                        Log.w(TAG, "Could not get a Google account", e);
                         if (e instanceof NoCredentialException) {
-                            callback.onError("No Google account found on this phone.");
-                        } else {
-                            callback.onError("Could not sign in with Google. Please try again.");
+                            callback.onNoAccount();
+                            return;
                         }
+                        Log.w(TAG, "Could not get a Google account", e);
+                        callback.onError("Could not sign in with Google. Please try again.");
                     }
                 }
         );

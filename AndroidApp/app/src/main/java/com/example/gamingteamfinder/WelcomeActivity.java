@@ -165,10 +165,15 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void signInWithGoogle(Button buttonEmailLogin, Button buttonGoogleLogin) {
 
-        buttonEmailLogin.setEnabled(false);
-        buttonGoogleLogin.setEnabled(false);
+        setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, false);
 
-        GoogleSignIn.start(this, new GoogleSignIn.Callback() {
+        GoogleSignIn.start(this, googleCallback(buttonEmailLogin, buttonGoogleLogin));
+    }
+
+    // Shared by the account picker and the "Add account" step
+    private GoogleSignIn.Callback googleCallback(Button buttonEmailLogin,
+                                                 Button buttonGoogleLogin) {
+        return new GoogleSignIn.Callback() {
             @Override
             public void onSignedIn(FirebaseUser user) {
                 if (isFinishing() || isDestroyed()) {
@@ -190,8 +195,16 @@ public class WelcomeActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled() {
-                buttonEmailLogin.setEnabled(true);
-                buttonGoogleLogin.setEnabled(true);
+                // Closing any step returns to Welcome without an error
+                setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true);
+            }
+
+            @Override
+            public void onNoAccount() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showNoGoogleAccountDialog(buttonEmailLogin, buttonGoogleLogin);
             }
 
             @Override
@@ -199,11 +212,31 @@ public class WelcomeActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                buttonEmailLogin.setEnabled(true);
-                buttonGoogleLogin.setEnabled(true);
+                setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true);
                 Toast.makeText(WelcomeActivity.this, message, Toast.LENGTH_LONG).show();
             }
-        });
+        };
+    }
+
+    // Asked before opening Android's "Add account" screen
+    private void showNoGoogleAccountDialog(Button buttonEmailLogin, Button buttonGoogleLogin) {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("No Google account on this device")
+                .setMessage("Add a Google account to this phone to continue with Google.")
+                .setNegativeButton("Cancel", (dialog, which) ->
+                        setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true))
+                .setPositiveButton("Add account", (dialog, which) ->
+                        GoogleSignIn.addAccountAndSignIn(this,
+                                googleCallback(buttonEmailLogin, buttonGoogleLogin)))
+                .setOnCancelListener(dialog ->
+                        setButtonsEnabled(buttonEmailLogin, buttonGoogleLogin, true))
+                .show();
+    }
+
+    private void setButtonsEnabled(Button buttonEmailLogin, Button buttonGoogleLogin,
+                                   boolean enabled) {
+        buttonEmailLogin.setEnabled(enabled);
+        buttonGoogleLogin.setEnabled(enabled);
     }
 
     private void showWelcome(Button buttonEmailLogin) {
