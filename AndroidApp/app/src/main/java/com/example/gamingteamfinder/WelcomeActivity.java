@@ -11,6 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 
 import com.example.gamingteamfinder.account.AutoLogin;
+import com.example.gamingteamfinder.account.GoogleSignIn;
+import com.example.gamingteamfinder.profile.UserProfileInitializer;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -48,6 +51,14 @@ public class WelcomeActivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+
+        // Continue with Google: no email verification step, new players
+        // get a basic profile like a newly verified email account
+        Button buttonGoogleLogin =
+                findViewById(R.id.buttonGoogleLogin);
+
+        buttonGoogleLogin.setOnClickListener(v ->
+                signInWithGoogle(buttonEmailLogin, buttonGoogleLogin));
 
         // Check saved Remember Me preference
         SharedPreferences loginPreferences =
@@ -150,6 +161,49 @@ public class WelcomeActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
+    }
+
+    private void signInWithGoogle(Button buttonEmailLogin, Button buttonGoogleLogin) {
+
+        buttonEmailLogin.setEnabled(false);
+        buttonGoogleLogin.setEnabled(false);
+
+        GoogleSignIn.start(this, new GoogleSignIn.Callback() {
+            @Override
+            public void onSignedIn(FirebaseUser user) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                // There is no Remember me box for Google: keep the player
+                // signed in, like an email login with Remember me on
+                getSharedPreferences("gtf_login_preferences", MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("remember_me", true)
+                        .apply();
+
+                UserProfileInitializer.ensureProfile(
+                        FirebaseFirestore.getInstance(), user);
+
+                openHome();
+            }
+
+            @Override
+            public void onCancelled() {
+                buttonEmailLogin.setEnabled(true);
+                buttonGoogleLogin.setEnabled(true);
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                buttonEmailLogin.setEnabled(true);
+                buttonGoogleLogin.setEnabled(true);
+                Toast.makeText(WelcomeActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void showWelcome(Button buttonEmailLogin) {

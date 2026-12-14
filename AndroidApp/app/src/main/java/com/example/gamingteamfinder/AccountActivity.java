@@ -99,6 +99,8 @@ public class AccountActivity extends AppCompatActivity {
         findViewById(R.id.textAccountVerified)
                 .setVisibility(user.isEmailVerified() ? View.VISIBLE : View.GONE);
 
+        showSignInMethod(user);
+
         FirebaseFirestore.getInstance()
                 .collection("users")
                 .document(user.getUid())
@@ -117,6 +119,28 @@ public class AccountActivity extends AppCompatActivity {
                         ((TextView) findViewById(R.id.textAccountRiotId)).setText(riotId.trim());
                     }
                 });
+    }
+
+    /**
+     * Google accounts show "Signed in with Google". Their email comes from
+     * Google, so Change email is hidden; Change password is hidden unless
+     * the account also has a password.
+     */
+    private void showSignInMethod(FirebaseUser user) {
+        java.util.List<String> providerIds = new java.util.ArrayList<>();
+        for (com.google.firebase.auth.UserInfo info : user.getProviderData()) {
+            providerIds.add(info.getProviderId());
+        }
+
+        com.example.gamingteamfinder.account.SignInMethod method =
+                com.example.gamingteamfinder.account.SignInMethod.fromProviderIds(providerIds);
+
+        findViewById(R.id.textAccountGoogle)
+                .setVisibility(method.usesGoogle() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.accountChangeEmail)
+                .setVisibility(method.canChangeEmail() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.accountChangePassword)
+                .setVisibility(method.canChangePassword() ? View.VISIBLE : View.GONE);
     }
 
     private void showLogoutDialog() {
@@ -237,6 +261,9 @@ public class AccountActivity extends AppCompatActivity {
     private void finishLogout(Dialog dialog, FirebaseAuth auth) {
 
         auth.signOut();
+
+        // Show the Google account picker again on the next Google sign-in
+        com.example.gamingteamfinder.account.GoogleSignIn.clearSavedAccount(this);
 
         dialog.dismiss();
 
